@@ -1,53 +1,41 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { showToast } from '@/lib/toast';
+import Icon from '@/components/Icon';
+import { EmptyState, PageHeader, PageSkeleton, Sheet, StatCard } from '@/components/ui';
+
+const EMPTY_FORM = { title: '', description: '', advertiser_name: '', advertiser_type: 'local', link_url: '', monthly_price: '', priority: '0', expires_at: '' };
+const TYPE_LABELS: Record<string, string> = { local: 'Commerce local', national: 'Marque nationale', premium: 'Premium', restaurant: 'Restaurant Outam' };
+
+// Données gardées en mémoire entre deux visites de l'onglet
+const cache: { ads?: any[]; adImages?: any[]; impressions?: any[] } = {};
 
 export default function AdminAds() {
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [ads, setAds] = useState([]);
-  const [adImages, setAdImages] = useState([]);
-  const [impressions, setImpressions] = useState([]);
+  const [loading, setLoading] = useState(!cache.ads);
+  const [ads, setAds] = useState<any[]>(cache.ads || []);
+  const [adImages, setAdImages] = useState<any[]>(cache.adImages || []);
+  const [impressions, setImpressions] = useState<any[]>(cache.impressions || []);
   const [showForm, setShowForm] = useState(false);
-  const [editAd, setEditAd] = useState(null);
-  const [form, setForm] = useState({ title: '', description: '', advertiser_name: '', advertiser_type: 'local', link_url: '', monthly_price: '', priority: '0', expires_at: '' });
-  const [imageFiles, setImageFiles] = useState([]);
+  const [editAd, setEditAd] = useState<any>(null);
+  const [form, setForm] = useState({ ...EMPTY_FORM });
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
-  const router = useRouter();
 
-  useEffect(() => { checkAdmin(); }, []);
-
-  async function checkAdmin() {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.push('/auth/login'); return; }
-    const { data: admin } = await supabase.from('admins').select('*').eq('user_id', user.id).single();
-    if (!admin) { router.push('/dashboard'); return; }
-    setIsAdmin(true); loadData();
-  }
+  useEffect(() => { loadData(); }, []);
 
   async function loadData() {
-    const { data: a } = await supabase.from('ads').select('*').order('priority', { ascending: false });
-    setAds(a || []);
-    const { data: imgs } = await supabase.from('ad_images').select('*').order('sort_order');
-    setAdImages(imgs || []);
-    const { data: imp } = await supabase.from('ad_impressions').select('*');
-    setImpressions(imp || []);
+    const [a, imgs, imp] = await Promise.all([
+      supabase.from('ads').select('*').order('priority', { ascending: false }),
+      supabase.from('ad_images').select('*').order('sort_order'),
+      supabase.from('ad_impressions').select('ad_id'),
+    ]);
+    cache.ads = a.data || []; cache.adImages = imgs.data || []; cache.impressions = imp.data || [];
+    setAds(cache.ads); setAdImages(cache.adImages); setImpressions(cache.impressions);
     setLoading(false);
   }
 
-  function showToast(msg, type = 'success') {
-    let c = document.getElementById('toast-container');
-    if (!c) { c = document.createElement('div'); c.id = 'toast-container'; c.className = 'toast-container'; document.body.appendChild(c); }
-    const t = document.createElement('div');
-    t.className = 'toast toast-' + (type || 'success');
-    t.textContent = (type === 'error' ? '✗ ' : '✓ ') + msg;
-    c.appendChild(t);
-    setTimeout(() => t.remove(), 3000);
-  }
-
-  async function uploadAdImage(file) {
+  async function uploadAdImage(file: File) {
     const ext = file.name.split('.').pop();
     const name = 'ad_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + '.' + ext;
     const { error } = await supabase.storage.from('dish-images').upload(name, file, { contentType: file.type });
@@ -67,6 +55,7 @@ export default function AdminAds() {
       expires_at: form.expires_at || null,
     };
     let adId;
+    const wasEdit = !!editAd;
     if (editAd) {
       await supabase.from('ads').update(data).eq('id', editAd.id);
       adId = editAd.id;
@@ -81,153 +70,140 @@ export default function AdminAds() {
         if (url) await supabase.from('ad_images').insert({ ad_id: adId, image_url: url, sort_order: existingCount + i });
       }
     }
-    setForm({ title: '', description: '', advertiser_name: '', advertiser_type: 'local', link_url: '', monthly_price: '', priority: '0', expires_at: '' });
+    setForm({ ...EMPTY_FORM });
     setImageFiles([]); setShowForm(false); setEditAd(null); setSaving(false);
-    loadData(); showToast(editAd ? 'Publicite modifiee' : 'Publicite ajoutee');
+    await loadData(); showToast(wasEdit ? 'Publicité modifiée' : 'Publicité ajoutée');
   }
 
-  async function toggleAd(id, active) {
+  async function toggleAd(id: any, active: boolean) {
     await supabase.from('ads').update({ is_active: !active }).eq('id', id);
-    loadData(); showToast(active ? 'Publicite desactivee' : 'Publicite activee');
+    await loadData(); showToast(active ? 'Publicité désactivée' : 'Publicité activée');
   }
 
-  async function deleteAd(id) {
-    if (!confirm('Supprimer cette publicite ?')) return;
+  async function deleteAd(id: any) {
+    if (!confirm('Supprimer cette publicité ?')) return;
     await supabase.from('ad_images').delete().eq('ad_id', id);
     await supabase.from('ad_impressions').delete().eq('ad_id', id);
     await supabase.from('ads').delete().eq('id', id);
-    loadData(); showToast('Publicite supprimee');
+    await loadData(); showToast('Publicité supprimée');
   }
 
-  async function deleteAdImage(imgId) {
+  async function deleteAdImage(imgId: any) {
     await supabase.from('ad_images').delete().eq('id', imgId);
-    loadData(); showToast('Image supprimee');
+    await loadData(); showToast('Image supprimée');
   }
 
-  function openEdit(ad) {
+  function openNew() { setEditAd(null); setForm({ ...EMPTY_FORM }); setImageFiles([]); setShowForm(true); }
+  function openEdit(ad: any) {
     setEditAd(ad);
     setForm({ title: ad.title, description: ad.description || '', advertiser_name: ad.advertiser_name, advertiser_type: ad.advertiser_type || 'local', link_url: ad.link_url || '', monthly_price: ad.monthly_price?.toString() || '', priority: ad.priority?.toString() || '0', expires_at: ad.expires_at || '' });
     setImageFiles([]); setShowForm(true);
   }
+  function closeForm() { setShowForm(false); setEditAd(null); }
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-gray-400">Verification admin...</div>;
-  if (!isAdmin) return null;
+  function onFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
+    const hasVideo = files.some(f => f.type.startsWith('video'));
+    if (hasVideo && files.length > 1) { showToast('1 seule vidéo par publicité', 'error'); return; }
+    if (!hasVideo && files.length > 3) { showToast('3 images maximum', 'error'); return; }
+    if (files.some(f => f.size > 5 * 1024 * 1024)) { showToast('Fichier trop lourd (5 Mo max)', 'error'); return; }
+    setImageFiles(files);
+  }
 
-  const today = new Date().toISOString().split('T')[0];
+  if (loading) return <PageSkeleton />;
+
   const totalImpressions = impressions.length;
-  const todayImpressions = impressions.filter(i => i.viewed_at >= today).length;
   const totalRevenue = ads.reduce((s, a) => s + (a.monthly_price || 0), 0);
+  const impByAd: Record<string, number> = {};
+  impressions.forEach(i => { impByAd[i.ad_id] = (impByAd[i.ad_id] || 0) + 1; });
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
-      <header className="bg-gray-900 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2"><img src="/icon.png" alt="Outam" className="h-9 w-auto" /></Link>
-            <span className="text-[10px] bg-red-500 text-white px-2 py-0.5 rounded-full font-bold">ADMIN</span>
-          </div>
-          <div className="flex items-center gap-1 bg-white/10 rounded-full p-1">
-            <Link href="/admin" className="px-3 py-1.5 rounded-full text-xs font-medium text-white/60 hover:text-white">Restaurants</Link>
-            <Link href="/admin/analytics" className="px-3 py-1.5 rounded-full text-xs font-medium text-white/60 hover:text-white">Analytics</Link>
-            <Link href="/admin/catalog" className="px-3 py-1.5 rounded-full text-xs font-medium text-white/60 hover:text-white">Catalogue</Link>
-            <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-white text-gray-900 shadow-sm">Publicites</span>
-          </div>
-        </div>
-      </header>
+    <div>
+      <PageHeader title="Publicités" subtitle="Gérez les annonces affichées sur les menus"
+        actions={<button onClick={openNew} className="btn-primary"><Icon name="plus" size={16} /> Publicité</button>} />
 
-      <div className="max-w-5xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-2xl font-bold">Publicites</h1>
-            <p className="text-gray-400 text-sm mt-0.5">Gerez les annonces affichees sur les menus gratuits</p>
-          </div>
-          <button onClick={() => { setEditAd(null); setForm({ title: '', description: '', advertiser_name: '', advertiser_type: 'local', link_url: '', monthly_price: '', priority: '0', expires_at: '' }); setImageFiles([]); setShowForm(true); }} className="btn-primary text-xs">+ Publicite</button>
-        </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <StatCard label="Publicités" value={ads.length} icon="megaphone" tone="ink" />
+        <StatCard label="Actives" value={ads.filter(a => a.is_active).length} icon="check" tone="green" />
+        <StatCard label="Impressions" value={totalImpressions.toLocaleString('fr-FR')} icon="eye" tone="gold" />
+        <StatCard label="Revenu mensuel" value={totalRevenue.toLocaleString('fr-FR') + ' F'} icon="trend" tone="violet" />
+      </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          <div className="bg-white rounded-2xl p-4 border border-gray-100 text-center"><div className="text-2xl font-bold text-brand-500">{ads.length}</div><div className="text-xs text-gray-400">Publicites</div></div>
-          <div className="bg-white rounded-2xl p-4 border border-gray-100 text-center"><div className="text-2xl font-bold text-green-500">{ads.filter(a => a.is_active).length}</div><div className="text-xs text-gray-400">Actives</div></div>
-          <div className="bg-white rounded-2xl p-4 border border-gray-100 text-center"><div className="text-2xl font-bold text-amber-500">{totalImpressions}</div><div className="text-xs text-gray-400">Impressions total</div></div>
-          <div className="bg-white rounded-2xl p-4 border border-gray-100 text-center"><div className="text-2xl font-bold text-purple-500">{totalRevenue.toLocaleString()} F</div><div className="text-xs text-gray-400">Revenu mensuel</div></div>
-        </div>
-
-        {/* Form */}
-        {showForm && (
-          <div className="bg-white rounded-2xl p-6 border border-brand-200 mb-6">
-            <h3 className="font-bold text-sm mb-4">{editAd ? 'Modifier la publicite' : 'Nouvelle publicite'}</h3>
-            <div className="grid md:grid-cols-2 gap-3">
-              <div><label className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">Titre *</label><input type="text" value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="ex: Nouvelle boisson Flag" className="input-field" /></div>
-              <div><label className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">Annonceur *</label><input type="text" value={form.advertiser_name} onChange={e => setForm({...form, advertiser_name: e.target.value})} placeholder="ex: Brasseries du Senegal" className="input-field" /></div>
-              <div><label className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">Type</label><select value={form.advertiser_type} onChange={e => setForm({...form, advertiser_type: e.target.value})} className="input-field"><option value="local">Commerce local</option><option value="national">Marque nationale</option><option value="premium">Premium</option><option value="restaurant">Restaurant Outam</option></select></div>
-              <div><label className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">Prix mensuel (FCFA)</label><input type="number" min="0" value={form.monthly_price} onChange={e => setForm({...form, monthly_price: e.target.value})} placeholder="10000" className="input-field" /></div>
-              <div><label className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">Lien (URL)</label><input type="text" value={form.link_url} onChange={e => setForm({...form, link_url: e.target.value})} placeholder="https://..." className="input-field" /></div>
-              <div><label className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">Expire le</label><input type="date" value={form.expires_at} onChange={e => setForm({...form, expires_at: e.target.value})} className="input-field" /></div>
-              <div className="md:col-span-2"><label className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">Description</label><textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder="Description de la publicite..." className="input-field" rows={2} /></div>
-              <div><label className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">Priorite (0-10)</label><input type="number" min="0" max="10" value={form.priority} onChange={e => setForm({...form, priority: e.target.value})} className="input-field" /></div>
-              <div><label className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">Images (3 max) ou video courte</label><input type="file" accept="image/*,video/mp4" multiple onChange={e => { const files = Array.from(e.target.files || []); const hasVideo = files.some(f => f.type.startsWith('video')); if (hasVideo && files.length > 1) { showToast('1 seule video par publicite', 'error'); return; } if (!hasVideo && files.length > 3) { showToast('3 images maximum', 'error'); return; } if (files.some(f => f.size > 5 * 1024 * 1024)) { showToast('Fichier trop lourd (5 Mo max)', 'error'); return; } setImageFiles(files); }} className="input-field text-sm" /><p style={{ fontSize: 10, color: '#9CA3AF', marginTop: 4 }}>Images: 1200x600px (ratio 2:1), JPG/PNG, 2 Mo max — Video: MP4, 10s max, 5 Mo max</p></div>
-            </div>
-            {/* Existing images */}
-            {editAd && adImages.filter(i => i.ad_id === editAd.id).length > 0 && (
-              <div style={{ marginTop: 12 }}>
-                <p className="text-xs text-gray-400 mb-2">Images actuelles :</p>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {adImages.filter(i => i.ad_id === editAd.id).map(img => (
-                    <div key={img.id} style={{ position: 'relative' }}>
-                      <img src={img.image_url} alt="" style={{ width: 80, height: 80, borderRadius: 8, objectFit: 'cover' }} />
-                      <button onClick={() => deleteAdImage(img.id)} style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', background: '#DC2626', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>x</button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            <div className="flex gap-2 mt-4">
-              <button onClick={saveAd} disabled={saving} className="btn-primary text-sm">{saving ? 'Enregistrement...' : editAd ? 'Modifier' : 'Ajouter'}</button>
-              <button onClick={() => { setShowForm(false); setEditAd(null); }} className="btn-ghost text-sm">Annuler</button>
-            </div>
-          </div>
-        )}
-
-        {/* Ads list */}
-        {ads.length === 0 ? (
-          <p className="text-center text-gray-400 py-12">Aucune publicite. Cliquez sur + pour en creer.</p>
-        ) : (
-          <div className="space-y-3">
-            {ads.map(ad => {
-              const imgs = adImages.filter(i => i.ad_id === ad.id);
-              const impCount = impressions.filter(i => i.ad_id === ad.id).length;
-              const expired = ad.expires_at && new Date(ad.expires_at) < new Date();
-              return (
-                <div key={ad.id} className="bg-white rounded-2xl p-5 border border-gray-100" style={{ opacity: !ad.is_active || expired ? 0.6 : 1 }}>
-                  <div className="flex items-start gap-4">
-                    {imgs.length > 0 ? <img src={imgs[0].image_url} alt="" style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }} /> : <div style={{ width: 64, height: 64, borderRadius: 12, background: '#F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 }}>📢</div>}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <h3 className="font-bold text-sm">{ad.title}</h3>
-                        {ad.is_active && !expired ? <span className="text-[10px] px-2 py-0.5 rounded-full bg-green-50 text-green-600 font-medium">Active</span> : <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-50 text-red-500 font-medium">{expired ? 'Expiree' : 'Inactive'}</span>}
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{ad.advertiser_type}</span>
-                        {imgs.length > 1 && <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-500">{imgs.length} images</span>}
-                      </div>
-                      <p className="text-xs text-gray-500">{ad.advertiser_name}</p>
-                      {ad.description && <p className="text-xs text-gray-400 mt-1 truncate">{ad.description}</p>}
-                      <div className="flex items-center gap-4 mt-2 text-[10px] text-gray-400">
-                        <span>{impCount} impressions</span>
-                        <span>{ad.monthly_price?.toLocaleString() || 0} F/mois</span>
-                        {ad.expires_at && <span>Expire le {new Date(ad.expires_at).toLocaleDateString('fr-FR')}</span>}
-                      </div>
-                    </div>
-                    <div className="flex gap-1 flex-shrink-0 flex-wrap">
-                      <button onClick={() => toggleAd(ad.id, ad.is_active)} className="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-500">{ad.is_active ? 'Desactiver' : 'Activer'}</button>
-                      <button onClick={() => openEdit(ad)} className="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-500">Modifier</button>
-                      <button onClick={() => deleteAd(ad.id)} className="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-400 hover:bg-red-50 hover:text-red-500">Supprimer</button>
-                    </div>
+      {ads.length === 0 ? (
+        <EmptyState icon="megaphone" title="Aucune publicité" text="Créez une première annonce : elle s'affichera dans le carrousel des menus." action={<button onClick={openNew} className="btn-primary"><Icon name="plus" size={16} /> Créer une publicité</button>} />
+      ) : (
+        <div className="grid md:grid-cols-2 gap-3">
+          {ads.map(ad => {
+            const imgs = adImages.filter(i => i.ad_id === ad.id);
+            const expired = ad.expires_at && new Date(ad.expires_at) < new Date();
+            const live = ad.is_active && !expired;
+            const first = imgs[0]?.image_url || '';
+            const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(first);
+            return (
+              <div key={ad.id} className={'panel overflow-hidden flex flex-col ' + (!live ? 'opacity-70' : '')}>
+                <div className="relative aspect-[2/1] bg-ink-50">
+                  {first ? (isVideo ? <video src={first} className="w-full h-full object-cover" muted playsInline /> : <img src={first} alt="" className="w-full h-full object-cover" />)
+                    : <div className="w-full h-full flex items-center justify-center text-ink-300"><Icon name="megaphone" size={32} /></div>}
+                  <div className="absolute top-2 left-2 flex gap-1.5">
+                    <span className={'badge ' + (live ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white')}>{live ? 'Active' : expired ? 'Expirée' : 'Inactive'}</span>
+                    {imgs.length > 1 && <span className="badge bg-ink-950/70 text-white">{imgs.length} images</span>}
                   </div>
                 </div>
-              );
-            })}
+                <div className="p-4 flex-1 flex flex-col">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0"><h3 className="font-semibold text-ink-900">{ad.title}</h3><p className="text-xs text-ink-500">{ad.advertiser_name} · {TYPE_LABELS[ad.advertiser_type] || ad.advertiser_type}</p></div>
+                    <span className="badge bg-ink-100 text-ink-600 flex-shrink-0">P{ad.priority || 0}</span>
+                  </div>
+                  {ad.description && <p className="text-xs text-ink-400 mt-1.5 line-clamp-2">{ad.description}</p>}
+                  <div className="flex items-center gap-3 mt-2 text-[11px] text-ink-400 flex-wrap">
+                    <span className="flex items-center gap-1"><Icon name="eye" size={12} /> {impByAd[ad.id] || 0} impressions</span>
+                    <span>{ad.monthly_price?.toLocaleString() || 0} F/mois</span>
+                    {ad.expires_at && <span>Expire le {new Date(ad.expires_at).toLocaleDateString('fr-FR')}</span>}
+                  </div>
+                  <div className="flex items-center gap-2 mt-auto pt-3">
+                    <button onClick={() => toggleAd(ad.id, ad.is_active)} className={'flex-1 text-xs font-semibold px-3 py-2 rounded-xl transition-colors ' + (ad.is_active ? 'bg-ink-100 text-ink-600 hover:bg-ink-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100')}>{ad.is_active ? 'Désactiver' : 'Activer'}</button>
+                    <button onClick={() => openEdit(ad)} className="btn-icon border border-ink-200" aria-label="Modifier"><Icon name="edit" size={15} /></button>
+                    <button onClick={() => deleteAd(ad.id)} className="btn-icon border border-ink-200 hover:!text-red-600 hover:!bg-red-50 hover:!border-red-200" aria-label="Supprimer"><Icon name="trash" size={15} /></button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <Sheet wide open={showForm} onClose={closeForm} title={editAd ? 'Modifier la publicité' : 'Nouvelle publicité'}
+        footer={<div className="flex gap-2"><button onClick={closeForm} className="btn-ghost flex-1">Annuler</button><button onClick={saveAd} disabled={saving} className="btn-primary flex-[2]">{saving ? 'Enregistrement…' : editAd ? 'Enregistrer' : 'Ajouter'}</button></div>}>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div><label className="field-label">Titre *</label><input type="text" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="ex : Nouvelle boisson Flag" className="input-field" /></div>
+          <div><label className="field-label">Annonceur *</label><input type="text" value={form.advertiser_name} onChange={e => setForm({ ...form, advertiser_name: e.target.value })} placeholder="ex : Brasseries du Sénégal" className="input-field" /></div>
+          <div><label className="field-label">Type</label><select value={form.advertiser_type} onChange={e => setForm({ ...form, advertiser_type: e.target.value })} className="input-field">{Object.entries(TYPE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+          <div><label className="field-label">Prix mensuel (FCFA)</label><input type="number" inputMode="numeric" min="0" value={form.monthly_price} onChange={e => setForm({ ...form, monthly_price: e.target.value })} placeholder="10000" className="input-field" /></div>
+          <div><label className="field-label">Lien (URL)</label><input type="url" value={form.link_url} onChange={e => setForm({ ...form, link_url: e.target.value })} placeholder="https://…" className="input-field" /></div>
+          <div><label className="field-label">Expire le</label><input type="date" value={form.expires_at} onChange={e => setForm({ ...form, expires_at: e.target.value })} className="input-field" /></div>
+          <div className="sm:col-span-2"><label className="field-label">Description</label><textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Description de la publicité…" className="input-field" rows={2} /></div>
+          <div><label className="field-label">Priorité (0-10)</label><input type="number" inputMode="numeric" min="0" max="10" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })} className="input-field" /></div>
+          <div>
+            <label className="field-label">Images (3 max) ou vidéo courte</label>
+            <input type="file" accept="image/*,video/mp4" multiple onChange={onFiles} className="input-field !py-2.5" />
+            <p className="text-[11px] text-ink-400 mt-1">Images : 1200×600 px (ratio 2:1), JPG/PNG, 2 Mo max · Vidéo : MP4, 10 s max, 5 Mo max</p>
+            {imageFiles.length > 0 && <p className="text-[11px] text-emerald-700 mt-1">{imageFiles.length} fichier(s) prêt(s) à envoyer</p>}
+          </div>
+        </div>
+        {editAd && adImages.filter(i => i.ad_id === editAd.id).length > 0 && (
+          <div className="mt-4">
+            <p className="field-label">Images actuelles</p>
+            <div className="flex gap-2 flex-wrap">
+              {adImages.filter(i => i.ad_id === editAd.id).map(img => (
+                <div key={img.id} className="relative">
+                  <img src={img.image_url} alt="" className="w-24 h-12 rounded-lg object-cover border border-ink-100" />
+                  <button onClick={() => deleteAdImage(img.id)} className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center shadow" aria-label="Supprimer l'image"><Icon name="x" size={13} strokeWidth={3} /></button>
+                </div>
+              ))}
+            </div>
           </div>
         )}
-      </div>
+      </Sheet>
     </div>
   );
 }
