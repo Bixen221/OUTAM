@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useParams } from 'next/navigation';
 import jsPDF from 'jspdf';
@@ -428,50 +428,19 @@ export default function MenuPage() {
 
       {/* Ads - only for free plan */}
       {(!isPremium || restaurant?.show_ads) && ads.length > 0 && (
-        <div style={{ maxWidth: 500, margin: '0 auto', padding: '0 16px 16px' }}>
-          <div style={{ display: 'flex', overflowX: 'auto', gap: 10, scrollbarWidth: 'none', scrollSnapType: 'x mandatory', paddingBottom: 4 }}>
+        <div style={{ width: '100%', maxWidth: 500, margin: '0 auto', padding: '0 16px 16px', boxSizing: 'border-box' }}>
+          <div style={{ display: 'flex', overflowX: 'auto', gap: 10, scrollbarWidth: 'none', scrollSnapType: 'x mandatory', paddingBottom: 4, width: '100%' }}>
           {ads.map(ad => {
             const imgs = adImages.filter(i => i.ad_id === ad.id);
             return (
-              <div key={ad.id} style={{ background: dark ? 'rgba(255,255,255,0.03)' : '#fff', border: '1px solid ' + (dark ? 'rgba(255,255,255,0.06)' : '#E5E7EB'), borderRadius: 14, overflow: 'hidden', minWidth: ads.length > 1 ? '85%' : '100%', flexShrink: 0, scrollSnapAlign: 'start' }}>
-                {imgs.length > 0 && (() => {
-                  const isVideo = imgs[0].image_url.endsWith('.mp4') || imgs[0].image_url.endsWith('.webm');
-                  if (isVideo) {
-                    return <video autoPlay muted loop playsInline style={{ width: '100%', maxHeight: 200, objectFit: 'contain', background: dark ? '#111' : '#F3F4F6' }} src={imgs[0].image_url} />;
-                  }
-                  if (imgs.length === 1) {
-                    return <img src={imgs[0].image_url} alt="" style={{ width: '100%', maxHeight: 200, objectFit: 'contain', background: dark ? '#111' : '#F3F4F6' }} />;
-                  }
-                  // Multiple images: auto-sliding carousel
-                  const AdCarousel = () => {
-                    const [idx, setIdx] = useState(0);
-                    useEffect(() => {
-                      const timer = setInterval(() => setIdx(p => (p + 1) % imgs.length), 3000);
-                      return () => clearInterval(timer);
-                    }, []);
-                    return (
-                      <div style={{ position: 'relative', overflow: 'hidden' }}>
-                        <div style={{ display: 'flex', transition: 'transform 0.5s ease', transform: 'translateX(-' + (idx * 100) + '%)' }}>
-                          {imgs.map((img, ii) => (
-                            <img key={ii} src={img.image_url} alt="" style={{ width: '100%', maxHeight: 200, objectFit: 'contain', background: dark ? '#111' : '#F3F4F6', flexShrink: 0 }} />
-                          ))}
-                        </div>
-                        <div style={{ position: 'absolute', bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 4 }}>
-                          {imgs.map((_, i) => (
-                            <div key={i} onClick={(e) => { e.stopPropagation(); setIdx(i); }} style={{ width: i === idx ? 16 : 6, height: 6, borderRadius: 3, background: i === idx ? '#fff' : 'rgba(255,255,255,0.4)', transition: 'all 0.3s', cursor: 'pointer' }} />
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  };
-                  return <AdCarousel />;
-                })()}
+              <div key={ad.id} style={{ background: dark ? 'rgba(255,255,255,0.03)' : '#fff', border: '1px solid ' + (dark ? 'rgba(255,255,255,0.06)' : '#E5E7EB'), borderRadius: 14, overflow: 'hidden', flex: '0 0 100%', width: '100%', minWidth: 0, boxSizing: 'border-box', scrollSnapAlign: 'start' }}>
+                {imgs.length > 0 && <AdMedia urls={imgs.map(i => i.image_url)} dark={dark} />}
                 <div style={{ padding: '12px 14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                     <span style={{ fontSize: 9, padding: '1px 6px', borderRadius: 4, background: dark ? 'rgba(255,255,255,0.06)' : '#F3F4F6', color: TX3 }}>Sponsorise</span>
                   </div>
-                  <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>{ad.title}</p>
-                  {ad.description && <p style={{ fontSize: 12, color: TX2, lineHeight: 1.5 }}>{ad.description}</p>}
+                  <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 2, overflowWrap: 'anywhere' }}>{ad.title}</p>
+                  {ad.description && <p style={{ fontSize: 12, color: TX2, lineHeight: 1.5, overflowWrap: 'anywhere' }}>{ad.description}</p>}
                   <p style={{ fontSize: 11, color: TX3, marginTop: 4 }}>{ad.advertiser_name}</p>
                 </div>
               </div>
@@ -483,6 +452,55 @@ export default function MenuPage() {
 
       {/* Footer */}
       {(!isPremium || !restaurant?.hide_branding) && <div style={{ textAlign: 'center', padding: '24px 0', fontSize: 11, color: TX3 }}>Menu cree avec <a href="/" style={{ color: G, textDecoration: 'none' }}>Outam</a></div>}
+    </div>
+  );
+}
+
+// Media d'une publicite : cadre pleine largeur au format 16:9, image entiere (sans coupe)
+// sur un fond flou de la meme image. Plusieurs images => defilement automatique toutes les 2 s.
+const AD_SLIDE_MS = 2000;
+
+function isVideoUrl(url: string) {
+  return /\.(mp4|webm)(\?.*)?$/i.test(url);
+}
+
+function AdMedia({ urls, dark }: { urls: string[]; dark: boolean }) {
+  const [idx, setIdx] = useState(0);
+  const count = urls.length;
+
+  useEffect(() => {
+    if (count < 2) return;
+    const timer = setInterval(() => setIdx(p => (p + 1) % count), AD_SLIDE_MS);
+    return () => clearInterval(timer);
+  }, [count, idx]);
+
+  const frame: CSSProperties = { position: 'relative', width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', background: dark ? '#111' : '#F3F4F6' };
+
+  if (isVideoUrl(urls[0])) {
+    return (
+      <div style={frame}>
+        <video autoPlay muted loop playsInline src={urls[0]} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+      </div>
+    );
+  }
+
+  return (
+    <div style={frame}>
+      <div style={{ display: 'flex', width: '100%', height: '100%', transition: 'transform 0.5s ease', transform: 'translateX(-' + (idx * 100) + '%)' }}>
+        {urls.map((url, i) => (
+          <div key={i} style={{ position: 'relative', flex: '0 0 100%', width: '100%', height: '100%', overflow: 'hidden' }}>
+            <img src={url} alt="" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(16px)', transform: 'scale(1.15)', opacity: 0.6 }} />
+            <img src={url} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+          </div>
+        ))}
+      </div>
+      {count > 1 && (
+        <div style={{ position: 'absolute', bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 4 }}>
+          {urls.map((_, i) => (
+            <div key={i} onClick={(e) => { e.stopPropagation(); setIdx(i); }} style={{ width: i === idx ? 16 : 6, height: 6, borderRadius: 3, background: i === idx ? '#fff' : 'rgba(255,255,255,0.5)', boxShadow: '0 0 2px rgba(0,0,0,0.4)', transition: 'all 0.3s', cursor: 'pointer' }} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
