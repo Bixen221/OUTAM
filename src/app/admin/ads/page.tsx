@@ -5,7 +5,7 @@ import { showToast } from '@/lib/toast';
 import Icon from '@/components/Icon';
 import { EmptyState, PageHeader, PageSkeleton, Sheet, StatCard } from '@/components/ui';
 
-const EMPTY_FORM = { title: '', description: '', advertiser_name: '', advertiser_type: 'local', link_url: '', monthly_price: '', priority: '0', expires_at: '' };
+const EMPTY_FORM = { title: '', description: '', advertiser_name: '', advertiser_type: 'local', link_url: '', monthly_price: '', priority: '0', expires_at: '', slide_seconds: '2' };
 const TYPE_LABELS: Record<string, string> = { local: 'Commerce local', national: 'Marque nationale', premium: 'Premium', restaurant: 'Restaurant Outam' };
 
 // Données gardées en mémoire entre deux visites de l'onglet
@@ -54,15 +54,22 @@ export default function AdminAds() {
       priority: parseInt(form.priority) || 0,
       expires_at: form.expires_at || null,
     };
+    // Délai de défilement des images (secondes) : 1 à 30, 2 par défaut
+    const slide = Math.min(30, Math.max(1, parseFloat(form.slide_seconds) || 2));
+    const full = { ...data, slide_seconds: slide };
     let adId;
     const wasEdit = !!editAd;
+    let missingColumn = false;
     if (editAd) {
-      await supabase.from('ads').update(data).eq('id', editAd.id);
+      const { error } = await supabase.from('ads').update(full).eq('id', editAd.id);
+      if (error && /slide_seconds/.test(error.message || '')) { missingColumn = true; await supabase.from('ads').update(data).eq('id', editAd.id); }
       adId = editAd.id;
     } else {
-      const { data: newAd } = await supabase.from('ads').insert(data).select().single();
-      adId = newAd?.id;
+      let res = await supabase.from('ads').insert(full).select().single();
+      if (res.error && /slide_seconds/.test(res.error.message || '')) { missingColumn = true; res = await supabase.from('ads').insert(data).select().single(); }
+      adId = res.data?.id;
     }
+    if (missingColumn) showToast('Délai non enregistré : migration Supabase à appliquer', 'error');
     if (adId && imageFiles.length > 0) {
       const existingCount = adImages.filter(i => i.ad_id === adId).length;
       for (let i = 0; i < imageFiles.length; i++) {
@@ -96,7 +103,7 @@ export default function AdminAds() {
   function openNew() { setEditAd(null); setForm({ ...EMPTY_FORM }); setImageFiles([]); setShowForm(true); }
   function openEdit(ad: any) {
     setEditAd(ad);
-    setForm({ title: ad.title, description: ad.description || '', advertiser_name: ad.advertiser_name, advertiser_type: ad.advertiser_type || 'local', link_url: ad.link_url || '', monthly_price: ad.monthly_price?.toString() || '', priority: ad.priority?.toString() || '0', expires_at: ad.expires_at || '' });
+    setForm({ title: ad.title, description: ad.description || '', advertiser_name: ad.advertiser_name, advertiser_type: ad.advertiser_type || 'local', link_url: ad.link_url || '', monthly_price: ad.monthly_price?.toString() || '', priority: ad.priority?.toString() || '0', expires_at: ad.expires_at || '', slide_seconds: ad.slide_seconds ? String(ad.slide_seconds) : '2' });
     setImageFiles([]); setShowForm(true);
   }
   function closeForm() { setShowForm(false); setEditAd(null); }
@@ -152,7 +159,7 @@ export default function AdminAds() {
                 <div className="p-4 flex-1 flex flex-col">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0"><h3 className="font-semibold text-ink-900">{ad.title}</h3><p className="text-xs text-ink-500">{ad.advertiser_name} · {TYPE_LABELS[ad.advertiser_type] || ad.advertiser_type}</p></div>
-                    <span className="badge bg-ink-100 text-ink-600 flex-shrink-0">P{ad.priority || 0}</span>
+                    <span className="badge bg-ink-100 text-ink-600 flex-shrink-0">P{ad.priority || 0}{imgs.length > 1 ? ' · ' + (ad.slide_seconds || 2) + ' s' : ''}</span>
                   </div>
                   {ad.description && <p className="text-xs text-ink-400 mt-1.5 line-clamp-2">{ad.description}</p>}
                   <div className="flex items-center gap-3 mt-2 text-[11px] text-ink-400 flex-wrap">
@@ -182,6 +189,14 @@ export default function AdminAds() {
           <div><label className="field-label">Lien (URL)</label><input type="url" value={form.link_url} onChange={e => setForm({ ...form, link_url: e.target.value })} placeholder="https://…" className="input-field" /></div>
           <div><label className="field-label">Expire le</label><input type="date" value={form.expires_at} onChange={e => setForm({ ...form, expires_at: e.target.value })} className="input-field" /></div>
           <div className="sm:col-span-2"><label className="field-label">Description</label><textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Description de la publicité…" className="input-field" rows={2} /></div>
+          <div>
+            <label className="field-label">Délai entre les images (secondes)</label>
+            <div className="flex items-center gap-3">
+              <input type="range" min="1" max="10" step="0.5" value={form.slide_seconds} onChange={e => setForm({ ...form, slide_seconds: e.target.value })} className="flex-1 accent-ink-900" />
+              <input type="number" inputMode="decimal" min="1" max="30" step="0.5" value={form.slide_seconds} onChange={e => setForm({ ...form, slide_seconds: e.target.value })} className="input-field !w-20 text-center" />
+            </div>
+            <p className="text-[11px] text-ink-400 mt-1">Utilisé quand la pub a plusieurs images. 2 s par défaut.</p>
+          </div>
           <div><label className="field-label">Priorité (0-10)</label><input type="number" inputMode="numeric" min="0" max="10" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })} className="input-field" /></div>
           <div>
             <label className="field-label">Images (3 max) ou vidéo courte</label>
