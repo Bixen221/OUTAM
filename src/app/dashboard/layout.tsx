@@ -15,7 +15,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  const { restaurant, loading, logout, isPremium, dailySpecials } = useDashboard();
+  const { restaurant, loading, logout, isPremium, dailySpecials, isAdmin } = useDashboard();
 
   const nav = [
     { href: '/dashboard', label: 'Accueil', icon: 'home' },
@@ -44,6 +44,11 @@ function Shell({ children }: { children: ReactNode }) {
       )}
       sidebarFooter={
         <div className="space-y-1">
+          {isAdmin && (
+            <Link href="/admin" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gold-400 hover:bg-white/5">
+              <Icon name="shield" size={18} /> Super admin
+            </Link>
+          )}
           <Link href={menuHref} target="_blank" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5">
             <Icon name="external" size={18} /> Voir mon menu
           </Link>
@@ -57,6 +62,7 @@ function Shell({ children }: { children: ReactNode }) {
       }
       topActions={
         <>
+          {isAdmin && <Link href="/admin" className="btn-icon !text-gold-600" aria-label="Super admin"><Icon name="shield" size={19} /></Link>}
           <Link href={menuHref} target="_blank" className="btn-icon" aria-label="Voir mon menu"><Icon name="external" size={19} /></Link>
           <button onClick={logout} className="btn-icon" aria-label="Se déconnecter"><Icon name="logout" size={19} /></button>
         </>

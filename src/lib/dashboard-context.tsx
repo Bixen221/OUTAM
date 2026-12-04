@@ -21,6 +21,7 @@ type DashboardData = {
   scansToday: number;
   earnings: any;
   qrUrl: string;
+  isAdmin: boolean;
   loading: boolean;
   reload: () => Promise<void>;
   logout: () => Promise<void>;
@@ -50,6 +51,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const [scansToday, setScansToday] = useState(0);
   const [earnings, setEarnings] = useState<any>(null);
   const [qrUrl, setQrUrl] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const restoRef = useRef<any>(null);
   const leaving = useRef(false);
@@ -59,8 +61,13 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     if (!resto) {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.replace('/auth/login'); return; }
-      const { data } = await supabase.from('restaurants').select('*').eq('owner_id', user.id).single();
-      if (!data) { router.replace('/auth/signup'); return; }
+      const [{ data }, { data: admin }] = await Promise.all([
+        supabase.from('restaurants').select('*').eq('owner_id', user.id).single(),
+        supabase.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
+      ]);
+      setIsAdmin(!!admin);
+      // Un super admin sans restaurant va directement sur son espace
+      if (!data) { router.replace(admin ? '/admin' : '/auth/signup'); return; }
       resto = data;
     } else {
       const { data } = await supabase.from('restaurants').select('*').eq('id', resto.id).single();
@@ -125,7 +132,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{
       restaurant, setRestaurant: setRestaurantSafe, categories, dishes, trashedCats, trashedDishes, dailySpecials,
-      scansCount, scansToday, earnings, qrUrl, loading, reload, logout, isPremium,
+      scansCount, scansToday, earnings, qrUrl, isAdmin, loading, reload, logout, isPremium,
       maxDishes: isPremium ? 99999 : 10,
       maxCategories: isPremium ? 99999 : 3,
       maxSpecials: isPremium ? 99999 : 2,
