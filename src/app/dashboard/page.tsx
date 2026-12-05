@@ -5,6 +5,7 @@ import { useDashboard } from '@/lib/dashboard-context';
 import { showToast } from '@/lib/toast';
 import Icon from '@/components/Icon';
 import { StatCard, Toggle } from '@/components/ui';
+import { QR_KITS_OFFERED, SUBSCRIPTION_PRICE_LABEL, subscribeLink } from '@/lib/plans';
 
 function getCommissionRate(scans: number) {
   if (scans >= 5000) return 15;
@@ -15,7 +16,7 @@ function getCommissionRate(scans: number) {
 }
 
 export default function DashboardHome() {
-  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, earnings, qrUrl, isPremium, maxDishes, maxCategories, maxSpecials } = useDashboard();
+  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, earnings, qrUrl, isPremium, maxSpecials } = useDashboard();
 
   const menuUrl = (typeof window !== 'undefined' ? window.location.origin : '') + '/menu/' + restaurant?.slug;
 
@@ -65,8 +66,8 @@ export default function DashboardHome() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard label="Scans aujourd'hui" value={scansToday} icon="scan" tone="gold" />
         <StatCard label="Scans au total" value={scansCount.toLocaleString('fr-FR')} icon="trend" tone="green" />
-        <StatCard label="Plats" value={dishes.length} icon="utensils" tone="ink" hint={!isPremium ? dishes.length + ' / ' + maxDishes + ' en gratuit' : undefined} />
-        <StatCard label="Catégories" value={categories.length} icon="folder" tone="blue" hint={!isPremium ? categories.length + ' / ' + maxCategories + ' en gratuit' : undefined} />
+        <StatCard label="Plats" value={dishes.length} icon="utensils" tone="ink" />
+        <StatCard label="Catégories" value={categories.length} icon="folder" tone="blue" />
       </div>
 
       {/* Démarrage */}
@@ -125,13 +126,12 @@ export default function DashboardHome() {
             <div className="rounded-2xl p-5 bg-ink-950 text-white relative overflow-hidden h-full">
               <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold-400/10" />
               <div className="relative">
-                <div className="flex items-center gap-2 mb-2"><Icon name="crown" size={18} className="text-gold-400" /><h3 className="font-bold text-gold-400">Passez au Premium</h3></div>
-                <p className="text-sm text-white/60 leading-relaxed">Plats et catégories illimités, plats du jour illimités, numéro de table, sans branding Outam.</p>
+                <div className="flex items-center gap-2 mb-2"><Icon name="crown" size={18} className="text-gold-400" /><h3 className="font-bold text-gold-400">Passez à l&apos;abonnement</h3></div>
+                <p className="text-sm text-white/60 leading-relaxed">Plats du jour illimités (2 en gratuit), numéro de table, sans branding Outam.</p>
+                <p className="text-sm text-gold-300 font-semibold mt-2 flex items-center gap-1.5"><Icon name="qr" size={15} /> {QR_KITS_OFFERED} kits QR code offerts</p>
                 <div className="mt-4 space-y-2">
                   {[
-                    { label: 'Catégories', n: categories.length, max: maxCategories },
-                    { label: 'Plats', n: dishes.length, max: maxDishes },
-                    { label: 'Plats du jour', n: dailySpecials.length, max: maxSpecials },
+                    { label: 'Plats du jour aujourd\'hui', n: dailySpecials.length, max: maxSpecials },
                   ].map(l => (
                     <div key={l.label}>
                       <div className="flex justify-between text-[11px] text-white/50 mb-1"><span>{l.label}</span><span className={l.n >= l.max ? 'text-red-300 font-semibold' : ''}>{l.n}/{l.max}</span></div>
@@ -140,15 +140,15 @@ export default function DashboardHome() {
                   ))}
                 </div>
                 <div className="flex items-center justify-between gap-3 mt-5">
-                  <p className="font-display font-bold text-gold-400 text-lg">8 500 F<span className="text-xs text-white/40 font-sans font-normal"> / an</span></p>
-                  <a href={'https://wa.me/221766196090?text=' + encodeURIComponent('Bonjour, je souhaite souscrire au plan Premium Outam pour mon restaurant ' + (restaurant?.name || '') + '. Slug: ' + (restaurant?.slug || ''))} target="_blank" rel="noreferrer" className="btn-gold">Souscrire</a>
+                  <p className="font-display font-bold text-gold-400 text-lg">{SUBSCRIPTION_PRICE_LABEL}<span className="text-xs text-white/40 font-sans font-normal"> / an</span></p>
+                  <a href={subscribeLink(restaurant)} target="_blank" rel="noreferrer" className="btn-gold">Souscrire</a>
                 </div>
               </div>
             </div>
           ) : (
             <div className="rounded-2xl p-5 bg-ink-950 text-white h-full">
               <div className="flex items-center justify-between gap-2 mb-4">
-                <div className="flex items-center gap-2"><Icon name="crown" size={18} className="text-gold-400" /><h2 className="font-bold text-gold-400">Plan Premium</h2></div>
+                <div className="flex items-center gap-2"><Icon name="crown" size={18} className="text-gold-400" /><h2 className="font-bold text-gold-400">Abonnement Outam</h2></div>
                 {restaurant?.premium_expires_at && <span className="text-[11px] text-white/40">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}</span>}
               </div>
               <div className="grid grid-cols-3 gap-2 mb-4">

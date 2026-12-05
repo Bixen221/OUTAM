@@ -50,7 +50,7 @@ export default function MenuPage() {
   /* ---------- Catégories ---------- */
   async function addCategory() {
     if (!newCatName.trim() || !restaurant) return;
-    if (!isPremium && categories.length >= maxCategories) { showToast('Limite de ' + maxCategories + ' catégories atteinte. Passez au Premium !', 'error'); return; }
+    if (!isPremium && categories.length >= maxCategories) { showToast('Limite de ' + maxCategories + ' catégories atteinte', 'error'); return; }
     setSaving(true);
     await supabase.from('categories').insert({ restaurant_id: restaurant.id, name: newCatName.trim(), sort_order: categories.length });
     setNewCatName(''); setSaving(false); await reload(); showToast('Catégorie ajoutée');
@@ -100,7 +100,7 @@ export default function MenuPage() {
 
   /* ---------- Plats ---------- */
   function openNewDish() {
-    if (!isPremium && dishes.length >= maxDishes) { showToast('Limite de ' + maxDishes + ' plats atteinte. Passez au Premium !', 'error'); return; }
+    if (!isPremium && dishes.length >= maxDishes) { showToast('Limite de ' + maxDishes + ' plats atteinte', 'error'); return; }
     setEditDish(null);
     setDishForm({ ...EMPTY_FORM, category_id: (filterCat || categories[0]?.id)?.toString() || '' });
     setImagePreview('');
@@ -115,7 +115,7 @@ export default function MenuPage() {
   function closeDish() { setShowDish(false); setEditDish(null); }
 
   async function saveDish() {
-    if (!editDish && !isPremium && dishes.length >= maxDishes) { showToast('Limite de ' + maxDishes + ' plats atteinte. Passez au Premium !', 'error'); return; }
+    if (!editDish && !isPremium && dishes.length >= maxDishes) { showToast('Limite de ' + maxDishes + ' plats atteinte', 'error'); return; }
     if (!dishForm.name.trim() || !dishForm.price || !dishForm.category_id) { showToast('Remplissez le nom, le prix et la catégorie', 'error'); return; }
     setSaving(true);
     let imageUrl = editDish?.image_url || '';
@@ -253,7 +253,7 @@ export default function MenuPage() {
     <div>
       <PageHeader
         title="Mon menu"
-        subtitle={<>{dishes.length + ' plat' + (dishes.length > 1 ? 's' : '') + ' · ' + categories.length + ' catégorie' + (categories.length > 1 ? 's' : '')}{!isPremium && <span className="hidden sm:inline">{' · plan gratuit : ' + maxCategories + ' catégories et ' + maxDishes + ' plats max'}</span>}</>}
+        subtitle={<>{dishes.length + ' plat' + (dishes.length > 1 ? 's' : '') + ' · ' + categories.length + ' catégorie' + (categories.length > 1 ? 's' : '')}</>}
         actions={<>
           <button onClick={() => setShowTrash(true)} className="btn-ghost relative" aria-label="Corbeille">
             <Icon name="trash" size={16} /> <span className="hidden sm:inline">Corbeille</span>
@@ -357,7 +357,7 @@ export default function MenuPage() {
       )}
 
       {/* ---------- Fenêtre : catégories ---------- */}
-      <Sheet open={showCats} onClose={() => { setShowCats(false); setEditCatId(null); }} title="Catégories" subtitle={!isPremium ? categories.length + '/' + maxCategories + ' en plan gratuit' : categories.length + ' catégorie(s)'}>
+      <Sheet open={showCats} onClose={() => { setShowCats(false); setEditCatId(null); }} title="Catégories" subtitle={categories.length + ' catégorie(s)'}>
         <form onSubmit={e => { e.preventDefault(); addCategory(); }} className="flex gap-2 mb-4">
           <input type="text" value={newCatName} onChange={e => setNewCatName(e.target.value)} placeholder="ex : Entrées, Plats, Boissons…" className="input-field flex-1" />
           <button type="submit" disabled={saving || !newCatName.trim()} className="btn-primary flex-shrink-0"><Icon name="plus" size={16} /> Ajouter</button>

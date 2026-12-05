@@ -32,7 +32,7 @@ export default function AuthLayout({ title, subtitle, children, footer }: { titl
             ))}
           </div>
         </div>
-        <p className="relative text-xs text-white/30">Gratuit pour commencer · Premium 8 500 FCFA / an</p>
+        <p className="relative text-xs text-white/30">Menu gratuit · Abonnement 5 000 FCFA / an + 5 kits QR offerts</p>
       </aside>
 
       {/* Formulaire */}

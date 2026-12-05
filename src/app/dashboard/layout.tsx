@@ -37,7 +37,7 @@ function Shell({ children }: { children: ReactNode }) {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold truncate">{restaurant.name}</p>
             <p className="text-[11px] text-white/45 flex items-center gap-1">
-              {isPremium ? <><Icon name="crown" size={11} className="text-gold-400" /> <span className="text-gold-400">Premium</span></> : 'Plan gratuit'}
+              {isPremium ? <><Icon name="crown" size={11} className="text-gold-400" /> <span className="text-gold-400">Abonné</span></> : 'Plan gratuit'}
             </p>
           </div>
         </div>

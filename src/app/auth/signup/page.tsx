@@ -141,7 +141,7 @@ export default function SignUp() {
             <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4" aria-label="Retour"><Icon name="arrowLeft" size={16} /></button>
             <button type="submit" disabled={loading || mismatch} className="btn-primary flex-1 !py-3.5">{loading ? 'Création en cours…' : 'Créer mon restaurant'}</button>
           </div>
-          <p className="text-[11px] text-ink-400 text-center">Plan gratuit : 3 catégories, 10 plats et 2 plats du jour. Passez au Premium quand vous voulez.</p>
+          <p className="text-[11px] text-ink-400 text-center">Gratuit : menu complet et 2 plats du jour. Abonnement à 5 000 F / an : plats du jour illimités et 5 kits QR code offerts.</p>
         </form>
       )}
     </AuthLayout>

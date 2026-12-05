@@ -32,12 +32,12 @@ export default function AdminDashboard() {
     setBusy(id);
     if (currentPlan === 'premium') {
       await supabase.from('restaurants').update({ plan: 'free', premium_expires_at: null }).eq('id', id);
-      await reload(); showToast('Premium désactivé');
+      await reload(); showToast('Abonnement désactivé');
     } else {
       const expires = new Date();
       expires.setFullYear(expires.getFullYear() + 1);
       await supabase.from('restaurants').update({ plan: 'premium', premium_expires_at: expires.toISOString() }).eq('id', id);
-      await reload(); showToast('Premium activé pour 1 an');
+      await reload(); showToast('Abonnement activé pour 1 an');
     }
     setBusy(null);
   }
@@ -65,7 +65,7 @@ export default function AdminDashboard() {
       <PageHeader title="Restaurants" subtitle="Vue d'ensemble de la plateforme Outam" />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
-        <StatCard label="Restaurants" value={restaurants.length} icon="store" tone="ink" hint={premiumCount + ' Premium'} />
+        <StatCard label="Restaurants" value={restaurants.length} icon="store" tone="ink" hint={premiumCount + ' abonné(s)'} />
         <StatCard label="Plats" value={dishes.length.toLocaleString('fr-FR')} icon="utensils" tone="blue" />
         <StatCard label="Scans total" value={totalScans.toLocaleString('fr-FR')} icon="trend" tone="green" />
         <StatCard label="Scans aujourd'hui" value={scansToday} icon="scan" tone="gold" />
@@ -78,7 +78,7 @@ export default function AdminDashboard() {
           <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Nom, adresse, téléphone…" className="input-field !pl-11 !py-2.5" />
         </div>
         <div className="flex gap-2">
-          {([['all', 'Tous', restaurants.length], ['premium', 'Premium', premiumCount], ['free', 'Gratuit', restaurants.length - premiumCount]] as const).map(([v, l, n]) => (
+          {([['all', 'Tous', restaurants.length], ['premium', 'Abonnés', premiumCount], ['free', 'Gratuit', restaurants.length - premiumCount]] as const).map(([v, l, n]) => (
             <button key={v} onClick={() => setPlanFilter(v)} className={'chip ' + (planFilter === v ? 'chip-on' : 'chip-off')}>{l} <span className="opacity-60">{n}</span></button>
           ))}
         </div>
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <h3 className="font-semibold text-ink-900">{r.name}</h3>
-                      {isPrem && <span className="badge bg-gold-100 text-gold-700"><Icon name="crown" size={10} /> Premium</span>}
+                      {isPrem && <span className="badge bg-gold-100 text-gold-700"><Icon name="crown" size={10} /> Abonné</span>}
                     </div>
                     <p className="text-xs text-ink-400 truncate">{r.address || 'Pas d\'adresse'}{r.phone ? ' · ' + r.phone : ''}</p>
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
@@ -110,7 +110,7 @@ export default function AdminDashboard() {
                 <div className="flex items-center gap-2 sm:flex-shrink-0">
                   <button onClick={() => togglePremium(r.id, r.plan)} disabled={busy === r.id}
                     className={'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl transition-colors ' + (isPrem ? 'bg-gold-100 text-gold-700 hover:bg-gold-200' : 'bg-ink-100 text-ink-600 hover:bg-ink-200')}>
-                    <Icon name="crown" size={14} /> {isPrem ? 'Retirer Premium' : 'Activer Premium'}
+                    <Icon name="crown" size={14} /> {isPrem ? 'Retirer l\'abonnement' : 'Activer l\'abonnement'}
                   </button>
                   <Link href={'/menu/' + r.slug} target="_blank" className="btn-icon border border-ink-200" aria-label="Voir le menu"><Icon name="external" size={16} /></Link>
                   <button onClick={() => deleteRestaurant(r.id, r.name)} disabled={busy === r.id} className="btn-icon border border-ink-200 hover:!text-red-600 hover:!bg-red-50 hover:!border-red-200" aria-label="Supprimer"><Icon name="trash" size={16} /></button>
