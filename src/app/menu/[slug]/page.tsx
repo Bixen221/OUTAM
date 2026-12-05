@@ -434,7 +434,7 @@ export default function MenuPage() {
             const imgs = adImages.filter(i => i.ad_id === ad.id);
             return (
               <div key={ad.id} style={{ background: dark ? 'rgba(255,255,255,0.03)' : '#fff', border: '1px solid ' + (dark ? 'rgba(255,255,255,0.06)' : '#E5E7EB'), borderRadius: 14, overflow: 'hidden', flex: '0 0 100%', width: '100%', minWidth: 0, boxSizing: 'border-box', scrollSnapAlign: 'start' }}>
-                {imgs.length > 0 && <AdMedia urls={imgs.map(i => i.image_url)} dark={dark} />}
+                {imgs.length > 0 && <AdMedia urls={imgs.map(i => i.image_url)} dark={dark} slideMs={ad.slide_seconds > 0 ? ad.slide_seconds * 1000 : AD_SLIDE_MS} />}
                 <div style={{ padding: '12px 14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                     <span style={{ fontSize: 9, padding: '1px 6px', borderRadius: 4, background: dark ? 'rgba(255,255,255,0.06)' : '#F3F4F6', color: TX3 }}>Sponsorise</span>
@@ -457,22 +457,23 @@ export default function MenuPage() {
 }
 
 // Media d'une publicite : cadre pleine largeur au format 16:9, image entiere (sans coupe)
-// sur un fond flou de la meme image. Plusieurs images => defilement automatique toutes les 2 s.
+// sur un fond flou de la meme image. Plusieurs images => defilement automatique
+// selon le delai regle par l'admin (colonne ads.slide_seconds), 2 s par defaut.
 const AD_SLIDE_MS = 2000;
 
 function isVideoUrl(url: string) {
   return /\.(mp4|webm)(\?.*)?$/i.test(url);
 }
 
-function AdMedia({ urls, dark }: { urls: string[]; dark: boolean }) {
+function AdMedia({ urls, dark, slideMs = AD_SLIDE_MS }: { urls: string[]; dark: boolean; slideMs?: number }) {
   const [idx, setIdx] = useState(0);
   const count = urls.length;
 
   useEffect(() => {
     if (count < 2) return;
-    const timer = setInterval(() => setIdx(p => (p + 1) % count), AD_SLIDE_MS);
+    const timer = setInterval(() => setIdx(p => (p + 1) % count), slideMs);
     return () => clearInterval(timer);
-  }, [count, idx]);
+  }, [count, idx, slideMs]);
 
   const frame: CSSProperties = { position: 'relative', width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', background: dark ? '#111' : '#F3F4F6' };
 
