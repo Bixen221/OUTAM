@@ -5,6 +5,8 @@ import { useDashboard } from '@/lib/dashboard-context';
 import { showToast } from '@/lib/toast';
 import Icon from '@/components/Icon';
 import { EmptyState, PageHeader, Sheet, Toggle } from '@/components/ui';
+import Link from 'next/link';
+import { QR_KITS_OFFERED, SUBSCRIPTION_PRICE_LABEL, subscribeLink } from '@/lib/plans';
 
 const EMPTY_FORM = { name: '', price: '', description: '', category_id: '', image: null as File | null, promo_price: '', promo_expires_at: '' };
 
@@ -50,7 +52,7 @@ export default function MenuPage() {
   /* ---------- Catégories ---------- */
   async function addCategory() {
     if (!newCatName.trim() || !restaurant) return;
-    if (!isPremium && categories.length >= maxCategories) { showToast('Limite de ' + maxCategories + ' catégories atteinte. Passez au Premium !', 'error'); return; }
+    if (!isPremium && categories.length >= maxCategories) { showToast("Le menu complet est inclus dans l'abonnement Outam", 'error'); return; }
     setSaving(true);
     await supabase.from('categories').insert({ restaurant_id: restaurant.id, name: newCatName.trim(), sort_order: categories.length });
     setNewCatName(''); setSaving(false); await reload(); showToast('Catégorie ajoutée');
@@ -100,7 +102,7 @@ export default function MenuPage() {
 
   /* ---------- Plats ---------- */
   function openNewDish() {
-    if (!isPremium && dishes.length >= maxDishes) { showToast('Limite de ' + maxDishes + ' plats atteinte. Passez au Premium !', 'error'); return; }
+    if (!isPremium && dishes.length >= maxDishes) { showToast("Le menu complet est inclus dans l'abonnement Outam", 'error'); return; }
     setEditDish(null);
     setDishForm({ ...EMPTY_FORM, category_id: (filterCat || categories[0]?.id)?.toString() || '' });
     setImagePreview('');
@@ -115,7 +117,7 @@ export default function MenuPage() {
   function closeDish() { setShowDish(false); setEditDish(null); }
 
   async function saveDish() {
-    if (!editDish && !isPremium && dishes.length >= maxDishes) { showToast('Limite de ' + maxDishes + ' plats atteinte. Passez au Premium !', 'error'); return; }
+    if (!editDish && !isPremium && dishes.length >= maxDishes) { showToast("Le menu complet est inclus dans l'abonnement Outam", 'error'); return; }
     if (!dishForm.name.trim() || !dishForm.price || !dishForm.category_id) { showToast('Remplissez le nom, le prix et la catégorie', 'error'); return; }
     setSaving(true);
     let imageUrl = editDish?.image_url || '';
@@ -253,20 +255,37 @@ export default function MenuPage() {
     <div>
       <PageHeader
         title="Mon menu"
-        subtitle={<>{dishes.length + ' plat' + (dishes.length > 1 ? 's' : '') + ' · ' + categories.length + ' catégorie' + (categories.length > 1 ? 's' : '')}{!isPremium && <span className="hidden sm:inline">{' · plan gratuit : ' + maxCategories + ' catégories et ' + maxDishes + ' plats max'}</span>}</>}
+        subtitle={<>{dishes.length + ' plat' + (dishes.length > 1 ? 's' : '') + ' · ' + categories.length + ' catégorie' + (categories.length > 1 ? 's' : '')}{!isPremium && <span className="hidden sm:inline">{' · plan gratuit'}</span>}</>}
         actions={<>
           <button onClick={() => setShowTrash(true)} className="btn-ghost relative" aria-label="Corbeille">
             <Icon name="trash" size={16} /> <span className="hidden sm:inline">Corbeille</span>
             {trashCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">{trashCount}</span>}
           </button>
-          <button onClick={() => setShowCats(true)} className="btn-ghost"><Icon name="folder" size={16} /> Catégories</button>
+          {(isPremium || categories.length > 0) && <button onClick={() => setShowCats(true)} className="btn-ghost"><Icon name="folder" size={16} /> Catégories</button>}
           {categories.length > 0 && <button onClick={openCatalog} className="btn-ghost"><Icon name="book" size={16} /> Importer</button>}
           {categories.length > 0 && <button onClick={openNewDish} className="btn-primary hidden lg:inline-flex"><Icon name="plus" size={16} /> Plat</button>}
         </>}
       />
 
+      {!isPremium && (
+        <div className="rounded-2xl p-5 mb-5 bg-ink-950 text-white relative overflow-hidden">
+          <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold-400/10" />
+          <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+            <div>
+              <div className="flex items-center gap-2 mb-1"><Icon name="crown" size={18} className="text-gold-400" /><h2 className="font-bold text-gold-400">Le menu complet est inclus dans l&apos;abonnement</h2></div>
+              <p className="text-sm text-white/60 leading-relaxed">Le plan gratuit affiche uniquement vos plats du jour. Avec l&apos;abonnement : plats et catégories illimités, et {QR_KITS_OFFERED} kits QR code offerts.</p>
+              <Link href="/dashboard/specials" className="inline-flex items-center gap-1 text-sm text-gold-300 font-semibold mt-2 underline">Gérer mes plats du jour</Link>
+            </div>
+            <div className="flex items-center gap-3 flex-shrink-0">
+              <p className="font-display font-bold text-gold-400 text-lg">{SUBSCRIPTION_PRICE_LABEL}<span className="text-xs text-white/40 font-sans font-normal"> / an</span></p>
+              <a href={subscribeLink(restaurant)} target="_blank" rel="noreferrer" className="btn-gold">Souscrire</a>
+            </div>
+          </div>
+        </div>
+      )}
+
       {categories.length === 0 ? (
-        <EmptyState icon="folder" title="Commencez par créer une catégorie" text="Par exemple : Entrées, Plats, Boissons, Desserts. Vous pourrez ensuite y ajouter vos plats."
+        !isPremium ? null : <EmptyState icon="folder" title="Commencez par créer une catégorie" text="Par exemple : Entrées, Plats, Boissons, Desserts. Vous pourrez ensuite y ajouter vos plats."
           action={<button onClick={() => setShowCats(true)} className="btn-primary"><Icon name="plus" size={16} /> Créer une catégorie</button>} />
       ) : (
         <>
@@ -357,7 +376,7 @@ export default function MenuPage() {
       )}
 
       {/* ---------- Fenêtre : catégories ---------- */}
-      <Sheet open={showCats} onClose={() => { setShowCats(false); setEditCatId(null); }} title="Catégories" subtitle={!isPremium ? categories.length + '/' + maxCategories + ' en plan gratuit' : categories.length + ' catégorie(s)'}>
+      <Sheet open={showCats} onClose={() => { setShowCats(false); setEditCatId(null); }} title="Catégories" subtitle={!isPremium ? categories.length + ' catégorie(s) · abonnement requis pour en ajouter' : categories.length + ' catégorie(s)'}>
         <form onSubmit={e => { e.preventDefault(); addCategory(); }} className="flex gap-2 mb-4">
           <input type="text" value={newCatName} onChange={e => setNewCatName(e.target.value)} placeholder="ex : Entrées, Plats, Boissons…" className="input-field flex-1" />
           <button type="submit" disabled={saving || !newCatName.trim()} className="btn-primary flex-shrink-0"><Icon name="plus" size={16} /> Ajouter</button>

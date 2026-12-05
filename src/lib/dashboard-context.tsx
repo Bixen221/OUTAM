@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { FREE_LIMITS, UNLIMITED, isSubscribed } from '@/lib/plans';
 
 /**
  * Données du restaurant chargées UNE seule fois pour tout l'espace restaurateur.
@@ -127,15 +128,15 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   async function logout() { leaving.current = true; await supabase.auth.signOut(); router.push('/'); }
 
-  const isPremium = !!(restaurant?.plan === 'premium' && restaurant?.premium_expires_at && new Date(restaurant.premium_expires_at) > new Date());
+  const isPremium = isSubscribed(restaurant);
 
   return (
     <Ctx.Provider value={{
       restaurant, setRestaurant: setRestaurantSafe, categories, dishes, trashedCats, trashedDishes, dailySpecials,
       scansCount, scansToday, earnings, qrUrl, isAdmin, loading, reload, logout, isPremium,
-      maxDishes: isPremium ? 99999 : 10,
-      maxCategories: isPremium ? 99999 : 3,
-      maxSpecials: isPremium ? 99999 : 2,
+      maxDishes: isPremium ? UNLIMITED : FREE_LIMITS.dishes,
+      maxCategories: isPremium ? UNLIMITED : FREE_LIMITS.categories,
+      maxSpecials: isPremium ? UNLIMITED : FREE_LIMITS.specials,
     }}>
       {children}
     </Ctx.Provider>

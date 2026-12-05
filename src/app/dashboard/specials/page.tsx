@@ -6,6 +6,7 @@ import { useDashboard } from '@/lib/dashboard-context';
 import { showToast } from '@/lib/toast';
 import Icon from '@/components/Icon';
 import { PageHeader } from '@/components/ui';
+import { SUBSCRIPTION_PRICE_LABEL, subscribeLink } from '@/lib/plans';
 
 export default function SpecialsPage() {
   const { restaurant, categories, dishes, dailySpecials, reload, isPremium, maxSpecials } = useDashboard();
@@ -18,7 +19,7 @@ export default function SpecialsPage() {
 
   async function addFromDish(dish: any) {
     if (dailySpecials.some(s => s.name === dish.name)) return;
-    if (atLimit) { showToast('Limite de ' + maxSpecials + ' plats du jour. Passez au Premium !', 'error'); return; }
+    if (atLimit) { showToast('Limite de ' + maxSpecials + ' plats du jour en gratuit. Passez à l\'abonnement pour en ajouter plus !', 'error'); return; }
     setBusy('d' + dish.id);
     await supabase.from('daily_specials').insert({ restaurant_id: restaurant.id, name: dish.name, description: dish.description || '', price: dish.price, image_url: dish.image_url || '', valid_date: today });
     await reload(); setBusy(null); showToast(dish.name + ' ajouté au menu du jour');
@@ -28,7 +29,7 @@ export default function SpecialsPage() {
     e.preventDefault();
     if (!specialForm.name.trim() || !specialForm.price) { showToast('Remplissez le nom et le prix', 'error'); return; }
     if (parseInt(specialForm.price) < 0) { showToast('Le prix ne peut pas être négatif', 'error'); return; }
-    if (atLimit) { showToast('Limite de ' + maxSpecials + ' plats du jour. Passez au Premium !', 'error'); return; }
+    if (atLimit) { showToast('Limite de ' + maxSpecials + ' plats du jour en gratuit. Passez à l\'abonnement pour en ajouter plus !', 'error'); return; }
     setBusy('custom');
     await supabase.from('daily_specials').insert({ restaurant_id: restaurant.id, name: specialForm.name.trim(), description: specialForm.description.trim(), price: Math.max(0, parseInt(specialForm.price)), image_url: '', valid_date: today });
     setSpecialForm({ name: '', description: '', price: '' });
@@ -78,7 +79,9 @@ export default function SpecialsPage() {
           )}
         </div>
         {dishes.length === 0 ? (
-          <div className="panel p-5 text-sm text-ink-500 text-center">Votre menu est vide. <Link href="/dashboard/menu" className="font-semibold text-ink-900 underline">Ajoutez des plats</Link> ou créez un plat spécial ci-dessous.</div>
+          <div className="panel p-5 text-sm text-ink-500 text-center">{isPremium
+            ? <>Votre menu est vide. <Link href="/dashboard/menu" className="font-semibold text-ink-900 underline">Ajoutez des plats</Link> ou créez un plat spécial ci-dessous.</>
+            : <>En plan gratuit, créez vos {maxSpecials} plats du jour ci-dessous. Le menu complet est inclus dans <a href={subscribeLink(restaurant)} target="_blank" rel="noreferrer" className="font-semibold text-ink-900 underline">l&apos;abonnement à {SUBSCRIPTION_PRICE_LABEL} / an</a>.</>}</div>
         ) : (
           <div className="space-y-4">
             {categories.map(cat => {
