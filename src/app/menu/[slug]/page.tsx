@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useParams } from 'next/navigation';
-import jsPDF from 'jspdf';
+import { renderListImage, downloadCanvas, openWhatsApp } from '@/lib/share-image';
 
 export default function MenuPage() {
   const params = useParams();
@@ -25,6 +25,8 @@ export default function MenuPage() {
   const [adImages, setAdImages] = useState<any[]>([]);
   const [grid, setGrid] = useState(true);
   const [tableNum, setTableNum] = useState('');
+  const [promoOnly, setPromoOnly] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
   const cartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { loadMenu(); }, [slug]);
@@ -80,39 +82,64 @@ export default function MenuPage() {
   const cTotal = cItems.reduce((s: number, i: any) => s + i.sub, 0);
   const cCount = Object.values(cart).reduce((s, q) => s + q, 0);
 
-  async function dlPDF() {
+  const fmt = (n: number) => Number(n || 0).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
+  function pct(d: any) { return d.price > 0 ? Math.round((1 - d.promo_price / d.price) * 100) : 0; }
+  function promoLeft(d: any) {
+    if (!d.promo_expires_at) return '';
+    const ms = new Date(d.promo_expires_at).getTime() - Date.now();
+    const h = Math.floor(ms / 3600000);
+    if (h < 1) return 'Derniers instants';
+    if (h < 24) return 'Plus que ' + h + ' h';
+    const j = Math.ceil(h / 24);
+    return j <= 7 ? 'Plus que ' + j + ' j' : 'Jusqu\'au ' + new Date(d.promo_expires_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  }
+  function menuUrl() { return typeof window !== 'undefined' ? window.location.origin + '/menu/' + slug : ''; }
+  function fileName(kind: string) { return kind + '-' + (restaurant?.name || 'resto').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png'; }
+  function nowLabel() { const n = new Date(); return n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + n.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+
+  // Partage WhatsApp : la commande si le panier est rempli, sinon le lien du menu.
+  function shareWhatsApp() {
+    let t: string;
+    if (cCount > 0) {
+      t = '*Ma commande – ' + (restaurant?.name || '') + '*' + (tableNum ? '\nTable ' + tableNum : '') + '\n\n'
+        + cItems.map((i: any) => i.qty + 'x ' + i.name + ' — ' + fmt(i.sub) + ' F').join('\n')
+        + '\n\n*Total : ' + fmt(cTotal) + ' FCFA*\n\nMenu : ' + menuUrl();
+    } else {
+      const promos = dishes.filter(isPro).slice(0, 3);
+      t = 'Découvre le menu de *' + (restaurant?.name || '') + '* 🍽️\n' + menuUrl()
+        + (promos.length ? '\n\n🔥 En promo :\n' + promos.map((d: any) => '• ' + d.name + ' : ' + fmt(d.promo_price) + ' F au lieu de ' + fmt(d.price) + ' F').join('\n') : '');
+    }
+    openWhatsApp(t);
+    setFabOpen(false);
+  }
+
+  // Image : ticket de la commande si le panier est rempli, sinon la carte complète.
+  async function downloadImage() {
     setDownloading(true);
-    const doc = new jsPDF('p', 'mm', 'a4');
-    const w = doc.internal.pageSize.getWidth();
-    const now = new Date();
-    const tc = restaurant?.theme_color || '#E0CD57';
-    const cr = parseInt(tc.slice(1, 3), 16), cg = parseInt(tc.slice(3, 5), 16), cb = parseInt(tc.slice(5, 7), 16);
-    doc.setFillColor(cr, cg, cb); doc.rect(0, 0, w, 35, 'F');
-    doc.setTextColor(255, 255, 255); doc.setFontSize(22); doc.setFont('helvetica', 'bold');
-    doc.text(restaurant?.name || '', w / 2, 18, { align: 'center' });
-    doc.setFontSize(10); doc.setFont('helvetica', 'normal');
-    doc.text(now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), w / 2, 28, { align: 'center' });
-    doc.setTextColor(30, 30, 30); doc.setFontSize(16); doc.setFont('helvetica', 'bold');
-    doc.text('Ma commande', 15, 50);
-    if (tableNum) { doc.setTextColor(cr, cg, cb); doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.text('Table ' + tableNum, w - 15, 50, { align: 'right' }); }
-    if (tableNum) { doc.setTextColor(cr, cg, cb); doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.text('Table ' + tableNum, w - 15, 50, { align: 'right' }); }
-    if (!tableNum) { doc.setFontSize(10); doc.setTextColor(150, 150, 150); doc.setFont('helvetica', 'normal'); doc.text(cItems.length + ' article' + (cItems.length > 1 ? 's' : ''), w - 15, 50, { align: 'right' }); }
-    doc.setDrawColor(220, 220, 220); doc.setLineWidth(0.3); doc.line(15, 55, w - 15, 55);
-    let y = 65;
-    cItems.forEach((item: any, i: number) => {
-      if (i % 2 === 0) { doc.setFillColor(249, 250, 251); doc.rect(10, y - 5, w - 20, 12, 'F'); }
-      doc.setTextColor(cr, cg, cb); doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text(item.qty + 'x', 18, y + 2);
-      doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'normal'); doc.text(item.name, 30, y + 2);
-      doc.setTextColor(100, 100, 100); doc.setFontSize(10); doc.text(item.sub.toLocaleString() + ' FCFA', w - 18, y + 2, { align: 'right' });
-      y += 12;
-    });
-    y += 5; doc.setDrawColor(180, 180, 180); doc.setLineWidth(0.5); doc.line(15, y, w - 15, y); y += 12;
-    doc.setTextColor(30, 30, 30); doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.text('Total', 18, y);
-    doc.setTextColor(cr, cg, cb); doc.text(cTotal.toLocaleString() + ' FCFA', w - 18, y, { align: 'right' });
-    doc.setTextColor(180, 180, 180); doc.setFontSize(8); doc.setFont('helvetica', 'normal');
-    doc.text('Menu cree avec Outam', w / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
-    doc.save('commande-' + (restaurant?.name || 'resto').replace(/\s+/g, '-').toLowerCase() + '.pdf');
-    setDownloading(false);
+    try {
+      const color = restaurant?.theme_color || '#E0CD57';
+      const footer = 'Menu créé avec Outam · ' + menuUrl().replace(/^https?:\/\//, '');
+      let c: HTMLCanvasElement;
+      if (cCount > 0) {
+        c = renderListImage({
+          title: restaurant?.name || '', subtitle: nowLabel(), badge: tableNum ? 'Table ' + tableNum : 'Ma commande', color, footer,
+          sections: [{ rows: cItems.map((i: any) => ({ left: i.qty + 'x  ' + i.name, right: fmt(i.sub) + ' F' })) }],
+          totalLabel: 'Total', totalValue: fmt(cTotal) + ' FCFA',
+        });
+      } else {
+        const row = (d: any) => isPro(d) ? { left: d.name, right: fmt(d.promo_price) + ' F', old: fmt(d.price), tag: '-' + pct(d) + '%' } : { left: d.name, right: fmt(d.price) + ' F' };
+        const sections = [] as any[];
+        const promos = dishes.filter(isPro);
+        if (promos.length) sections.push({ title: '🔥 Promos', rows: promos.map(row) });
+        if (dailySpecials.length) sections.push({ title: 'Menu du jour', rows: dailySpecials.map((d: any) => ({ left: d.name, right: fmt(d.price) + ' F' })) });
+        categories.forEach(cat => { const ds = dishes.filter(d => d.category_id === cat.id); if (ds.length) sections.push({ title: cat.name, rows: ds.map(row) }); });
+        c = renderListImage({ title: restaurant?.name || '', subtitle: restaurant?.address || 'Notre carte', badge: 'Menu', color, footer, sections });
+      }
+      await downloadCanvas(c, fileName(cCount > 0 ? 'commande' : 'menu'));
+    } finally {
+      setDownloading(false);
+      setFabOpen(false);
+    }
   }
 
   // Theme colors
@@ -158,20 +185,27 @@ export default function MenuPage() {
   );
 
   const filt = dishes.filter(d => {
+    if (promoOnly && !isPro(d)) return false;
     if (activeCategory && d.category_id !== activeCategory) return false;
     if (search && !d.name.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
+  const promoDishes = dishes.filter(isPro).sort((a, b) => pct(b) - pct(a));
+  const RED = '#E11D48';
   const grp: Record<number, any[]> = {};
   filt.forEach(d => { if (!grp[d.category_id]) grp[d.category_id] = []; grp[d.category_id].push(d); });
 
   return (
-    <div style={{ minHeight: '100vh', background: BG, color: TX, fontFamily: "'Inter',sans-serif", transition: 'background 0.4s, color 0.4s', paddingBottom: cCount > 0 ? 90 : 0 }}>
+    <div style={{ minHeight: '100vh', background: BG, color: TX, fontFamily: "'Inter',sans-serif", transition: 'background 0.4s, color 0.4s', paddingBottom: 96 }}>
       <style>{`
         @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
         @keyframes spin{to{transform:rotate(360deg)}}
         .fi{opacity:0;transform:translateY(24px);transition:opacity 0.5s ease,transform 0.5s ease}
         .fi.vis{opacity:1;transform:translateY(0)}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+        @keyframes shine{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(320%) skewX(-20deg)}}
+        @keyframes fabIn{from{opacity:0;transform:translateY(12px) scale(0.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+        .noscroll::-webkit-scrollbar{display:none}
         .lc2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
       `}</style>
 
@@ -212,13 +246,49 @@ export default function MenuPage() {
         </div>
       </div>
 
+      {/* Promos : bandeau en tête de page */}
+      {promoDishes.length > 0 && !search && (
+        <div style={{ maxWidth: 500, margin: '20px auto 0', padding: '0 0 4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px', marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 30, height: 30, borderRadius: 10, background: RED, color: '#fff', fontSize: 16, animation: 'pulse 1.6s ease-in-out infinite' }}>%</span>
+              <h2 style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 18, fontWeight: 800 }}>Promos du moment</h2>
+            </div>
+            <button onClick={() => { setPromoOnly(true); setActiveCategory(null); }} style={{ background: 'transparent', border: 'none', color: RED, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter',sans-serif" }}>Tout voir ({promoDishes.length})</button>
+          </div>
+          <div className="noscroll" style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '0 16px 8px', scrollSnapType: 'x mandatory', scrollbarWidth: 'none' as any }}>
+            {promoDishes.map((d: any) => {
+              const left = promoLeft(d);
+              return (
+                <div key={d.id} onClick={() => setSelectedDish(d)} style={{ flex: promoDishes.length === 1 ? '0 0 100%' : '0 0 78%', scrollSnapAlign: 'start', borderRadius: 18, overflow: 'hidden', position: 'relative', cursor: 'pointer', background: dark ? '#1a0b10' : '#fff', border: '2px solid ' + RED, boxShadow: '0 8px 24px rgba(225,29,72,0.18)' }}>
+                  <div style={{ position: 'relative', height: 150, background: IMGBG, overflow: 'hidden' }}>
+                    {d.image_url ? <img src={d.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44 }}>🍽️</div>}
+                    <div style={{ position: 'absolute', top: 0, bottom: 0, width: '30%', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent)', animation: 'shine 3.2s ease-in-out infinite' }} />
+                    <div style={{ position: 'absolute', top: 10, left: 10, background: RED, color: '#fff', fontWeight: 900, fontSize: 22, padding: '6px 12px', borderRadius: 12, fontFamily: "'Montserrat',sans-serif", boxShadow: '0 4px 12px rgba(0,0,0,0.25)' }}>-{pct(d)}%</div>
+                    {left && <div style={{ position: 'absolute', bottom: 10, left: 10, background: 'rgba(0,0,0,0.7)', color: '#fff', fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 20 }}>⏱ {left}</div>}
+                  </div>
+                  <div style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                    <div style={{ minWidth: 0 }}>
+                      <p style={{ fontWeight: 700, fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.name}</p>
+                      <p style={{ marginTop: 2 }}><span style={{ color: RED, fontWeight: 800, fontSize: 18 }}>{fmt(d.promo_price)} F</span> <span style={{ color: TX3, fontSize: 12, textDecoration: 'line-through' }}>{fmt(d.price)} F</span></p>
+                    </div>
+                    <button onClick={(e) => { e.stopPropagation(); addC(d.id); }} style={{ flexShrink: 0, width: 38, height: 38, borderRadius: '50%', border: 'none', cursor: 'pointer', background: RED, color: '#fff', fontSize: 20, fontWeight: 700 }}>+</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Categories */}
-      {categories.length > 1 && (
+      {(categories.length > 1 || promoDishes.length > 0) && (
         <div style={{ maxWidth: 500, margin: '16px auto 0', padding: '8px 16px', position: 'sticky', top: 0, zIndex: 30, background: BG, transition: 'background 0.4s' }}>
           <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8, scrollbarWidth: 'none' as any }}>
-            <button onClick={() => setActiveCategory(null)} style={{ padding: '8px 18px', borderRadius: 50, fontSize: 13, fontWeight: 500, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' as any, fontFamily: "'Inter',sans-serif", background: !activeCategory ? G : INPUTBG, color: !activeCategory ? GText : TX3, transition: 'all 0.2s' }}>Tout</button>
+            <button onClick={() => { setActiveCategory(null); setPromoOnly(false); }} style={{ padding: '8px 18px', borderRadius: 50, fontSize: 13, fontWeight: 500, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' as any, fontFamily: "'Inter',sans-serif", background: !activeCategory && !promoOnly ? G : INPUTBG, color: !activeCategory && !promoOnly ? GText : TX3, transition: 'all 0.2s' }}>Tout</button>
+            {promoDishes.length > 0 && <button onClick={() => { setPromoOnly(!promoOnly); setActiveCategory(null); }} style={{ padding: '8px 16px', borderRadius: 50, fontSize: 13, fontWeight: 700, border: '1.5px solid ' + RED, cursor: 'pointer', whiteSpace: 'nowrap' as any, fontFamily: "'Inter',sans-serif", background: promoOnly ? RED : 'transparent', color: promoOnly ? '#fff' : RED, transition: 'all 0.2s' }}>🔥 Promos</button>}
             {categories.map(cat => (
-              <button key={cat.id} onClick={() => setActiveCategory(cat.id)} style={{ padding: '8px 18px', borderRadius: 50, fontSize: 13, fontWeight: 500, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' as any, fontFamily: "'Inter',sans-serif", background: activeCategory === cat.id ? G : INPUTBG, color: activeCategory === cat.id ? GText : TX3, transition: 'all 0.2s' }}>{cat.name}</button>
+              <button key={cat.id} onClick={() => { setActiveCategory(cat.id); setPromoOnly(false); }} style={{ padding: '8px 18px', borderRadius: 50, fontSize: 13, fontWeight: 500, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' as any, fontFamily: "'Inter',sans-serif", background: activeCategory === cat.id ? G : INPUTBG, color: activeCategory === cat.id ? GText : TX3, transition: 'all 0.2s' }}>{cat.name}</button>
             ))}
           </div>
         </div>
@@ -243,7 +313,7 @@ export default function MenuPage() {
                     {sp.description && <p style={{ fontSize: 11, color: TX2, marginTop: 2 }}>{sp.description}</p>}
                   </div>
                   <div style={{ flexShrink: 0, textAlign: 'right' }}>
-                    <p style={{ fontWeight: 700, fontSize: 16, color: dark ? '#FBBF24' : '#92400E' }}>{sp.price.toLocaleString()} F</p>
+                    <p style={{ fontWeight: 700, fontSize: 16, color: dark ? '#FBBF24' : '#92400E' }}>{fmt(sp.price)} F</p>
                     <button onClick={(e) => { e.stopPropagation(); const existingDish = dishes.find(d => d.name === sp.name); if (existingDish) { addC(existingDish.id); } else { addC(sp.id); } }} style={{ marginTop: 4, width: 28, height: 28, borderRadius: '50%', border: 'none', cursor: 'pointer', background: dark ? '#FBBF24' : '#D97706', color: dark ? '#0A0A0A' : '#fff', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>+</button>
                   </div>
                 </div>
@@ -268,21 +338,21 @@ export default function MenuPage() {
                 if (grid) {
                   // GRID VIEW - compact visual cards
                   return (
-                    <div key={dish.id} className="fi" onClick={() => setSelectedDish(dish)} style={{ background: CARD, border: '1px solid ' + (ic > 0 ? 'rgba(224,205,87,0.4)' : CARDB), borderRadius: 14, overflow: 'hidden', cursor: 'pointer', transition: 'all 0.3s', transitionDelay: i * 0.04 + 's', position: 'relative' }}>
+                    <div key={dish.id} className="fi" onClick={() => setSelectedDish(dish)} style={{ background: CARD, border: (pro ? '2px solid ' + RED : '1px solid ' + (ic > 0 ? 'rgba(224,205,87,0.4)' : CARDB)), borderRadius: 14, overflow: 'hidden', cursor: 'pointer', transition: 'all 0.3s', transitionDelay: i * 0.04 + 's', position: 'relative' }}>
                       {dish.image_url ? (
                         <img src={dish.image_url} alt="" style={{ width: '100%', height: 130, objectFit: 'cover', display: 'block' }} />
                       ) : (
                         <div style={{ width: '100%', height: 100, background: dark ? 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)' : 'linear-gradient(135deg, #f0f0f0 0%, #e8e8e8 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32 }}>🍽️</div>
                       )}
-                      {pro && <div style={{ position: 'absolute', top: 8, right: 8, padding: '2px 6px', borderRadius: 12, fontSize: 9, fontWeight: 700, background: 'rgba(224,205,87,0.2)', color: G }}>PROMO</div>}
+                      {pro && <div style={{ position: 'absolute', top: 8, right: 8, padding: '4px 8px', borderRadius: 8, fontSize: 13, fontWeight: 900, background: RED, color: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>-{pct(dish)}%</div>}
                       {ic > 0 && <div style={{ position: 'absolute', top: 8, left: 8, width: 22, height: 22, borderRadius: '50%', background: G, color: GText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700 }}>{ic}</div>}
                       <div style={{ padding: '10px 12px' }}>
                         <h3 style={{ fontWeight: 600, fontSize: 13, marginBottom: 4, lineHeight: 1.3 }}>{dish.name}</h3>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                           {pro ? (
-                            <div><span style={{ color: TX3, fontSize: 11, textDecoration: 'line-through', marginRight: 4 }}>{dish.price.toLocaleString()}</span><span style={{ color: dark ? '#FBBF24' : G, fontWeight: 700, fontSize: 14 }}>{dish.promo_price.toLocaleString()} F</span></div>
+                            <div><span style={{ color: TX3, fontSize: 11, textDecoration: 'line-through', marginRight: 4 }}>{fmt(dish.price)}</span><span style={{ color: RED, fontWeight: 800, fontSize: 14 }}>{fmt(dish.promo_price)} F</span></div>
                           ) : (
-                            <span style={{ color: dark ? '#FBBF24' : PRC, fontWeight: 700, fontSize: 14 }}>{dish.price.toLocaleString()} F</span>
+                            <span style={{ color: dark ? '#FBBF24' : PRC, fontWeight: 700, fontSize: 14 }}>{fmt(dish.price)} F</span>
                           )}
                           <button onClick={(e) => { e.stopPropagation(); addC(dish.id); }} style={{ width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, border: 'none', cursor: 'pointer', background: G, color: GText, fontWeight: 700 }}>+</button>
                         </div>
@@ -293,23 +363,23 @@ export default function MenuPage() {
 
                 // LIST VIEW - full detail cards
                 return (
-                  <div key={dish.id} className="fi" style={{ background: CARD, border: '1px solid ' + (ic > 0 ? 'rgba(224,205,87,0.4)' : CARDB), borderRadius: 16, overflow: 'hidden', transition: 'all 0.3s', transitionDelay: i * 0.05 + 's' }}>
+                  <div key={dish.id} className="fi" style={{ background: CARD, border: (pro ? '2px solid ' + RED : '1px solid ' + (ic > 0 ? 'rgba(224,205,87,0.4)' : CARDB)), borderRadius: 16, overflow: 'hidden', transition: 'all 0.3s', transitionDelay: i * 0.05 + 's' }}>
                     {dish.image_url ? (
                       <div onClick={() => setSelectedDish(dish)} style={{ cursor: 'pointer', position: 'relative' }}>
                         <img src={dish.image_url} alt="" style={{ width: '100%', height: 180, objectFit: 'contain', display: 'block', background: IMGBG }} />
                         <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 60, background: dark ? 'linear-gradient(transparent, rgba(0,0,0,0.6))' : 'linear-gradient(transparent, rgba(0,0,0,0.05))' }} />
-                        {pro && <div style={{ position: 'absolute', top: 10, right: 10, padding: '3px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, background: 'rgba(224,205,87,0.15)', color: G, border: '1px solid rgba(224,205,87,0.2)' }}>PROMO</div>}
+                        {pro && <div style={{ position: 'absolute', top: 10, right: 10, padding: '5px 10px', borderRadius: 10, fontSize: 15, fontWeight: 900, background: RED, color: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>-{pct(dish)}%</div>}
                         {ic > 0 && <div style={{ position: 'absolute', top: 10, left: 10, width: 24, height: 24, borderRadius: '50%', background: G, color: GText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{ic}</div>}
                       </div>
                     ) : (
-                      <div onClick={() => setSelectedDish(dish)} style={{ cursor: 'pointer', height: 100, background: IMGBG, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 36, position: 'relative' }}>🍽️</div>
+                      <div onClick={() => setSelectedDish(dish)} style={{ cursor: 'pointer', height: 100, background: IMGBG, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 36, position: 'relative' }}>🍽️{pro && <div style={{ position: 'absolute', top: 10, right: 10, padding: '5px 10px', borderRadius: 10, fontSize: 15, fontWeight: 900, background: RED, color: '#fff' }}>-{pct(dish)}%</div>}</div>
                     )}
                     <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
                       <div onClick={() => setSelectedDish(dish)} style={{ flex: 1, minWidth: 0, cursor: 'pointer' }}>
                         <h3 style={{ fontWeight: 600, fontSize: 15, marginBottom: 2 }}>{dish.name}</h3>
                         {dish.description && <p className="lc2" style={{ color: TX2, fontSize: 12, lineHeight: 1.5 }}>{dish.description}</p>}
                         <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-                          {pro ? (<><span style={{ color: TX3, fontSize: 13, textDecoration: 'line-through' }}>{dish.price.toLocaleString()} F</span><span style={{ color: dark ? '#FBBF24' : G, fontWeight: 700, fontSize: 16 }}>{dish.promo_price.toLocaleString()} F</span></>) : (<span style={{ color: dark ? '#FBBF24' : PRC, fontWeight: 700, fontSize: 16 }}>{dish.price.toLocaleString()} F</span>)}
+                          {pro ? (<><span style={{ color: TX3, fontSize: 13, textDecoration: 'line-through' }}>{fmt(dish.price)} F</span><span style={{ color: RED, fontWeight: 800, fontSize: 16 }}>{fmt(dish.promo_price)} F</span></>) : (<span style={{ color: dark ? '#FBBF24' : PRC, fontWeight: 700, fontSize: 16 }}>{fmt(dish.price)} F</span>)}
                         </div>
                       </div>
                       <div style={{ flexShrink: 0 }}>
@@ -344,12 +414,13 @@ export default function MenuPage() {
               </div>
               {isPro(selectedDish) ? (
                 <div style={{ marginBottom: 16 }}>
-                  <span style={{ color: TX3, textDecoration: 'line-through', marginRight: 10, fontSize: 14 }}>{selectedDish.price.toLocaleString()} FCFA</span>
-                  <span style={{ color: G, fontWeight: 800, fontSize: 26 }}>{selectedDish.promo_price.toLocaleString()} FCFA</span>
-                  {selectedDish.promo_expires_at && <p style={{ color: 'rgba(224,205,87,0.6)', fontSize: 11, marginTop: 4 }}>Jusqu au {new Date(selectedDish.promo_expires_at).toLocaleDateString('fr-FR')}</p>}
+                  <span style={{ color: TX3, textDecoration: 'line-through', marginRight: 10, fontSize: 14 }}>{fmt(selectedDish.price)} FCFA</span>
+                  <span style={{ color: RED, fontWeight: 800, fontSize: 26 }}>{fmt(selectedDish.promo_price)} FCFA</span>
+                  <span style={{ marginLeft: 10, background: RED, color: '#fff', fontWeight: 900, fontSize: 14, padding: '3px 8px', borderRadius: 8, verticalAlign: 'middle' }}>-{pct(selectedDish)}%</span>
+                  {selectedDish.promo_expires_at && <p style={{ color: RED, fontSize: 12, fontWeight: 600, marginTop: 6 }}>⏱ {promoLeft(selectedDish)}</p>}
                 </div>
               ) : (
-                <p style={{ color: PRC, fontWeight: 800, fontSize: 26, marginBottom: 16 }}>{selectedDish.price.toLocaleString()} FCFA</p>
+                <p style={{ color: PRC, fontWeight: 800, fontSize: 26, marginBottom: 16 }}>{fmt(selectedDish.price)} FCFA</p>
               )}
               {selectedDish.description && <p style={{ color: TX2, fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>{selectedDish.description}</p>}
               <button onClick={() => { addC(selectedDish.id); setSelectedDish(null); }} style={{ width: '100%', padding: 14, borderRadius: 14, background: G, color: GText, fontWeight: 700, fontSize: 14, border: 'none', cursor: 'pointer', fontFamily: "'Inter',sans-serif" }}>Ajouter a ma commande</button>
@@ -358,15 +429,30 @@ export default function MenuPage() {
         </div>
       )}
 
-      {/* Cart button */}
-      {cCount > 0 && !showCart && (
-        <div style={{ position: 'fixed', bottom: 16, left: 16, right: 16, zIndex: 40, maxWidth: 500, margin: '0 auto' }}>
-          <button onClick={() => setShowCart(true)} style={{ width: '100%', padding: '16px 20px', borderRadius: 16, background: G, color: GText, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: 'none', cursor: 'pointer', boxShadow: '0 8px 30px rgba(224,205,87,0.25)', fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ width: 28, height: 28, borderRadius: '50%', background: GText === '#FFFFFF' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800 }}>{cCount}</span>
-              <span>Voir ma commande{tableNum ? ' · Table ' + tableNum : ''}</span>
-            </div>
-            <span style={{ fontWeight: 800 }}>{cTotal.toLocaleString()} F</span>
+      {/* Bouton flottant : partage WhatsApp + image (+ accès à la commande) */}
+      {fabOpen && <div onClick={() => setFabOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 46, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(2px)' }} />}
+      {!showCart && !selectedDish && (
+        <div style={{ position: 'fixed', right: 16, bottom: 'calc(16px + env(safe-area-inset-bottom))', zIndex: 47, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12 }}>
+          {fabOpen && (<>
+            {cCount > 0 && (
+              <FabItem delay={0.1} label={'Voir ma commande · ' + fmt(cTotal) + ' F'} onClick={() => { setFabOpen(false); setShowCart(true); }} bg={G} fg={GText}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M6 6 5 3H2"/></svg>
+              </FabItem>
+            )}
+            <FabItem delay={0.05} label={downloading ? 'Création de l\'image…' : (cCount > 0 ? 'Télécharger ma commande en image' : 'Télécharger le menu en image')} onClick={downloadImage} bg="#ffffff" fg="#1A1917">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L5 21"/></svg>
+            </FabItem>
+            <FabItem delay={0} label={cCount > 0 ? 'Partager ma commande sur WhatsApp' : 'Partager le menu sur WhatsApp'} onClick={shareWhatsApp} bg="#25D366" fg="#ffffff">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></svg>
+            </FabItem>
+          </>)}
+          <button aria-label="Partager" onClick={() => setFabOpen(!fabOpen)} style={{ position: 'relative', width: 62, height: 62, borderRadius: '50%', border: 'none', cursor: 'pointer', background: fabOpen ? '#1A1917' : G, color: fabOpen ? '#fff' : GText, boxShadow: '0 10px 30px rgba(0,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.25s' }}>
+            {fabOpen ? (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            ) : (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            )}
+            {cCount > 0 && !fabOpen && <span style={{ position: 'absolute', top: -4, right: -4, minWidth: 24, height: 24, padding: '0 6px', borderRadius: 12, background: '#E11D48', color: '#fff', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid ' + BG }}>{cCount}</span>}
           </button>
         </div>
       )}
@@ -393,15 +479,15 @@ export default function MenuPage() {
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{ fontWeight: 500, fontSize: 14 }}>{item.name}</p>
-                        <p style={{ fontSize: 12, color: TX3 }}>{getP(item).toLocaleString()} F x {item.qty}</p>
+                        <p style={{ fontSize: 12, color: TX3 }}>{fmt(getP(item))} F x {item.qty}</p>
                       </div>
-                      <span style={{ fontWeight: 700, fontSize: 14, color: G, flexShrink: 0 }}>{item.sub.toLocaleString()} F</span>
+                      <span style={{ fontWeight: 700, fontSize: 14, color: G, flexShrink: 0 }}>{fmt(item.sub)} F</span>
                     </div>
                   ))}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 0', borderTop: `2px solid ${dark ? 'rgba(224,205,87,0.2)' : '#E5E7EB'}`, marginBottom: 20 }}>
                   <span style={{ fontWeight: 700, fontSize: 18 }}>Total</span>
-                  <span style={{ fontWeight: 800, fontSize: 22, color: G }}>{cTotal.toLocaleString()} FCFA</span>
+                  <span style={{ fontWeight: 800, fontSize: 22, color: G }}>{fmt(cTotal)} FCFA</span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' as any, gap: 10 }}>
                   {/* Table number - PREMIUM FEATURE */}
@@ -417,7 +503,8 @@ export default function MenuPage() {
                   </div>
                   )}
 
-                  <button onClick={dlPDF} disabled={downloading} style={{ width: '100%', padding: 14, borderRadius: 14, background: G, color: GText, fontWeight: 700, fontSize: 14, border: 'none', cursor: 'pointer', opacity: downloading ? 0.5 : 1, fontFamily: "'Inter',sans-serif" }}>{downloading ? 'Telechargement...' : 'Telecharger ma commande (PDF)'}</button>
+                  <button onClick={shareWhatsApp} style={{ width: '100%', padding: 14, borderRadius: 14, background: '#25D366', color: '#fff', fontWeight: 700, fontSize: 14, border: 'none', cursor: 'pointer', fontFamily: "'Inter',sans-serif" }}>Partager sur WhatsApp</button>
+                  <button onClick={downloadImage} disabled={downloading} style={{ width: '100%', padding: 14, borderRadius: 14, background: G, color: GText, fontWeight: 700, fontSize: 14, border: 'none', cursor: 'pointer', opacity: downloading ? 0.5 : 1, fontFamily: "'Inter',sans-serif" }}>{downloading ? 'Création de l\'image…' : 'Télécharger en image'}</button>
                   <button onClick={clrC} style={{ width: '100%', padding: 12, borderRadius: 14, background: 'transparent', color: TX3, fontWeight: 500, fontSize: 13, border: `1px solid ${CARDB}`, cursor: 'pointer', fontFamily: "'Inter',sans-serif" }}>Vider ma commande</button>
                 </div>
               </>)}
@@ -453,6 +540,16 @@ export default function MenuPage() {
       {/* Footer */}
       {(!isPremium || !restaurant?.hide_branding) && <div style={{ textAlign: 'center', padding: '24px 0', fontSize: 11, color: TX3 }}>Menu cree avec <a href="/" style={{ color: G, textDecoration: 'none' }}>Outam</a></div>}
     </div>
+  );
+}
+
+// Option du bouton flottant : libellé + pastille ronde.
+function FabItem({ label, onClick, bg, fg, delay, children }: { label: string; onClick: () => void; bg: string; fg: string; delay: number; children: any }) {
+  return (
+    <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, animation: 'fabIn 0.22s ease both', animationDelay: delay + 's', fontFamily: "'Inter',sans-serif" }}>
+      <span style={{ background: '#ffffff', color: '#1A1917', fontSize: 13, fontWeight: 600, padding: '8px 12px', borderRadius: 10, boxShadow: '0 4px 14px rgba(0,0,0,0.2)', whiteSpace: 'nowrap' }}>{label}</span>
+      <span style={{ width: 48, height: 48, borderRadius: '50%', background: bg, color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(0,0,0,0.25)', marginRight: 7 }}>{children}</span>
+    </button>
   );
 }
 
