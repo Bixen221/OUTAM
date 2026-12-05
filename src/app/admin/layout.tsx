@@ -19,6 +19,7 @@ const NAV = [
   { href: '/admin/analytics', label: 'Analytics', short: 'Stats', icon: 'chart' },
   { href: '/admin/catalog', label: 'Catalogue', icon: 'book' },
   { href: '/admin/ads', label: 'Publicités', short: 'Pubs', icon: 'megaphone' },
+  { href: '/admin/hotels', label: 'Hôtels', icon: 'bed' },
 ];
 
 function Shell({ children }: { children: ReactNode }) {

@@ -3,6 +3,7 @@ import Icon from '@/components/Icon';
 import DemoRequest from '@/components/landing/DemoRequest';
 import LiveDemo from '@/components/landing/LiveDemo';
 import TableTent from '@/components/landing/TableTent';
+import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import { SUBSCRIPTION_PRICE, SUBSCRIPTION_PRICE_LABEL, QR_KITS_OFFERED, FREE_LIMITS, SUBSCRIBE_WHATSAPP } from '@/lib/plans';
 
 const PER_DAY = Math.ceil(SUBSCRIPTION_PRICE / 365);
@@ -237,14 +238,14 @@ export default function Home() {
       </section>
 
       {/* Hôtels */}
-      <section className="max-w-6xl mx-auto px-5 pb-20 lg:pb-28">
-        <div className="rounded-3xl bg-gold-400 text-ink-950 p-7 sm:p-10 grid md:grid-cols-[1fr_auto] gap-6 md:gap-10 items-center">
+      <section id="hotels" className="max-w-6xl mx-auto px-5 pb-20 lg:pb-28 scroll-mt-16">
+        <div className="rounded-3xl bg-gold-400 text-ink-950 p-6 sm:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-7 lg:gap-12 items-start">
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Vous dirigez un hôtel&nbsp;?</h2>
-            <p className="mt-3 text-ink-800 leading-relaxed max-w-2xl">OUTAM Hôtels arrive&nbsp;: un QR code dans chaque chambre pour le guide d’accueil, les demandes des clients et le room service, suivis depuis un seul tableau de bord.</p>
+            <p className="mt-3 text-ink-800 leading-relaxed">OUTAM Hôtels arrive&nbsp;: un QR code dans chaque chambre pour le guide d’accueil, les demandes des clients et le room service, suivis depuis un seul tableau de bord.</p>
+            <p className="mt-3 text-ink-800 leading-relaxed">Laissez vos coordonnées, nous vous appelons pour vous le présenter.</p>
           </div>
-          <a href={'https://wa.me/' + SUBSCRIBE_WHATSAPP + '?text=' + encodeURIComponent('Bonjour, je dirige un hôtel et OUTAM Hôtels m’intéresse.')} target="_blank" rel="noopener noreferrer"
-            className="btn-primary !py-3.5 !px-6 !rounded-2xl whitespace-nowrap">Être prévenu du lancement</a>
+          <HotelLeadForm />
         </div>
       </section>
 
