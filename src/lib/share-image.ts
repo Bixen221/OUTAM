@@ -176,7 +176,3 @@ export function downloadCanvas(c: HTMLCanvasElement, filename: string): Promise<
     }, 'image/png');
   });
 }
-
-export function openWhatsApp(text: string) {
-  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-}

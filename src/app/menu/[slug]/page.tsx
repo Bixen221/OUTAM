@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useParams } from 'next/navigation';
-import { renderListImage, downloadCanvas, openWhatsApp } from '@/lib/share-image';
+import { renderListImage, downloadCanvas } from '@/lib/share-image';
 
 export default function MenuPage() {
   const params = useParams();
@@ -26,7 +26,6 @@ export default function MenuPage() {
   const [grid, setGrid] = useState(true);
   const [tableNum, setTableNum] = useState('');
   const [promoOnly, setPromoOnly] = useState(false);
-  const [fabOpen, setFabOpen] = useState(false);
   const cartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { loadMenu(); }, [slug]);
@@ -97,43 +96,23 @@ export default function MenuPage() {
   function fileName(kind: string) { return kind + '-' + (restaurant?.name || 'resto').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png'; }
   function nowLabel() { const n = new Date(); return n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + n.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 
-  // Partage WhatsApp du lien du menu (avec les promos du moment).
-  function shareWhatsApp() {
-    const promos = dishes.filter(isPro).slice(0, 3);
-    const t = 'Découvre le menu de *' + (restaurant?.name || '') + '* 🍽️\n' + menuUrl()
-      + (promos.length ? '\n\n🔥 En promo :\n' + promos.map((d: any) => '• ' + d.name + ' : ' + fmt(d.promo_price) + ' F au lieu de ' + fmt(d.price) + ' F').join('\n') : '');
-    openWhatsApp(t);
-    setFabOpen(false);
-  }
-
-  // Image : ticket de la commande (depuis « Ma commande ») ou carte complète (bouton flottant).
-  async function downloadImage(kind: 'commande' | 'menu') {
+  // Image PNG de la commande (icône de téléchargement dans « Ma commande »).
+  async function downloadImage() {
     setDownloading(true);
     try {
-      const color = restaurant?.theme_color || '#E0CD57';
-      const footer = 'Menu créé avec Outam · ' + menuUrl().replace(/^https?:\/\//, '');
-      let c: HTMLCanvasElement;
-      if (kind === 'commande') {
-        c = renderListImage({
-          title: restaurant?.name || '', subtitle: nowLabel(), badge: tableNum ? 'Table ' + tableNum : 'Ma commande', color, footer,
-          sections: [{ rows: cItems.map((i: any) => ({ left: i.qty + 'x  ' + i.name, right: fmt(i.sub) + ' F' })) }],
-          totalLabel: 'Total', totalValue: fmt(cTotal) + ' FCFA',
-        });
-      } else {
-        const row = (d: any) => isPro(d) ? { left: d.name, right: fmt(d.promo_price) + ' F', old: fmt(d.price), tag: '-' + pct(d) + '%' } : { left: d.name, right: fmt(d.price) + ' F' };
-        const sections = [] as any[];
-        const promos = dishes.filter(isPro);
-        if (promos.length) sections.push({ title: '🔥 Promos', rows: promos.map(row) });
-        if (dailySpecials.length) sections.push({ title: 'Menu du jour', rows: dailySpecials.map((d: any) => ({ left: d.name, right: fmt(d.price) + ' F' })) });
-        categories.forEach(cat => { const ds = dishes.filter(d => d.category_id === cat.id); if (ds.length) sections.push({ title: cat.name, rows: ds.map(row) }); });
-        c = renderListImage({ title: restaurant?.name || '', subtitle: restaurant?.address || 'Notre carte', badge: 'Menu', color, footer, sections });
-      }
-      await downloadCanvas(c, fileName(kind));
+      const c = renderListImage({
+        title: restaurant?.name || '', subtitle: nowLabel(), badge: tableNum ? 'Table ' + tableNum : 'Ma commande',
+        color: restaurant?.theme_color || '#E0CD57',
+        footer: 'Menu créé avec Outam · ' + menuUrl().replace(/^https?:\/\//, ''),
+        sections: [{ rows: cItems.map((i: any) => ({ left: i.qty + 'x  ' + i.name, right: fmt(i.sub) + ' F' })) }],
+        totalLabel: 'Total', totalValue: fmt(cTotal) + ' FCFA',
+      });
+      await downloadCanvas(c, fileName('commande'));
     } finally {
       setDownloading(false);
-      setFabOpen(false);
     }
   }
+
 
   // Theme colors
   const G = restaurant?.theme_color || '#E0CD57';
@@ -422,32 +401,12 @@ export default function MenuPage() {
         </div>
       )}
 
-      {/* Bouton flottant : partage WhatsApp + image (+ accès à la commande) */}
-      {fabOpen && <div onClick={() => setFabOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 46, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(2px)' }} />}
-      {!showCart && !selectedDish && (
-        <div style={{ position: 'fixed', right: 16, bottom: 'calc(16px + env(safe-area-inset-bottom))', zIndex: 47, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12 }}>
-          {fabOpen && (<>
-            {cCount > 0 && (
-              <FabItem delay={0.1} label={'Voir ma commande · ' + fmt(cTotal) + ' F'} onClick={() => { setFabOpen(false); setShowCart(true); }} bg={G} fg={GText}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M6 6 5 3H2"/></svg>
-              </FabItem>
-            )}
-            <FabItem delay={0.05} label={downloading ? 'Création de l\'image…' : 'Télécharger le menu en image'} onClick={() => downloadImage('menu')} bg="#ffffff" fg="#1A1917">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L5 21"/></svg>
-            </FabItem>
-            <FabItem delay={0} label="Partager le menu sur WhatsApp" onClick={shareWhatsApp} bg="#25D366" fg="#ffffff">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></svg>
-            </FabItem>
-          </>)}
-          <button aria-label="Partager" onClick={() => setFabOpen(!fabOpen)} style={{ position: 'relative', width: 62, height: 62, borderRadius: '50%', border: 'none', cursor: 'pointer', background: fabOpen ? '#1A1917' : G, color: fabOpen ? '#fff' : GText, boxShadow: '0 10px 30px rgba(0,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.25s' }}>
-            {fabOpen ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-            ) : (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-            )}
-            {cCount > 0 && !fabOpen && <span style={{ position: 'absolute', top: -4, right: -4, minWidth: 24, height: 24, padding: '0 6px', borderRadius: 12, background: '#E11D48', color: '#fff', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid ' + BG }}>{cCount}</span>}
-          </button>
-        </div>
+      {/* Bouton flottant : ouvre « Ma commande » */}
+      {cCount > 0 && !showCart && !selectedDish && (
+        <button aria-label="Voir ma commande" onClick={() => setShowCart(true)} style={{ position: 'fixed', right: 16, bottom: 'calc(16px + env(safe-area-inset-bottom))', zIndex: 47, width: 62, height: 62, borderRadius: '50%', border: 'none', cursor: 'pointer', background: G, color: GText, boxShadow: '0 10px 30px rgba(0,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'fabIn 0.22s ease both' }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M6 6 5 3H2"/></svg>
+          <span style={{ position: 'absolute', top: -4, right: -4, minWidth: 24, height: 24, padding: '0 6px', borderRadius: 12, background: '#E11D48', color: '#fff', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid ' + BG }}>{cCount}</span>
+        </button>
       )}
 
       {/* Cart modal */}
@@ -458,7 +417,7 @@ export default function MenuPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                 <h2 style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 20, fontWeight: 700, flex: 1 }}>Ma commande</h2>
                 {cItems.length > 0 && (
-                  <button aria-label="Télécharger ma commande en image" title="Télécharger ma commande en image" onClick={() => downloadImage('commande')} disabled={downloading} style={{ width: 40, height: 40, borderRadius: '50%', background: G, border: 'none', color: GText, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 10, opacity: downloading ? 0.5 : 1 }}>
+                  <button aria-label="Télécharger ma commande en image" title="Télécharger ma commande en image" onClick={downloadImage} disabled={downloading} style={{ width: 40, height: 40, borderRadius: '50%', background: G, border: 'none', color: GText, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 10, opacity: downloading ? 0.5 : 1 }}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
                   </button>
                 )}
@@ -536,16 +495,6 @@ export default function MenuPage() {
       {/* Footer */}
       {(!isPremium || !restaurant?.hide_branding) && <div style={{ textAlign: 'center', padding: '24px 0', fontSize: 11, color: TX3 }}>Menu cree avec <a href="/" style={{ color: G, textDecoration: 'none' }}>Outam</a></div>}
     </div>
-  );
-}
-
-// Option du bouton flottant : libellé + pastille ronde.
-function FabItem({ label, onClick, bg, fg, delay, children }: { label: string; onClick: () => void; bg: string; fg: string; delay: number; children: any }) {
-  return (
-    <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, animation: 'fabIn 0.22s ease both', animationDelay: delay + 's', fontFamily: "'Inter',sans-serif" }}>
-      <span style={{ background: '#ffffff', color: '#1A1917', fontSize: 13, fontWeight: 600, padding: '8px 12px', borderRadius: 10, boxShadow: '0 4px 14px rgba(0,0,0,0.2)', whiteSpace: 'nowrap' }}>{label}</span>
-      <span style={{ width: 48, height: 48, borderRadius: '50%', background: bg, color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(0,0,0,0.25)', marginRight: 7 }}>{children}</span>
-    </button>
   );
 }
 
