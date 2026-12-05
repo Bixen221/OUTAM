@@ -97,30 +97,23 @@ export default function MenuPage() {
   function fileName(kind: string) { return kind + '-' + (restaurant?.name || 'resto').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png'; }
   function nowLabel() { const n = new Date(); return n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + n.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 
-  // Partage WhatsApp : la commande si le panier est rempli, sinon le lien du menu.
+  // Partage WhatsApp du lien du menu (avec les promos du moment).
   function shareWhatsApp() {
-    let t: string;
-    if (cCount > 0) {
-      t = '*Ma commande – ' + (restaurant?.name || '') + '*' + (tableNum ? '\nTable ' + tableNum : '') + '\n\n'
-        + cItems.map((i: any) => i.qty + 'x ' + i.name + ' — ' + fmt(i.sub) + ' F').join('\n')
-        + '\n\n*Total : ' + fmt(cTotal) + ' FCFA*\n\nMenu : ' + menuUrl();
-    } else {
-      const promos = dishes.filter(isPro).slice(0, 3);
-      t = 'Découvre le menu de *' + (restaurant?.name || '') + '* 🍽️\n' + menuUrl()
-        + (promos.length ? '\n\n🔥 En promo :\n' + promos.map((d: any) => '• ' + d.name + ' : ' + fmt(d.promo_price) + ' F au lieu de ' + fmt(d.price) + ' F').join('\n') : '');
-    }
+    const promos = dishes.filter(isPro).slice(0, 3);
+    const t = 'Découvre le menu de *' + (restaurant?.name || '') + '* 🍽️\n' + menuUrl()
+      + (promos.length ? '\n\n🔥 En promo :\n' + promos.map((d: any) => '• ' + d.name + ' : ' + fmt(d.promo_price) + ' F au lieu de ' + fmt(d.price) + ' F').join('\n') : '');
     openWhatsApp(t);
     setFabOpen(false);
   }
 
-  // Image : ticket de la commande si le panier est rempli, sinon la carte complète.
-  async function downloadImage() {
+  // Image : ticket de la commande (depuis « Ma commande ») ou carte complète (bouton flottant).
+  async function downloadImage(kind: 'commande' | 'menu') {
     setDownloading(true);
     try {
       const color = restaurant?.theme_color || '#E0CD57';
       const footer = 'Menu créé avec Outam · ' + menuUrl().replace(/^https?:\/\//, '');
       let c: HTMLCanvasElement;
-      if (cCount > 0) {
+      if (kind === 'commande') {
         c = renderListImage({
           title: restaurant?.name || '', subtitle: nowLabel(), badge: tableNum ? 'Table ' + tableNum : 'Ma commande', color, footer,
           sections: [{ rows: cItems.map((i: any) => ({ left: i.qty + 'x  ' + i.name, right: fmt(i.sub) + ' F' })) }],
@@ -135,7 +128,7 @@ export default function MenuPage() {
         categories.forEach(cat => { const ds = dishes.filter(d => d.category_id === cat.id); if (ds.length) sections.push({ title: cat.name, rows: ds.map(row) }); });
         c = renderListImage({ title: restaurant?.name || '', subtitle: restaurant?.address || 'Notre carte', badge: 'Menu', color, footer, sections });
       }
-      await downloadCanvas(c, fileName(cCount > 0 ? 'commande' : 'menu'));
+      await downloadCanvas(c, fileName(kind));
     } finally {
       setDownloading(false);
       setFabOpen(false);
@@ -439,10 +432,10 @@ export default function MenuPage() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M6 6 5 3H2"/></svg>
               </FabItem>
             )}
-            <FabItem delay={0.05} label={downloading ? 'Création de l\'image…' : (cCount > 0 ? 'Télécharger ma commande en image' : 'Télécharger le menu en image')} onClick={downloadImage} bg="#ffffff" fg="#1A1917">
+            <FabItem delay={0.05} label={downloading ? 'Création de l\'image…' : 'Télécharger le menu en image'} onClick={() => downloadImage('menu')} bg="#ffffff" fg="#1A1917">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L5 21"/></svg>
             </FabItem>
-            <FabItem delay={0} label={cCount > 0 ? 'Partager ma commande sur WhatsApp' : 'Partager le menu sur WhatsApp'} onClick={shareWhatsApp} bg="#25D366" fg="#ffffff">
+            <FabItem delay={0} label="Partager le menu sur WhatsApp" onClick={shareWhatsApp} bg="#25D366" fg="#ffffff">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></svg>
             </FabItem>
           </>)}
@@ -463,7 +456,12 @@ export default function MenuPage() {
           <div ref={cartRef} style={{ background: MODAL, borderRadius: '24px 24px 0 0', width: '100%', maxWidth: 500, maxHeight: '85vh', overflowY: 'auto' as any, animation: 'fadeUp 0.3s ease' }} onClick={(e: any) => e.stopPropagation()}>
             <div style={{ padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                <h2 style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 20, fontWeight: 700 }}>Ma commande</h2>
+                <h2 style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 20, fontWeight: 700, flex: 1 }}>Ma commande</h2>
+                {cItems.length > 0 && (
+                  <button aria-label="Télécharger ma commande en image" title="Télécharger ma commande en image" onClick={() => downloadImage('commande')} disabled={downloading} style={{ width: 40, height: 40, borderRadius: '50%', background: G, border: 'none', color: GText, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 10, opacity: downloading ? 0.5 : 1 }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                  </button>
+                )}
                 <button onClick={() => setShowCart(false)} style={{ width: 32, height: 32, borderRadius: '50%', background: BTNBG, border: 'none', color: TX3, cursor: 'pointer', fontSize: 16 }}>✕</button>
               </div>
               {cItems.length === 0 ? (
@@ -503,8 +501,6 @@ export default function MenuPage() {
                   </div>
                   )}
 
-                  <button onClick={shareWhatsApp} style={{ width: '100%', padding: 14, borderRadius: 14, background: '#25D366', color: '#fff', fontWeight: 700, fontSize: 14, border: 'none', cursor: 'pointer', fontFamily: "'Inter',sans-serif" }}>Partager sur WhatsApp</button>
-                  <button onClick={downloadImage} disabled={downloading} style={{ width: '100%', padding: 14, borderRadius: 14, background: G, color: GText, fontWeight: 700, fontSize: 14, border: 'none', cursor: 'pointer', opacity: downloading ? 0.5 : 1, fontFamily: "'Inter',sans-serif" }}>{downloading ? 'Création de l\'image…' : 'Télécharger en image'}</button>
                   <button onClick={clrC} style={{ width: '100%', padding: 12, borderRadius: 14, background: 'transparent', color: TX3, fontWeight: 500, fontSize: 13, border: `1px solid ${CARDB}`, cursor: 'pointer', fontFamily: "'Inter',sans-serif" }}>Vider ma commande</button>
                 </div>
               </>)}
