@@ -20,19 +20,14 @@ export default function DashboardHome() {
 
   const menuUrl = (typeof window !== 'undefined' ? window.location.origin : '') + '/menu/' + restaurant?.slug;
 
-  // Plan gratuit : pas de menu complet, seulement les plats du jour
-  const steps = isPremium ? [
+  const steps = [
     { done: !!restaurant?.logo_url, label: 'Ajoutez votre logo et vos informations', href: '/dashboard/settings', cta: 'Configurer' },
     { done: categories.length > 0, label: 'Créez vos catégories (Entrées, Plats, Boissons…)', href: '/dashboard/menu', cta: 'Créer' },
     { done: dishes.length > 0, label: 'Ajoutez vos plats avec photos et prix', href: '/dashboard/menu', cta: 'Ajouter' },
     { done: scansCount > 0, label: 'Partagez votre QR code et recevez vos premiers clients', href: '#partage', cta: 'Partager' },
-  ] : [
-    { done: !!restaurant?.logo_url, label: 'Ajoutez votre logo et vos informations', href: '/dashboard/settings', cta: 'Configurer' },
-    { done: dailySpecials.length > 0, label: 'Ajoutez vos ' + maxSpecials + ' plats du jour', href: '/dashboard/specials', cta: 'Ajouter' },
-    { done: scansCount > 0, label: 'Partagez votre QR code et recevez vos premiers clients', href: '#partage', cta: 'Partager' },
   ];
   const doneCount = steps.filter(s => s.done).length;
-  const showOnboarding = steps.some(s => !s.done && s.href !== '#partage');
+  const showOnboarding = categories.length === 0 || dishes.length === 0 || !restaurant?.logo_url;
 
   async function togglePremiumOption(field: string, value: boolean) {
     await supabase.from('restaurants').update({ [field]: !value }).eq('id', restaurant.id);
@@ -71,8 +66,8 @@ export default function DashboardHome() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard label="Scans aujourd'hui" value={scansToday} icon="scan" tone="gold" />
         <StatCard label="Scans au total" value={scansCount.toLocaleString('fr-FR')} icon="trend" tone="green" />
-        <StatCard label="Plats" value={dishes.length} icon="utensils" tone="ink" hint={!isPremium ? 'Avec l\'abonnement' : undefined} />
-        <StatCard label="Catégories" value={categories.length} icon="folder" tone="blue" hint={!isPremium ? 'Avec l\'abonnement' : undefined} />
+        <StatCard label="Plats" value={dishes.length} icon="utensils" tone="ink" />
+        <StatCard label="Catégories" value={categories.length} icon="folder" tone="blue" />
       </div>
 
       {/* Démarrage */}
@@ -132,11 +127,11 @@ export default function DashboardHome() {
               <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold-400/10" />
               <div className="relative">
                 <div className="flex items-center gap-2 mb-2"><Icon name="crown" size={18} className="text-gold-400" /><h3 className="font-bold text-gold-400">Passez à l&apos;abonnement</h3></div>
-                <p className="text-sm text-white/60 leading-relaxed">Votre menu complet : plats et catégories illimités, plats du jour illimités, numéro de table, sans branding Outam.</p>
+                <p className="text-sm text-white/60 leading-relaxed">Plats du jour illimités (2 en gratuit), numéro de table, sans branding Outam.</p>
                 <p className="text-sm text-gold-300 font-semibold mt-2 flex items-center gap-1.5"><Icon name="qr" size={15} /> {QR_KITS_OFFERED} kits QR code offerts</p>
                 <div className="mt-4 space-y-2">
                   {[
-                    { label: 'Plats du jour (gratuit)', n: dailySpecials.length, max: maxSpecials },
+                    { label: 'Plats du jour aujourd\'hui', n: dailySpecials.length, max: maxSpecials },
                   ].map(l => (
                     <div key={l.label}>
                       <div className="flex justify-between text-[11px] text-white/50 mb-1"><span>{l.label}</span><span className={l.n >= l.max ? 'text-red-300 font-semibold' : ''}>{l.n}/{l.max}</span></div>
@@ -181,9 +176,9 @@ export default function DashboardHome() {
 
       {/* Raccourcis */}
       <div className="grid grid-cols-2 gap-3">
-        <Link href={isPremium ? '/dashboard/menu?nouveau=1' : '/dashboard/specials'} className="panel p-4 flex items-center gap-3 hover:border-ink-300 transition-colors">
+        <Link href="/dashboard/menu?nouveau=1" className="panel p-4 flex items-center gap-3 hover:border-ink-300 transition-colors">
           <span className="w-10 h-10 rounded-xl bg-ink-900 text-white flex items-center justify-center"><Icon name="plus" size={18} /></span>
-          <span className="text-sm font-semibold text-ink-800 leading-tight">{isPremium ? 'Ajouter un plat' : 'Ajouter un plat du jour'}</span>
+          <span className="text-sm font-semibold text-ink-800 leading-tight">Ajouter un plat</span>
         </Link>
         <Link href="/dashboard/specials" className="panel p-4 flex items-center gap-3 hover:border-ink-300 transition-colors">
           <span className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center"><Icon name="flame" size={18} /></span>

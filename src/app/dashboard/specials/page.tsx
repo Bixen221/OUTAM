@@ -6,7 +6,6 @@ import { useDashboard } from '@/lib/dashboard-context';
 import { showToast } from '@/lib/toast';
 import Icon from '@/components/Icon';
 import { PageHeader } from '@/components/ui';
-import { SUBSCRIPTION_PRICE_LABEL, subscribeLink } from '@/lib/plans';
 
 export default function SpecialsPage() {
   const { restaurant, categories, dishes, dailySpecials, reload, isPremium, maxSpecials } = useDashboard();
@@ -79,9 +78,7 @@ export default function SpecialsPage() {
           )}
         </div>
         {dishes.length === 0 ? (
-          <div className="panel p-5 text-sm text-ink-500 text-center">{isPremium
-            ? <>Votre menu est vide. <Link href="/dashboard/menu" className="font-semibold text-ink-900 underline">Ajoutez des plats</Link> ou créez un plat spécial ci-dessous.</>
-            : <>En plan gratuit, créez vos {maxSpecials} plats du jour ci-dessous. Le menu complet est inclus dans <a href={subscribeLink(restaurant)} target="_blank" rel="noreferrer" className="font-semibold text-ink-900 underline">l&apos;abonnement à {SUBSCRIPTION_PRICE_LABEL} / an</a>.</>}</div>
+          <div className="panel p-5 text-sm text-ink-500 text-center">Votre menu est vide. <Link href="/dashboard/menu" className="font-semibold text-ink-900 underline">Ajoutez des plats</Link> ou créez un plat spécial ci-dessous.</div>
         ) : (
           <div className="space-y-4">
             {categories.map(cat => {

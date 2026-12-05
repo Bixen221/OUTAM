@@ -75,7 +75,7 @@ export default function Home() {
               <div className={`${visible ? 'fade-up fade-up-d1' : 'opacity-0'}`}>
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-6" style={{ background: 'rgba(224,205,87,0.08)', border: '1px solid rgba(224,205,87,0.15)' }}>
                   <div className="glow-dot" />
-                  <span className="text-xs gold-text font-medium tracking-wider uppercase">Gratuit pour vos plats du jour</span>
+                  <span className="text-xs gold-text font-medium tracking-wider uppercase">Menu gratuit</span>
                 </div>
               </div>
               <h1 className={`text-4xl md:text-6xl font-bold leading-[1.1] mb-5 ${visible ? 'fade-up fade-up-d2' : 'opacity-0'}`} style={{ fontFamily: "'Montserrat', sans-serif" }}>
@@ -88,7 +88,7 @@ export default function Home() {
               </p>
               <div className={`flex flex-col sm:flex-row gap-3 justify-center md:justify-start ${visible ? 'fade-up fade-up-d4' : 'opacity-0'}`}>
                 <Link href="/auth/signup" className="btn-gold rounded-full px-8 py-4 text-base text-center">
-                  Commencer gratuitement
+                  Creer mon menu gratuitement
                 </Link>
                 <button onClick={() => setShowDemo(true)} className="btn-outline rounded-full px-6 py-4 text-sm text-center flex items-center justify-center gap-2">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21" /></svg>
@@ -173,7 +173,7 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-2 gap-5">
             {[
-              { title: '5 000 F par an', desc: 'Gratuit pour vos 2 plats du jour. Menu complet pour 5 000 F par an, avec 5 kits QR code offerts.', icon: '💎' },
+              { title: 'Gratuit, ou 5 000 F par an', desc: 'Menu complet gratuit avec 2 plats du jour. Abonnement à 5 000 F par an : plats du jour illimités et 5 kits QR code offerts.', icon: '💎' },
               { title: 'QR Code integre', desc: 'Generez et telechargez votre QR code en un clic. Imprimez-le pour vos tables.', icon: '📱' },
               { title: 'Promotions', desc: 'Appliquez des promotions sur vos plats avec date d expiration. Attirez plus de clients.', icon: '🏷️' },
               { title: 'Statistiques', desc: 'Suivez le nombre de scans de votre menu. Mesurez l impact de votre QR code.', icon: '📊' },
@@ -202,9 +202,9 @@ export default function Home() {
             <div className="card-glass rounded-2xl p-8 flex flex-col">
               <p className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Gratuit</p>
               <p className="text-4xl font-bold mb-1" style={{ fontFamily: "'Montserrat', sans-serif" }}>0 F</p>
-              <p className="text-gray-500 text-sm mb-6">Pour commencer avec vos plats du jour</p>
+              <p className="text-gray-500 text-sm mb-6">Votre menu complet, gratuitement</p>
               <ul className="space-y-3 text-sm text-gray-300 mb-8 flex-1">
-                {['2 plats du jour par jour', 'QR code à télécharger', 'Statistiques de scans'].map(f => <li key={f} className="flex gap-2"><span className="gold-text">✓</span>{f}</li>)}
+                {['Plats et catégories illimités', 'Promotions et photos', '2 plats du jour', 'QR code à télécharger', 'Statistiques de scans'].map(f => <li key={f} className="flex gap-2"><span className="gold-text">✓</span>{f}</li>)}
               </ul>
               <Link href="/auth/signup" className="btn-outline rounded-full px-6 py-3 text-sm text-center">Commencer gratuitement</Link>
             </div>
@@ -212,9 +212,9 @@ export default function Home() {
               <span className="absolute -top-3 right-6 px-3 py-1 rounded-full text-[11px] font-bold gold-bg text-black">5 kits QR offerts</span>
               <p className="text-sm font-semibold gold-text uppercase tracking-wider mb-2">Abonnement</p>
               <p className="text-4xl font-bold mb-1" style={{ fontFamily: "'Montserrat', sans-serif" }}>5 000 F<span className="text-base text-gray-400 font-normal"> / an</span></p>
-              <p className="text-gray-500 text-sm mb-6">Votre menu complet, toute l&apos;année</p>
+              <p className="text-gray-500 text-sm mb-6">Pour aller plus loin, toute l&apos;année</p>
               <ul className="space-y-3 text-sm text-gray-300 mb-8 flex-1">
-                {['Plats et catégories illimités', 'Plats du jour illimités', '5 kits QR code offerts', 'Promotions, photos et numéro de table', 'Sans le branding Outam (en option)'].map(f => <li key={f} className="flex gap-2"><span className="gold-text">✓</span>{f}</li>)}
+                {['Tout le plan gratuit', 'Plats du jour illimités', '5 kits QR code offerts', 'Numéro de table dans la commande', 'Sans le branding Outam (en option)'].map(f => <li key={f} className="flex gap-2"><span className="gold-text">✓</span>{f}</li>)}
               </ul>
               <Link href="/auth/signup" className="btn-gold rounded-full px-6 py-3 text-sm text-center">Choisir l&apos;abonnement</Link>
             </div>
@@ -256,7 +256,7 @@ export default function Home() {
         <div className="relative max-w-3xl mx-auto px-5 text-center">
           <img src="/icon.png" alt="Outam" className="h-16 w-auto mx-auto mb-6" style={{ filter: 'drop-shadow(0 0 20px rgba(224,205,87,0.3))' }} />
           <h2 className="text-3xl md:text-5xl font-bold mb-4" style={{ fontFamily: "'Montserrat', sans-serif" }}>Pret a <span className="gold-gradient">digitaliser</span><br />votre menu ?</h2>
-          <p className="text-gray-500 text-lg mb-8 max-w-md mx-auto">Rejoignez les restaurants sénégalais qui utilisent Outam. Commencez gratuitement avec vos plats du jour.</p>
+          <p className="text-gray-500 text-lg mb-8 max-w-md mx-auto">Rejoignez les restaurants sénégalais qui utilisent Outam. Votre menu complet est gratuit.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/auth/signup" className="btn-gold rounded-full px-10 py-4 text-base inline-block text-center">Commencer maintenant</Link>
             <button onClick={() => setShowDemo(true)} className="btn-outline rounded-full px-8 py-4 text-sm text-center">Demander une demo</button>

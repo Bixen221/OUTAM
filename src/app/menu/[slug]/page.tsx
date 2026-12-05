@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState, useRef, type CSSProperties } from 'react';
 import { supabase } from '@/lib/supabase';
-import { isSubscribed } from '@/lib/plans';
 import { useParams } from 'next/navigation';
 import jsPDF from 'jspdf';
 
@@ -53,13 +52,10 @@ export default function MenuPage() {
     if (!r) { setNotFound(true); setLoading(false); return; }
     setRestaurant(r);
     await supabase.from('menu_scans').insert({ restaurant_id: r.id, user_agent: navigator.userAgent || '' });
-    // Plan gratuit : seuls les plats du jour sont affichés (menu complet = abonnement)
-    if (isSubscribed(r)) {
-      const { data: cats } = await supabase.from('categories').select('*').eq('restaurant_id', r.id).eq('is_active', true).is('deleted_at', null).order('sort_order');
-      setCategories(cats || []);
-      const { data: d } = await supabase.from('dishes').select('*').eq('restaurant_id', r.id).eq('is_available', true).is('deleted_at', null).order('sort_order');
-      setDishes(d || []);
-    }
+    const { data: cats } = await supabase.from('categories').select('*').eq('restaurant_id', r.id).eq('is_active', true).is('deleted_at', null).order('sort_order');
+    setCategories(cats || []);
+    const { data: d } = await supabase.from('dishes').select('*').eq('restaurant_id', r.id).eq('is_available', true).is('deleted_at', null).order('sort_order');
+    setDishes(d || []);
     const today = new Date().toISOString().split('T')[0];
     const { data: specials } = await supabase.from('daily_specials').select('*').eq('restaurant_id', r.id).eq('valid_date', today).eq('is_active', true);
     setDailySpecials(specials || []);
@@ -130,7 +126,7 @@ export default function MenuPage() {
     return luminance > 0.5 ? '#0A0A0A' : '#FFFFFF';
   }
   const GText = contrastText(G);
-  const isPremium = isSubscribed(restaurant);
+  const isPremium = restaurant?.plan === 'premium' && restaurant?.premium_expires_at && new Date(restaurant.premium_expires_at) > new Date();
   const BG = dark ? '#0A0A0A' : '#FAFAF8';
   const TX = dark ? '#ffffff' : '#1A1917';
   const TX2 = dark ? 'rgba(255,255,255,0.45)' : '#6B7280';
@@ -207,13 +203,13 @@ export default function MenuPage() {
           </div>
         </div>
 
-        {/* Search (menu complet = abonnement) */}
-        {isPremium && <div style={{ maxWidth: 500, margin: '-24px auto 0', padding: '0 16px', position: 'relative', zIndex: 10 }}>
+        {/* Search */}
+        <div style={{ maxWidth: 500, margin: '-24px auto 0', padding: '0 16px', position: 'relative', zIndex: 10 }}>
           <div style={{ background: INPUTBG, border: `1px solid ${INPUTB}`, borderRadius: 14, padding: 4, display: 'flex', transition: 'all 0.3s', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un plat..." style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', color: TX, fontSize: 14, padding: '10px 14px', fontFamily: "'Inter',sans-serif" }} />
             {search && <button onClick={() => setSearch('')} style={{ background: 'transparent', border: 'none', color: TX3, padding: '0 12px', cursor: 'pointer', fontSize: 14 }}>✕</button>}
           </div>
-        </div>}
+        </div>
       </div>
 
       {/* Categories */}
@@ -259,7 +255,7 @@ export default function MenuPage() {
 
       {/* Dishes */}
       <div style={{ maxWidth: 500, margin: '0 auto', padding: '24px 16px' }}>
-        {Object.keys(grp).length === 0 ? (!isPremium ? (dailySpecials.length ? null : <div style={{ textAlign: 'center', padding: '60px 0', color: TX3 }}><div style={{ fontSize: 32, marginBottom: 8 }}>🍽️</div><p>Pas encore de plat du jour aujourd&apos;hui</p></div>) :
+        {Object.keys(grp).length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: TX3 }}><div style={{ fontSize: 32, marginBottom: 8 }}>🔍</div><p>Aucun plat trouve</p></div>
         ) : categories.filter(c => grp[c.id]?.length).map(cat => (
           <div key={cat.id} style={{ marginBottom: 32 }}>
