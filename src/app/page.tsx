@@ -1,331 +1,296 @@
-'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import Icon from '@/components/Icon';
+import DemoRequest from '@/components/landing/DemoRequest';
+import LiveDemo from '@/components/landing/LiveDemo';
+import TableTent from '@/components/landing/TableTent';
+import HotelLeadForm from '@/components/landing/HotelLeadForm';
+import { SUBSCRIPTION_PRICE, SUBSCRIPTION_PRICE_LABEL, QR_KITS_OFFERED, FREE_LIMITS, SUBSCRIBE_WHATSAPP } from '@/lib/plans';
+
+const PER_DAY = Math.ceil(SUBSCRIPTION_PRICE / 365);
+
+const PAPER_VS_OUTAM = [
+  { before: 'Le prix du poisson a monté : on barre au stylo, ou on perd de l’argent sur chaque assiette.', after: 'Vous changez le prix depuis votre téléphone. C’est en ligne tout de suite.' },
+  { before: 'Le client commande le mafé, le serveur revient dix minutes après : il n’y en a plus.', after: 'Un plat épuisé sort du menu d’un geste, et revient quand vous voulez.' },
+  { before: 'Le plat du jour est écrit sur une ardoise que la moitié de la salle ne voit pas.', after: 'Le plat du jour s’affiche en haut du menu, sur chaque téléphone.' },
+  { before: 'Les cartes se tachent et se déchirent. Il faut réimprimer, et repayer.', after: 'Un QR code sur la table suffit. Il ne s’abîme pas quand le menu change.' },
+];
+
+const CLIENT_FEATURES = [
+  { icon: 'flame', title: 'Le plat du jour en premier', text: 'Ce que vous voulez vendre aujourd’hui apparaît en haut, avant tout le reste.' },
+  { icon: 'tag', title: 'Des promos qui s’arrêtent seules', text: 'Un prix barré, une date de fin. À l’heure dite, le prix normal revient sans que vous y pensiez.' },
+  { icon: 'utensils', title: '« Ma commande » sur le téléphone', text: 'Le client prépare sa commande et voit le total. Il la montre au serveur : moins d’erreurs, moins d’allers-retours.' },
+  { icon: 'search', title: 'Photos et recherche', text: 'Une photo donne envie, la recherche fait gagner du temps quand la carte est longue.' },
+];
+
+const OWNER_FEATURES = [
+  { icon: 'scan', title: 'Combien de clients regardent votre menu', text: 'Chaque scan est compté : vous savez quels jours et à quelles heures votre salle consulte la carte.' },
+  { icon: 'qr', title: 'Votre QR code, prêt à imprimer', text: 'Téléchargez-le avec le nom de votre restaurant, collez-le sur les tables, la vitrine, le comptoir.' },
+  { icon: 'phone', title: 'Tout depuis votre téléphone', text: 'Pas besoin d’ordinateur. Ajoutez un plat avec sa photo pendant le service, entre deux clients.' },
+];
+
+const FAQ = [
+  { q: 'Mes clients doivent-ils installer une application ?', a: 'Non. Ils scannent le QR code avec l’appareil photo de leur téléphone, et le menu s’ouvre dans le navigateur. Rien à télécharger.' },
+  { q: 'Et si la connexion est lente ?', a: 'Le menu est pensé pour le téléphone et reste léger : pas de vidéo, pas d’application, juste vos plats et vos prix.' },
+  { q: 'Je ne suis pas à l’aise avec l’informatique. C’est compliqué ?', a: 'Si vous savez envoyer une photo sur WhatsApp, vous savez ajouter un plat sur OUTAM. Et si vous préférez, on vient vous montrer : demandez une démo.' },
+  { q: 'Le gratuit, c’est vraiment gratuit ?', a: `Oui, sans limite de durée. Tous vos plats et toutes vos catégories sont affichés. La seule limite : ${FREE_LIMITS.specials} plats du jour à la fois.` },
+  { q: 'Comment je paie l’abonnement ?', a: `Écrivez-nous sur WhatsApp : on active votre abonnement à ${SUBSCRIPTION_PRICE_LABEL} pour un an et on vous remet vos ${QR_KITS_OFFERED} kits QR code.` },
+  { q: 'Je peux changer mes prix quand je veux ?', a: 'Autant de fois que vous voulez, sans frais. Le changement est visible dès que le client recharge le menu.' },
+];
+
+function Logo({ light = false }: { light?: boolean }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <img src="/icon.png" alt="" className="w-9 h-9 object-contain" />
+      <span className={'font-display font-extrabold tracking-[0.22em] text-[15px] ' + (light ? 'text-white' : 'text-ink-950')}>OUT<span className="text-gold-400">AM</span></span>
+    </span>
+  );
+}
+
+function Check() {
+  return <span className="w-5 h-5 rounded-full bg-gold-400 text-ink-950 flex items-center justify-center flex-shrink-0 mt-0.5"><Icon name="check" size={12} strokeWidth={3} /></span>;
+}
+
+/** Téléphone du héros : le menu tel que le client le voit. */
+function HeroPhone() {
+  return (
+    <div className="rounded-[2.4rem] bg-[#1C1A17] p-2.5 ring-1 ring-white/10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] w-[250px] sm:w-[270px]">
+      <div className="rounded-[1.9rem] overflow-hidden bg-white text-ink-950">
+        <div className="bg-gold-400 text-center pt-7 pb-4 px-4">
+          <p className="font-display font-extrabold text-xl leading-none">Chez Fatou</p>
+          <p className="text-xs mt-1.5 text-ink-800">Médina, Dakar</p>
+        </div>
+        <div className="px-3.5 py-4 text-[12.5px]">
+          <div className="rounded-2xl bg-gold-50 border border-gold-300 p-3 flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-ink-950 text-gold-400 flex items-center justify-center"><Icon name="flame" size={17} /></span>
+            <div className="min-w-0"><p className="text-[11px] text-ink-500">Plat du jour</p><p className="font-semibold truncate">Soupou kandja</p></div>
+            <span className="ml-auto font-semibold whitespace-nowrap">2 500 F</span>
+          </div>
+          <p className="font-display font-bold text-[15px] mt-4 mb-1">Plats</p>
+          <div className="flex justify-between gap-2 py-1.5"><span className="flex items-center gap-1.5 min-w-0"><span className="text-[10px] font-bold text-white bg-red-600 rounded px-1">−20%</span>Thiéboudienne</span><b className="whitespace-nowrap">2 800 F</b></div>
+          <div className="flex justify-between py-1.5"><span>Yassa poulet</span><b>3 000 F</b></div>
+          <div className="flex justify-between py-1.5"><span>Mafé</span><b>2 500 F</b></div>
+          <p className="font-display font-bold text-[15px] mt-3 mb-1">Boissons</p>
+          <div className="flex justify-between py-1.5"><span>Bissap</span><b>500 F</b></div>
+          <div className="flex justify-between py-1.5"><span>Bouye</span><b>700 F</b></div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
-  const [visible, setVisible] = useState(false);
-  const [showDemo, setShowDemo] = useState(false);
-  const [demoForm, setDemoForm] = useState({ name:'', address:'', phone:'', date:'', time:'' });
-  const [demoSent, setDemoSent] = useState(false);
-  useEffect(() => { setVisible(true); }, []);
-
-  function submitDemo(e) {
-    e.preventDefault();
-    const msg = encodeURIComponent('Bonjour, je souhaite une demo Outam.\n\nRestaurant: ' + demoForm.name + '\nAdresse: ' + demoForm.address + '\nTelephone: ' + demoForm.phone + '\nDate souhaitee: ' + demoForm.date + '\nHeure: ' + demoForm.time);
-    window.open('https://wa.me/221766196090?text=' + msg, '_blank');
-    setDemoSent(true);
-  }
-
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white" style={{ fontFamily: "'Inter', sans-serif" }}>
-      <style jsx global>{`
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
-        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-        .fade-up { animation: fadeUp 0.8s ease forwards; opacity: 0; }
-        .fade-up-d1 { animation-delay: 0.1s; }
-        .fade-up-d2 { animation-delay: 0.2s; }
-        .fade-up-d3 { animation-delay: 0.3s; }
-        .fade-up-d4 { animation-delay: 0.4s; }
-        .fade-up-d5 { animation-delay: 0.5s; }
-        .gold-text { color: #E0CD57; }
-        .gold-bg { background: #E0CD57; }
-        .brown-text { color: #4B1F12; }
-        .gold-gradient { background: linear-gradient(135deg, #E0CD57 0%, #C4A94D 50%, #E0CD57 100%); background-size: 200% auto; animation: shimmer 3s linear infinite; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .card-glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); border: 1px solid rgba(224,205,87,0.1); }
-        .card-glass:hover { background: rgba(255,255,255,0.06); border-color: rgba(224,205,87,0.3); }
-        .btn-gold { background: linear-gradient(135deg, #E0CD57 0%, #C4A94D 100%); color: #0A0A0A; font-weight: 700; transition: all 0.3s; }
-        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(224,205,87,0.3); }
-        .btn-outline { border: 1.5px solid rgba(224,205,87,0.4); color: #E0CD57; transition: all 0.3s; }
-        .btn-outline:hover { background: rgba(224,205,87,0.1); border-color: #E0CD57; }
-        .phone-mockup { background: linear-gradient(180deg, #1A1A1A 0%, #111 100%); border: 2px solid rgba(224,205,87,0.2); border-radius: 2rem; padding: 0.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(224,205,87,0.05); animation: float 4s ease-in-out infinite; }
-        .phone-screen { background: linear-gradient(180deg, #4B1F12 0%, #2A1009 100%); border-radius: 1.5rem; overflow: hidden; }
-        .glow-dot { width: 6px; height: 6px; background: #E0CD57; border-radius: 50%; box-shadow: 0 0 12px rgba(224,205,87,0.6); }
-        .section-line { height: 1px; background: linear-gradient(90deg, transparent, rgba(224,205,87,0.2), transparent); }
-        .modal-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 1rem; }
-        .modal-box { background: #111; border: 1px solid rgba(224,205,87,0.2); border-radius: 1.5rem; width: 100%; max-width: 480px; padding: 2rem; animation: fadeUp 0.3s ease; }
-        .input-dark { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(224,205,87,0.15); border-radius: 0.75rem; padding: 0.75rem 1rem; color: #fff; font-family: 'Inter', sans-serif; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
-        .input-dark:focus { border-color: #E0CD57; }
-        .input-dark::placeholder { color: rgba(255,255,255,0.25); }
-      `}</style>
-
-      {/* Header */}
-      <header className="fixed top-0 w-full z-50" style={{ background: 'rgba(10,10,10,0.85)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(224,205,87,0.08)' }}>
-        <div className="max-w-6xl mx-auto px-5 py-3 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <img src="/icon.png" alt="Outam" className="h-9 w-auto" />
-            <span className="font-bold text-lg tracking-wide hidden sm:block" style={{ fontFamily: "'Montserrat', sans-serif" }}>OUT<span className="gold-text">AM</span></span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/auth/login" className="btn-outline rounded-full px-5 py-2 text-sm">Connexion</Link>
-            <Link href="/auth/signup" className="btn-gold rounded-full px-5 py-2 text-sm">Commencer</Link>
+    <div className="bg-[#FAF9F6] text-ink-900 overflow-x-hidden">
+      {/* En-tête */}
+      <header className="sticky top-0 z-50 bg-ink-950/90 backdrop-blur-md border-b border-white/5">
+        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+          <Link href="/" aria-label="OUTAM, accueil"><Logo light /></Link>
+          <nav className="hidden md:flex items-center gap-7 text-sm text-white/60">
+            <a href="#essayer" className="hover:text-white transition-colors">Essayer</a>
+            <a href="#tarifs" className="hover:text-white transition-colors">Tarifs</a>
+            <a href="#questions" className="hover:text-white transition-colors">Questions</a>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link href="/auth/login" className="text-sm text-white/80 hover:text-white px-3 py-2">Connexion</Link>
+            <Link href="/auth/signup" className="hidden sm:inline-flex btn-gold !py-2.5">Créer mon menu</Link>
           </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative pt-28 pb-20 md:pt-36 md:pb-28 overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(224,205,87,0.08) 0%, transparent 70%)' }} />
-          <div className="absolute bottom-0 left-0 w-full h-32" style={{ background: 'linear-gradient(0deg, #0A0A0A, transparent)' }} />
-        </div>
-        <div className="relative max-w-6xl mx-auto px-5">
-          <div className="flex flex-col md:flex-row items-center gap-12">
-            <div className="flex-1 text-center md:text-left">
-              <div className={`${visible ? 'fade-up fade-up-d1' : 'opacity-0'}`}>
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-6" style={{ background: 'rgba(224,205,87,0.08)', border: '1px solid rgba(224,205,87,0.15)' }}>
-                  <div className="glow-dot" />
-                  <span className="text-xs gold-text font-medium tracking-wider uppercase">Menu gratuit</span>
-                </div>
-              </div>
-              <h1 className={`text-4xl md:text-6xl font-bold leading-[1.1] mb-5 ${visible ? 'fade-up fade-up-d2' : 'opacity-0'}`} style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                Le menu digital<br />
-                <span className="gold-gradient">premium</span> pour<br />
-                votre restaurant
-              </h1>
-              <p className={`text-gray-400 text-lg md:text-xl max-w-lg mb-8 leading-relaxed ${visible ? 'fade-up fade-up-d3' : 'opacity-0'}`}>
-                Creez un menu elegant, partagez-le via QR code. Vos clients scannent et decouvrent vos plats instantanement.
-              </p>
-              <div className={`flex flex-col sm:flex-row gap-3 justify-center md:justify-start ${visible ? 'fade-up fade-up-d4' : 'opacity-0'}`}>
-                <Link href="/auth/signup" className="btn-gold rounded-full px-8 py-4 text-base text-center">
-                  Creer mon menu gratuitement
-                </Link>
-                <button onClick={() => setShowDemo(true)} className="btn-outline rounded-full px-6 py-4 text-sm text-center flex items-center justify-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21" /></svg>
-                  Demander une demo
-                </button>
-              </div>
+      {/* Héros */}
+      <section className="relative bg-ink-950 text-white overflow-hidden">
+        <div aria-hidden className="absolute -right-40 top-10 w-[560px] h-[560px] rounded-full border border-gold-400/10" />
+        <div aria-hidden className="absolute -right-24 top-28 w-[400px] h-[400px] rounded-full border border-gold-400/10" />
+        <div className="relative max-w-6xl mx-auto px-5 pt-12 pb-16 lg:pt-20 lg:pb-24 grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-8 items-center">
+          <div className="animate-fade-up">
+            <p className="inline-flex items-center gap-2 text-[13px] text-gold-300 bg-gold-400/10 border border-gold-400/20 rounded-full px-3 py-1.5">
+              <Icon name="mapPin" size={14} />Fait au Sénégal, pour les restaurants d’ici
+            </p>
+            <h1 className="font-display font-extrabold text-[2.6rem] leading-[1.04] sm:text-6xl lg:text-[4.2rem] tracking-[-0.02em] mt-6">
+              Votre menu, sur le téléphone de chaque client.
+            </h1>
+            <p className="text-white/65 text-lg leading-relaxed mt-6 max-w-[34rem]">
+              Un QR code sur la table, et vos clients voient vos plats, vos prix et le plat du jour.
+              Vous changez un prix depuis votre téléphone&nbsp;: c’est à jour tout de suite, sans rien réimprimer.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 mt-8">
+              <Link href="/auth/signup" className="btn-gold !text-base !py-4 !px-7 !rounded-2xl">Créer mon menu gratuit</Link>
+              <DemoRequest className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 text-white font-semibold px-7 py-4 text-base hover:bg-white/5 hover:border-white/30 transition-colors" />
             </div>
-            <div className={`flex-shrink-0 ${visible ? 'fade-up fade-up-d5' : 'opacity-0'}`}>
-              <div className="phone-mockup w-[260px] md:w-[280px]">
-                <div className="phone-screen">
-                  <div className="p-4 text-center" style={{ background: 'linear-gradient(180deg, #4B1F12 0%, #3A150C 100%)' }}>
-                    <div className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center" style={{ background: 'rgba(224,205,87,0.15)', border: '1px solid rgba(224,205,87,0.3)' }}>
-                      <span className="gold-text font-bold text-sm">CF</span>
-                    </div>
-                    <p className="font-bold text-sm text-white">Chez Fatou</p>
-                    <p className="text-[10px] text-white/40 mt-0.5">Medina, Dakar</p>
-                  </div>
-                  <div className="bg-[#0F0F0F] p-3 space-y-2">
-                    <div className="flex gap-1.5 mb-3">
-                      <span className="px-2.5 py-1 rounded-full text-[9px] font-medium gold-bg brown-text">Tout</span>
-                      <span className="px-2.5 py-1 rounded-full text-[9px] font-medium" style={{ background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.4)' }}>Plats</span>
-                      <span className="px-2.5 py-1 rounded-full text-[9px] font-medium" style={{ background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.4)' }}>Boissons</span>
-                    </div>
-                    {[
-                      { name: 'Thieboudienne', price: '3 500 F', emoji: '🍛' },
-                      { name: 'Yassa Poulet', price: '3 000 F', emoji: '🍗' },
-                      { name: 'Bissap Frais', price: '500 F', emoji: '🥤' },
-                    ].map((d, i) => (
-                      <div key={i} className="flex items-center gap-2.5 p-2.5 rounded-xl" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                        <div className="w-10 h-10 rounded-lg flex items-center justify-center text-lg" style={{ background: 'rgba(224,205,87,0.08)' }}>{d.emoji}</div>
-                        <div className="flex-1">
-                          <p className="text-[11px] font-semibold text-white">{d.name}</p>
-                          <p className="text-[10px] gold-text font-bold mt-0.5">{d.price}</p>
-                        </div>
-                      </div>
-                    ))}
-                    <div className="text-center pt-2"><p className="text-[8px] text-white/20">Menu cree avec Outam</p></div>
-                  </div>
-                </div>
-              </div>
+            <p className="text-sm text-white/40 mt-5">Gratuit pour commencer. Aucune application à installer, ni pour vous ni pour vos clients.</p>
+          </div>
+
+          <div className="flex justify-center pb-10 sm:pb-6">
+            <div className="relative">
+              <div className="animate-pop-in"><HeroPhone /></div>
+              <TableTent className="absolute -bottom-10 -right-12 rotate-6 scale-[0.78] origin-bottom-right sm:-right-24 sm:-bottom-4 sm:scale-90 lg:right-auto lg:-left-36 lg:bottom-8 lg:-rotate-6 lg:scale-100 lg:origin-bottom-left" />
             </div>
           </div>
         </div>
       </section>
 
-      <div className="section-line max-w-4xl mx-auto" />
-
-      {/* How it works */}
-      <section className="py-20 md:py-28">
-        <div className="max-w-5xl mx-auto px-5">
-          <div className="text-center mb-16">
-            <p className="text-xs gold-text font-semibold tracking-[0.2em] uppercase mb-3">Simple et rapide</p>
-            <h2 className="text-3xl md:text-5xl font-bold" style={{ fontFamily: "'Montserrat', sans-serif" }}>Comment ca <span className="gold-gradient">marche</span> ?</h2>
+      {/* Papier vs OUTAM */}
+      <section className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
+        <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-2xl md:mx-auto md:text-center">
+          Le menu papier vous coûte plus cher que vous ne pensez.
+        </h2>
+        <p className="text-ink-500 text-lg mt-4 max-w-xl md:mx-auto md:text-center">Ce qui se passe tous les jours dans une salle, et ce que ça devient avec OUTAM.</p>
+        <div className="mt-12 border-t border-ink-200 max-w-5xl mx-auto">
+          <div className="hidden md:grid grid-cols-2 gap-10 py-3 text-sm text-ink-400 border-b border-ink-200">
+            <span>Avec le menu papier</span><span>Avec OUTAM</span>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              { step: '01', title: 'Creez votre compte', desc: 'Inscrivez-vous gratuitement. Ajoutez le nom et le logo de votre restaurant.', icon: '✦' },
-              { step: '02', title: 'Ajoutez vos plats', desc: 'Categories, plats, prix, photos. Gerez les promotions et la disponibilite.', icon: '◈' },
-              { step: '03', title: 'Partagez le QR code', desc: 'Telechargez votre QR code, imprimez-le. Vos clients scannent et voient le menu.', icon: '◎' },
-            ].map((f) => (
-              <div key={f.step} className="card-glass rounded-2xl p-8 text-center transition-all duration-300">
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5" style={{ background: 'rgba(224,205,87,0.1)', border: '1px solid rgba(224,205,87,0.2)' }}>
-                  <span className="gold-text text-xl">{f.icon}</span>
+          {PAPER_VS_OUTAM.map((r, i) => (
+            <div key={i} className="grid md:grid-cols-2 gap-3 md:gap-10 py-6 border-b border-ink-200">
+              <p className="text-ink-500 flex gap-3"><span className="text-ink-300 mt-0.5"><Icon name="x" size={18} /></span>{r.before}</p>
+              <p className="font-medium text-ink-900 flex gap-3"><Check />{r.after}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Démo interactive */}
+      <section id="essayer" className="bg-ink-50 border-y border-ink-100 scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
+          <div className="max-w-2xl mb-10 lg:mb-14 md:mx-auto md:text-center">
+            <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Essayez, vous êtes le patron.</h2>
+            <p className="text-ink-500 text-lg mt-4">Changez le plat du jour, un prix ou une promo&nbsp;: regardez le menu de votre client changer en même temps.</p>
+          </div>
+          <LiveDemo />
+        </div>
+      </section>
+
+      {/* Fonctionnalités */}
+      <section className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
+        <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 max-w-5xl mx-auto">
+          <div>
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Ce que vos clients voient</h2>
+            <div className="mt-8 space-y-7">
+              {CLIENT_FEATURES.map(f => (
+                <div key={f.title} className="flex gap-4">
+                  <span className="w-11 h-11 rounded-2xl bg-gold-400 text-ink-950 flex items-center justify-center flex-shrink-0"><Icon name={f.icon} size={20} /></span>
+                  <div><h3 className="font-semibold text-lg">{f.title}</h3><p className="text-ink-500 mt-1 leading-relaxed">{f.text}</p></div>
                 </div>
-                <div className="gold-text text-xs font-bold tracking-[0.15em] uppercase mb-3">{f.step}</div>
-                <h3 className="font-bold text-lg mb-2">{f.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{f.desc}</p>
-              </div>
-            ))}
+              ))}
+            </div>
+          </div>
+          <div>
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Ce que vous gagnez</h2>
+            <div className="mt-8 space-y-7">
+              {OWNER_FEATURES.map(f => (
+                <div key={f.title} className="flex gap-4">
+                  <span className="w-11 h-11 rounded-2xl bg-ink-950 text-gold-400 flex items-center justify-center flex-shrink-0"><Icon name={f.icon} size={20} /></span>
+                  <div><h3 className="font-semibold text-lg">{f.title}</h3><p className="text-ink-500 mt-1 leading-relaxed">{f.text}</p></div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="section-line max-w-4xl mx-auto" />
-
-      {/* Features */}
-      <section className="py-20 md:py-28">
-        <div className="max-w-5xl mx-auto px-5">
-          <div className="text-center mb-16">
-            <p className="text-xs gold-text font-semibold tracking-[0.2em] uppercase mb-3">Fonctionnalites</p>
-            <h2 className="text-3xl md:text-5xl font-bold" style={{ fontFamily: "'Montserrat', sans-serif" }}>Tout ce qu il <span className="gold-gradient">vous faut</span></h2>
-          </div>
-          <div className="grid md:grid-cols-2 gap-5">
+      {/* Mise en route */}
+      <section className="bg-ink-950 text-white">
+        <div className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
+          <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-2xl md:mx-auto md:text-center">Votre menu en ligne ce soir.</h2>
+          <p className="text-white/55 text-lg mt-4 max-w-xl md:mx-auto md:text-center">Trois étapes, et votre première table peut scanner.</p>
+          <ol className="mt-12 grid md:grid-cols-3 gap-10 md:gap-8 max-w-5xl mx-auto">
             {[
-              { title: 'Gratuit, ou 5 000 F par an', desc: 'Menu complet gratuit avec 2 plats du jour. Abonnement à 5 000 F par an : plats du jour illimités et 5 kits QR code offerts.', icon: '💎' },
-              { title: 'QR Code integre', desc: 'Generez et telechargez votre QR code en un clic. Imprimez-le pour vos tables.', icon: '📱' },
-              { title: 'Promotions', desc: 'Appliquez des promotions sur vos plats avec date d expiration. Attirez plus de clients.', icon: '🏷️' },
-              { title: 'Statistiques', desc: 'Suivez le nombre de scans de votre menu. Mesurez l impact de votre QR code.', icon: '📊' },
-              { title: 'Mobile-first', desc: 'Optimise pour les telephones. Un beau menu meme avec une connexion lente.', icon: '⚡' },
-              { title: 'Adapte au Senegal', desc: 'Prix en FCFA, categories locales, interface en francais. Fait pour vous.', icon: '🇸🇳' },
-            ].map((b, i) => (
-              <div key={i} className="card-glass rounded-2xl p-6 flex gap-4 transition-all duration-300">
-                <div className="text-2xl flex-shrink-0 mt-1">{b.icon}</div>
-                <div><h3 className="font-bold text-base mb-1">{b.title}</h3><p className="text-gray-500 text-sm leading-relaxed">{b.desc}</p></div>
-              </div>
+              { t: 'Créez votre compte', d: 'Le nom du restaurant, votre numéro, votre logo si vous en avez un. Deux minutes.' },
+              { t: 'Ajoutez vos plats', d: 'Par catégories : plats, boissons, desserts. Un prix, une photo si vous voulez.' },
+              { t: 'Posez le QR code', d: 'Imprimez-le et collez-le sur les tables. Vos clients scannent, c’est tout.' },
+            ].map((s, i) => (
+              <li key={s.t} className="border-t-2 border-gold-400 pt-5">
+                <span className="font-display font-extrabold text-5xl text-gold-400 leading-none">{i + 1}</span>
+                <h3 className="font-semibold text-xl mt-4">{s.t}</h3>
+                <p className="text-white/55 mt-2 leading-relaxed">{s.d}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
-
-      <div className="section-line max-w-4xl mx-auto" />
 
       {/* Tarifs */}
-      <section id="tarifs" className="py-20 md:py-28">
-        <div className="max-w-4xl mx-auto px-5">
-          <div className="text-center mb-14">
-            <p className="text-xs gold-text font-semibold tracking-[0.2em] uppercase mb-3">Tarifs</p>
-            <h2 className="text-3xl md:text-5xl font-bold" style={{ fontFamily: "'Montserrat', sans-serif" }}>Simple et <span className="gold-gradient">abordable</span></h2>
+      <section id="tarifs" className="max-w-6xl mx-auto px-5 py-20 lg:py-28 scroll-mt-16">
+        <div className="max-w-2xl md:mx-auto md:text-center">
+          <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Commencez gratuitement. Passez à l’abonnement quand vous voulez.</h2>
+        </div>
+        <div className="mt-12 grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+          <div className="rounded-3xl border border-ink-200 bg-white p-7 sm:p-8 flex flex-col">
+            <h3 className="font-semibold text-lg">Gratuit</h3>
+            <p className="font-display font-extrabold text-5xl mt-3">0 F</p>
+            <p className="text-ink-500 mt-2">Sans limite de durée.</p>
+            <ul className="mt-7 space-y-3.5 flex-1">
+              {['Tous vos plats et catégories', 'Photos et promotions', `${FREE_LIMITS.specials} plats du jour à la fois`, 'QR code à télécharger', 'Nombre de scans du menu'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
+            </ul>
+            <Link href="/auth/signup" className="btn-primary !py-3.5 mt-8">Créer mon menu gratuit</Link>
           </div>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="card-glass rounded-2xl p-8 flex flex-col">
-              <p className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Gratuit</p>
-              <p className="text-4xl font-bold mb-1" style={{ fontFamily: "'Montserrat', sans-serif" }}>0 F</p>
-              <p className="text-gray-500 text-sm mb-6">Votre menu complet, gratuitement</p>
-              <ul className="space-y-3 text-sm text-gray-300 mb-8 flex-1">
-                {['Plats et catégories illimités', 'Promotions et photos', '2 plats du jour', 'QR code à télécharger', 'Statistiques de scans'].map(f => <li key={f} className="flex gap-2"><span className="gold-text">✓</span>{f}</li>)}
-              </ul>
-              <Link href="/auth/signup" className="btn-outline rounded-full px-6 py-3 text-sm text-center">Commencer gratuitement</Link>
+          <div className="rounded-3xl bg-ink-950 text-white p-7 sm:p-8 flex flex-col relative overflow-hidden">
+            <div aria-hidden className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-gold-400/10" />
+            <div className="relative flex items-center justify-between gap-3">
+              <h3 className="font-semibold text-lg">Abonnement</h3>
+              <span className="text-[13px] font-semibold bg-gold-400 text-ink-950 rounded-full px-3 py-1">{QR_KITS_OFFERED} kits QR offerts</span>
             </div>
-            <div className="rounded-2xl p-8 flex flex-col relative" style={{ background: 'linear-gradient(180deg, rgba(224,205,87,0.12) 0%, rgba(224,205,87,0.03) 100%)', border: '1px solid rgba(224,205,87,0.4)' }}>
-              <span className="absolute -top-3 right-6 px-3 py-1 rounded-full text-[11px] font-bold gold-bg text-black">5 kits QR offerts</span>
-              <p className="text-sm font-semibold gold-text uppercase tracking-wider mb-2">Abonnement</p>
-              <p className="text-4xl font-bold mb-1" style={{ fontFamily: "'Montserrat', sans-serif" }}>5 000 F<span className="text-base text-gray-400 font-normal"> / an</span></p>
-              <p className="text-gray-500 text-sm mb-6">Pour aller plus loin, toute l&apos;année</p>
-              <ul className="space-y-3 text-sm text-gray-300 mb-8 flex-1">
-                {['Tout le plan gratuit', 'Plats du jour illimités', '5 kits QR code offerts', 'Numéro de table dans la commande', 'Sans le branding Outam (en option)'].map(f => <li key={f} className="flex gap-2"><span className="gold-text">✓</span>{f}</li>)}
-              </ul>
-              <Link href="/auth/signup" className="btn-gold rounded-full px-6 py-3 text-sm text-center">Choisir l&apos;abonnement</Link>
-            </div>
+            <p className="relative font-display font-extrabold text-5xl mt-3 text-gold-400">{SUBSCRIPTION_PRICE_LABEL}<span className="text-lg font-semibold text-white/50"> / an</span></p>
+            <p className="relative text-white/55 mt-2">Moins de {PER_DAY} F par jour.</p>
+            <ul className="relative mt-7 space-y-3.5 flex-1">
+              {['Tout le plan gratuit', 'Plats du jour illimités', `${QR_KITS_OFFERED} kits QR code imprimés, offerts`, 'Numéro de table dans « Ma commande »', 'Menu sans la mention OUTAM, si vous voulez'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
+            </ul>
+            <Link href="/auth/signup" className="btn-gold !py-3.5 mt-8 relative">Commencer, puis m’abonner</Link>
           </div>
         </div>
       </section>
 
-      <div className="section-line max-w-4xl mx-auto" />
+      {/* Hôtels */}
+      <section id="hotels" className="max-w-6xl mx-auto px-5 pb-20 lg:pb-28 scroll-mt-16">
+        <div className="max-w-5xl mx-auto rounded-3xl bg-gold-400 text-ink-950 p-6 sm:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-7 lg:gap-12 items-start">
+          <div>
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Vous dirigez un hôtel&nbsp;?</h2>
+            <p className="mt-3 text-ink-800 leading-relaxed">OUTAM Hôtels arrive&nbsp;: un QR code dans chaque chambre pour le guide d’accueil, les demandes des clients et le room service, suivis depuis un seul tableau de bord.</p>
+            <p className="mt-3 text-ink-800 leading-relaxed">Laissez vos coordonnées, nous vous appelons pour vous le présenter.</p>
+          </div>
+          <HotelLeadForm />
+        </div>
+      </section>
 
-      {/* Testimonials */}
-      <section className="py-20 md:py-28">
-        <div className="max-w-4xl mx-auto px-5 text-center">
-          <p className="text-xs gold-text font-semibold tracking-[0.2em] uppercase mb-3">Ils nous font confiance</p>
-          <h2 className="text-3xl md:text-4xl font-bold mb-12" style={{ fontFamily: "'Montserrat', sans-serif" }}>Les restaurants <span className="gold-gradient">senegalais</span> adoptent Outam</h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              { name: 'Chez Fatou', loc: 'Medina, Dakar', quote: 'Mes clients adorent scanner le QR code. Plus besoin de menus papier.' },
-              { name: 'Le Djolof', loc: 'Almadies, Dakar', quote: 'En 5 minutes mon menu etait en ligne. Simple et elegant.' },
-              { name: 'Teranga Cafe', loc: 'Plateau, Dakar', quote: 'Les promotions m aident a attirer plus de clients le midi.' },
-            ].map((t, i) => (
-              <div key={i} className="card-glass rounded-2xl p-6 text-left transition-all duration-300">
-                <div className="flex items-center gap-1 mb-4">{[1,2,3,4,5].map(s => <span key={s} className="gold-text text-sm">★</span>)}</div>
-                <p className="text-gray-400 text-sm leading-relaxed mb-5 italic">&ldquo;{t.quote}&rdquo;</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold gold-bg brown-text">{t.name[0]}</div>
-                  <div><p className="font-semibold text-sm">{t.name}</p><p className="text-gray-500 text-xs">{t.loc}</p></div>
-                </div>
-              </div>
+      {/* Questions */}
+      <section id="questions" className="bg-white border-y border-ink-100 scroll-mt-16">
+        <div className="max-w-3xl mx-auto px-5 py-20 lg:py-28">
+          <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] md:text-center">Vos questions</h2>
+          <div className="mt-10 border-t border-ink-200">
+            {FAQ.map(f => (
+              <details key={f.q} className="group border-b border-ink-200">
+                <summary className="flex items-center justify-between gap-4 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-semibold text-[17px]">
+                  {f.q}
+                  <span className="w-8 h-8 rounded-full border border-ink-200 flex items-center justify-center flex-shrink-0 transition-transform group-open:rotate-45"><Icon name="plus" size={16} /></span>
+                </summary>
+                <p className="text-ink-500 leading-relaxed pb-6 -mt-1 pr-12">{f.a}</p>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
-      <div className="section-line max-w-4xl mx-auto" />
-
-      {/* CTA */}
-      <section className="py-20 md:py-28 relative overflow-hidden">
-        <div className="absolute inset-0"><div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(224,205,87,0.06) 0%, transparent 70%)' }} /></div>
-        <div className="relative max-w-3xl mx-auto px-5 text-center">
-          <img src="/icon.png" alt="Outam" className="h-16 w-auto mx-auto mb-6" style={{ filter: 'drop-shadow(0 0 20px rgba(224,205,87,0.3))' }} />
-          <h2 className="text-3xl md:text-5xl font-bold mb-4" style={{ fontFamily: "'Montserrat', sans-serif" }}>Pret a <span className="gold-gradient">digitaliser</span><br />votre menu ?</h2>
-          <p className="text-gray-500 text-lg mb-8 max-w-md mx-auto">Rejoignez les restaurants sénégalais qui utilisent Outam. Votre menu complet est gratuit.</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/auth/signup" className="btn-gold rounded-full px-10 py-4 text-base inline-block text-center">Commencer maintenant</Link>
-            <button onClick={() => setShowDemo(true)} className="btn-outline rounded-full px-8 py-4 text-sm text-center">Demander une demo</button>
+      {/* Appel final */}
+      <section className="bg-ink-950 text-white">
+        <div className="max-w-6xl mx-auto px-5 py-20 lg:py-28 text-center">
+          <img src="/icon.png" alt="" className="w-16 h-16 mx-auto object-contain" />
+          <h2 className="font-display font-extrabold text-3xl sm:text-5xl leading-[1.08] tracking-[-0.02em] mt-6 max-w-3xl mx-auto">Vos clients ont déjà le téléphone en main.</h2>
+          <p className="text-white/55 text-lg mt-5 max-w-xl mx-auto">Mettez-y votre menu. C’est gratuit, et ça prend moins de temps qu’un service du midi.</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center mt-9">
+            <Link href="/auth/signup" className="btn-gold !text-base !py-4 !px-8 !rounded-2xl">Créer mon menu gratuit</Link>
+            <DemoRequest className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 text-white font-semibold px-7 py-4 text-base hover:bg-white/5 hover:border-white/30 transition-colors" />
           </div>
         </div>
+        <footer className="border-t border-white/10">
+          <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
+            <Logo light />
+            <div className="flex items-center gap-5">
+              <Link href="/auth/login" className="hover:text-white">Connexion</Link>
+              <a href={'https://wa.me/' + SUBSCRIBE_WHATSAPP} target="_blank" rel="noopener noreferrer" className="hover:text-white">Nous écrire</a>
+              <span>Dakar, {new Date().getFullYear()}</span>
+            </div>
+          </div>
+        </footer>
       </section>
-
-      {/* Footer */}
-      <footer style={{ borderTop: '1px solid rgba(224,205,87,0.08)' }}>
-        <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img src="/icon.png" alt="Outam" className="h-8 w-auto" />
-            <span className="font-bold tracking-wide" style={{ fontFamily: "'Montserrat', sans-serif" }}>OUT<span className="gold-text">AM</span></span>
-            <span className="text-gray-600 text-sm ml-2">Menus digitaux pour restaurants</span>
-          </div>
-          <p className="text-gray-600 text-xs">Fait par Babacar &middot; 2026</p>
-        </div>
-      </footer>
-
-      {/* Demo Modal */}
-      {showDemo && (
-        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setShowDemo(false); }}>
-          <div className="modal-box">
-            {demoSent ? (
-              <div className="text-center">
-                <div className="text-4xl mb-4">✅</div>
-                <h3 className="font-bold text-xl mb-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>Demande envoyee !</h3>
-                <p className="text-gray-400 text-sm mb-6">Nous vous contacterons pour planifier votre demo. Merci de votre interet pour Outam.</p>
-                <button onClick={() => { setShowDemo(false); setDemoSent(false); setDemoForm({ name:'', address:'', phone:'', date:'', time:'' }); }} className="btn-gold rounded-full px-8 py-3 text-sm">Fermer</button>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h3 className="font-bold text-xl" style={{ fontFamily: "'Montserrat', sans-serif" }}>Demander une <span className="gold-text">demo</span></h3>
-                    <p className="text-gray-500 text-xs mt-1">Remplissez ce formulaire et nous vous contacterons</p>
-                  </div>
-                  <button onClick={() => setShowDemo(false)} className="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:text-white" style={{ background: 'rgba(255,255,255,0.05)' }}>&times;</button>
-                </div>
-                <form onSubmit={submitDemo} className="space-y-4">
-                  <div>
-                    <label className="text-xs gold-text font-semibold tracking-wider uppercase block mb-1.5">Nom du restaurant / hotel *</label>
-                    <input type="text" value={demoForm.name} onChange={(e) => setDemoForm({...demoForm, name: e.target.value})} placeholder="ex: Chez Fatou" className="input-dark" required />
-                  </div>
-                  <div>
-                    <label className="text-xs gold-text font-semibold tracking-wider uppercase block mb-1.5">Adresse *</label>
-                    <input type="text" value={demoForm.address} onChange={(e) => setDemoForm({...demoForm, address: e.target.value})} placeholder="ex: Rue 10, Medina, Dakar" className="input-dark" required />
-                  </div>
-                  <div>
-                    <label className="text-xs gold-text font-semibold tracking-wider uppercase block mb-1.5">Numero de telephone *</label>
-                    <input type="tel" value={demoForm.phone} onChange={(e) => setDemoForm({...demoForm, phone: e.target.value})} placeholder="+221 77 000 00 00" className="input-dark" required />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-xs gold-text font-semibold tracking-wider uppercase block mb-1.5">Jour souhaite *</label>
-                      <input type="date" value={demoForm.date} onChange={(e) => setDemoForm({...demoForm, date: e.target.value})} className="input-dark" required />
-                    </div>
-                    <div>
-                      <label className="text-xs gold-text font-semibold tracking-wider uppercase block mb-1.5">Heure *</label>
-                      <input type="time" value={demoForm.time} onChange={(e) => setDemoForm({...demoForm, time: e.target.value})} className="input-dark" required />
-                    </div>
-                  </div>
-                  <button type="submit" className="btn-gold rounded-full px-8 py-3 text-sm w-full mt-2">Envoyer ma demande</button>
-                </form>
-              </>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
