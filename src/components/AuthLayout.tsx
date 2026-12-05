@@ -9,7 +9,10 @@ const BENEFITS = [
 ];
 
 /** Mise en page des écrans de connexion / inscription : panneau de marque + formulaire. */
-export default function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
+export default function AuthLayout({ title, subtitle, children, footer, headline, benefits = BENEFITS, tagline }: {
+  title: string; subtitle?: string; children: ReactNode; footer?: ReactNode;
+  headline?: ReactNode; benefits?: { icon: string; title: string; text: string }[]; tagline?: string;
+}) {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] bg-[#FAF9F6]">
       {/* Panneau de marque (ordinateur) */}
@@ -22,9 +25,9 @@ export default function AuthLayout({ title, subtitle, children, footer }: { titl
           <span className="font-display font-extrabold tracking-[0.2em] text-lg">OUT<span className="text-gold-400">AM</span></span>
         </Link>
         <div className="relative max-w-md">
-          <h2 className="font-display text-4xl font-bold leading-tight">Le menu digital des restaurants <span className="text-gold-400">au Sénégal</span>.</h2>
+          <h2 className="font-display text-4xl font-bold leading-tight">{headline || <>Le menu digital des restaurants <span className="text-gold-400">au Sénégal</span>.</>}</h2>
           <div className="mt-10 space-y-6">
-            {BENEFITS.map(b => (
+            {benefits.map(b => (
               <div key={b.title} className="flex gap-4">
                 <span className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 text-gold-400 flex items-center justify-center flex-shrink-0"><Icon name={b.icon} size={20} /></span>
                 <div><p className="font-semibold">{b.title}</p><p className="text-sm text-white/50 mt-0.5">{b.text}</p></div>
@@ -32,7 +35,7 @@ export default function AuthLayout({ title, subtitle, children, footer }: { titl
             ))}
           </div>
         </div>
-        <p className="relative text-xs text-white/30">Menu gratuit · Abonnement 5 000 FCFA / an + 5 kits QR offerts</p>
+        <p className="relative text-xs text-white/30">{tagline || 'Menu gratuit · Abonnement 5 000 FCFA / an + 5 kits QR offerts'}</p>
       </aside>
 
       {/* Formulaire */}

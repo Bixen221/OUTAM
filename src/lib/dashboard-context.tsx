@@ -68,7 +68,13 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       ]);
       setIsAdmin(!!admin);
       // Un super admin sans restaurant va directement sur son espace
-      if (!data) { router.replace(admin ? '/admin' : '/auth/signup'); return; }
+      if (!data) {
+        if (admin) { router.replace('/admin'); return; }
+        // Compte hôtel (OUTAM Hôtels) : son espace est /hotel
+        const { data: hotel } = await supabase.from('hotels').select('id').eq('owner_id', user.id).maybeSingle();
+        // Compte créé depuis l'inscription hôtel mais email confirmé ensuite : on termine la création
+        router.replace(hotel ? '/hotel' : user.user_metadata?.outam_space === 'hotel' ? '/hotel/inscription' : '/auth/signup'); return;
+      }
       resto = data;
     } else {
       const { data } = await supabase.from('restaurants').select('*').eq('id', resto.id).single();
