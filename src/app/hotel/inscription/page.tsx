@@ -7,6 +7,25 @@ import AuthLayout, { IconInput } from '@/components/AuthLayout';
 import Icon from '@/components/Icon';
 import { DEFAULT_GUIDE, DEFAULT_REQUESTS, makeL, slugify, useStoredLang } from '@/lib/hotel';
 
+type PendingHotel = { name: string; city: string; phone: string; from: string; to: string; lang: string };
+
+/** Crée l'hôtel, ses chambres et les demandes courantes. Renvoie un message d'erreur ou null. */
+async function createHotel(uid: string, p: PendingHotel): Promise<string | null> {
+  const slug = (slugify(p.name) || 'hotel') + '-' + Date.now().toString(36).slice(-4);
+  const { data: hotel, error } = await supabase.from('hotels').insert({
+    owner_id: uid, name: p.name, slug, city: p.city || null, phone: p.phone || null, lang: p.lang === 'en' ? 'en' : 'fr', guide: DEFAULT_GUIDE,
+  }).select().single();
+  if (error || !hotel) return error?.message || 'Erreur';
+  const numbers: string[] = [];
+  if (p.from && p.to && /^\d+$/.test(p.from) && /^\d+$/.test(p.to) && +p.to >= +p.from && +p.to - +p.from <= 300) for (let n = +p.from; n <= +p.to; n++) numbers.push(String(n));
+  else if (p.from) numbers.push(p.from);
+  await Promise.all([
+    numbers.length ? supabase.from('hotel_rooms').insert(numbers.map(number => ({ hotel_id: hotel.id, number }))) : Promise.resolve(),
+    supabase.from('hotel_items').insert(DEFAULT_REQUESTS.map((d, i) => ({ ...d, hotel_id: hotel.id, kind: 'request', sort_order: i }))),
+  ]);
+  return null;
+}
+
 export default function HotelSignUp() {
   const router = useRouter();
   const [lang, setLang] = useStoredLang('outam_hotel_lang', 'fr');
@@ -23,13 +42,23 @@ export default function HotelSignUp() {
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [sentTo, setSentTo] = useState('');
 
-  // Déjà connecté (ex : un restaurateur qui ajoute son hôtel) : on garde le compte
+  // Déjà connecté : soit un compte qui vient de confirmer son email (l'hôtel saisi à
+  // l'inscription est créé tout seul), soit un compte existant qui ajoute son hôtel.
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) return;
       const { data } = await supabase.from('hotels').select('id').eq('owner_id', user.id).maybeSingle();
-      if (data) router.replace('/hotel'); else setUserId(user.id);
+      if (data) { router.replace('/hotel'); return; }
+      const pending = user.user_metadata?.pending_hotel as PendingHotel | undefined;
+      if (pending?.name) {
+        setLoading(true);
+        const err = await createHotel(user.id, pending);
+        if (!err) { await supabase.auth.updateUser({ data: { pending_hotel: null } }); router.replace('/hotel'); return; }
+        setError(err); setLoading(false);
+      }
+      setUserId(user.id);
     });
   }, [router]);
 
@@ -43,30 +72,26 @@ export default function HotelSignUp() {
   async function create(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    const info: PendingHotel = { name: name.trim(), city: city.trim(), phone: phone.trim(), from: from.trim(), to: to.trim(), lang };
     let uid = userId;
     if (!uid) {
       if (password.length < 8) { setError(L('Le mot de passe doit contenir au moins 8 caractères.', 'Password must be at least 8 characters.')); return; }
       if (password !== password2) { setError(L('Les mots de passe ne correspondent pas.', 'Passwords do not match.')); return; }
       setLoading(true);
-      const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password });
+      // Les infos de l'hôtel voyagent avec le compte : si Supabase demande de confirmer
+      // l'email, l'hôtel sera créé à la première connexion.
+      const { data, error: authError } = await supabase.auth.signUp({
+        email: email.trim(), password,
+        options: { data: { outam_space: 'hotel', pending_hotel: info }, emailRedirectTo: window.location.origin + '/hotel/inscription' },
+      });
       if (authError || !data.user) { setError(authError?.message || 'Erreur'); setLoading(false); return; }
-      if (!data.session) { setError(L('Confirmez votre email avec le lien reçu, puis connectez-vous pour terminer.', 'Confirm your email with the link you received, then log in to finish.')); setLoading(false); return; }
+      if (!data.session) { setSentTo(email.trim()); setLoading(false); return; }
       uid = data.user.id;
     }
     setLoading(true);
-    const slug = (slugify(name) || 'hotel') + '-' + Date.now().toString(36).slice(-4);
-    const { data: hotel, error: hErr } = await supabase.from('hotels').insert({
-      owner_id: uid, name: name.trim(), slug, city: city.trim() || null, phone: phone.trim() || null, lang, guide: DEFAULT_GUIDE,
-    }).select().single();
-    if (hErr || !hotel) { setError(hErr?.message || 'Erreur'); setLoading(false); return; }
-
-    const numbers: string[] = [];
-    if (from && to) for (let n = +from; n <= +to; n++) numbers.push(String(n));
-    else if (from.trim()) numbers.push(from.trim());
-    await Promise.all([
-      numbers.length ? supabase.from('hotel_rooms').insert(numbers.map(number => ({ hotel_id: hotel.id, number }))) : Promise.resolve(),
-      supabase.from('hotel_items').insert(DEFAULT_REQUESTS.map((d, i) => ({ ...d, hotel_id: hotel.id, kind: 'request', sort_order: i }))),
-    ]);
+    const err = await createHotel(uid, info);
+    if (err) { setError(err); setLoading(false); return; }
+    if (!userId) await supabase.auth.updateUser({ data: { pending_hotel: null } });
     router.push('/hotel');
   }
 
@@ -86,7 +111,14 @@ export default function HotelSignUp() {
         <button type="button" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-xs text-ink-400 inline-flex items-center gap-1"><Icon name="globe" size={13} /> {lang === 'fr' ? 'English' : 'Français'}</button>
       </div>}
     >
-      {step === 1 ? (
+      {sentTo ? (
+        <div className="space-y-4 animate-fade-up text-center">
+          <div className="w-14 h-14 rounded-2xl bg-gold-100 text-ink-900 flex items-center justify-center mx-auto"><Icon name="mail" size={26} /></div>
+          <h2 className="font-semibold text-lg">{L('Confirmez votre email', 'Confirm your email')}</h2>
+          <p className="text-sm text-ink-600">{L('Un lien de confirmation a été envoyé à ', 'A confirmation link was sent to ')}<b>{sentTo}</b>. {L('Cliquez dessus, puis connectez-vous : votre espace hôtel sera créé automatiquement avec les informations saisies.', 'Click it, then log in: your hotel space will be created automatically with the details you entered.')}</p>
+          <Link href="/auth/login" className="btn-primary w-full !py-3.5">{L('Se connecter', 'Log in')}</Link>
+        </div>
+      ) : step === 1 ? (
         <form onSubmit={next} className="space-y-4 animate-fade-up">
           <div><label className="field-label">{L("Nom de l'hôtel *", 'Hotel name *')}</label><IconInput icon="bed" value={name} onChange={e => setName(e.target.value)} placeholder={L('ex : Auberge Les Palétuviers', 'e.g. Les Palétuviers Lodge')} maxLength={120} autoFocus required /></div>
           <div className="grid grid-cols-2 gap-3">
