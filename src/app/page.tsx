@@ -120,20 +120,22 @@ export default function Home() {
             <p className="text-sm text-white/40 mt-5">Gratuit pour commencer. Aucune application à installer, ni pour vous ni pour vos clients.</p>
           </div>
 
-          <div className="relative flex justify-center lg:justify-end pb-10 sm:pb-6 lg:pr-8">
-            <div className="animate-pop-in"><HeroPhone /></div>
-            <TableTent className="absolute -bottom-10 right-0 sm:right-[8%] sm:-bottom-3 rotate-6 scale-[0.78] sm:scale-90 origin-bottom-right lg:right-[290px] lg:bottom-6 lg:-rotate-6 lg:scale-100" />
+          <div className="flex justify-center pb-10 sm:pb-6">
+            <div className="relative">
+              <div className="animate-pop-in"><HeroPhone /></div>
+              <TableTent className="absolute -bottom-10 -right-12 rotate-6 scale-[0.78] origin-bottom-right sm:-right-24 sm:-bottom-4 sm:scale-90 lg:right-auto lg:-left-36 lg:bottom-8 lg:-rotate-6 lg:scale-100 lg:origin-bottom-left" />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Papier vs OUTAM */}
       <section className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
-        <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-2xl">
+        <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-2xl md:mx-auto md:text-center">
           Le menu papier vous coûte plus cher que vous ne pensez.
         </h2>
-        <p className="text-ink-500 text-lg mt-4 max-w-xl">Ce qui se passe tous les jours dans une salle, et ce que ça devient avec OUTAM.</p>
-        <div className="mt-12 border-t border-ink-200">
+        <p className="text-ink-500 text-lg mt-4 max-w-xl md:mx-auto md:text-center">Ce qui se passe tous les jours dans une salle, et ce que ça devient avec OUTAM.</p>
+        <div className="mt-12 border-t border-ink-200 max-w-5xl mx-auto">
           <div className="hidden md:grid grid-cols-2 gap-10 py-3 text-sm text-ink-400 border-b border-ink-200">
             <span>Avec le menu papier</span><span>Avec OUTAM</span>
           </div>
@@ -149,7 +151,7 @@ export default function Home() {
       {/* Démo interactive */}
       <section id="essayer" className="bg-ink-50 border-y border-ink-100 scroll-mt-16">
         <div className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
-          <div className="max-w-2xl mb-10 lg:mb-14">
+          <div className="max-w-2xl mb-10 lg:mb-14 md:mx-auto md:text-center">
             <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Essayez, vous êtes le patron.</h2>
             <p className="text-ink-500 text-lg mt-4">Changez le plat du jour, un prix ou une promo&nbsp;: regardez le menu de votre client changer en même temps.</p>
           </div>
@@ -159,7 +161,7 @@ export default function Home() {
 
       {/* Fonctionnalités */}
       <section className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
-        <div className="grid lg:grid-cols-2 gap-14 lg:gap-20">
+        <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 max-w-5xl mx-auto">
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Ce que vos clients voient</h2>
             <div className="mt-8 space-y-7">
@@ -188,9 +190,9 @@ export default function Home() {
       {/* Mise en route */}
       <section className="bg-ink-950 text-white">
         <div className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
-          <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-2xl">Votre menu en ligne ce soir.</h2>
-          <p className="text-white/55 text-lg mt-4 max-w-xl">Trois étapes, et votre première table peut scanner.</p>
-          <ol className="mt-12 grid md:grid-cols-3 gap-10 md:gap-8">
+          <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-2xl md:mx-auto md:text-center">Votre menu en ligne ce soir.</h2>
+          <p className="text-white/55 text-lg mt-4 max-w-xl md:mx-auto md:text-center">Trois étapes, et votre première table peut scanner.</p>
+          <ol className="mt-12 grid md:grid-cols-3 gap-10 md:gap-8 max-w-5xl mx-auto">
             {[
               { t: 'Créez votre compte', d: 'Le nom du restaurant, votre numéro, votre logo si vous en avez un. Deux minutes.' },
               { t: 'Ajoutez vos plats', d: 'Par catégories : plats, boissons, desserts. Un prix, une photo si vous voulez.' },
@@ -208,10 +210,10 @@ export default function Home() {
 
       {/* Tarifs */}
       <section id="tarifs" className="max-w-6xl mx-auto px-5 py-20 lg:py-28 scroll-mt-16">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl md:mx-auto md:text-center">
           <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Commencez gratuitement. Passez à l’abonnement quand vous voulez.</h2>
         </div>
-        <div className="mt-12 grid md:grid-cols-2 gap-5 max-w-4xl">
+        <div className="mt-12 grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
           <div className="rounded-3xl border border-ink-200 bg-white p-7 sm:p-8 flex flex-col">
             <h3 className="font-semibold text-lg">Gratuit</h3>
             <p className="font-display font-extrabold text-5xl mt-3">0 F</p>
@@ -239,7 +241,7 @@ export default function Home() {
 
       {/* Hôtels */}
       <section id="hotels" className="max-w-6xl mx-auto px-5 pb-20 lg:pb-28 scroll-mt-16">
-        <div className="rounded-3xl bg-gold-400 text-ink-950 p-6 sm:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-7 lg:gap-12 items-start">
+        <div className="max-w-5xl mx-auto rounded-3xl bg-gold-400 text-ink-950 p-6 sm:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-7 lg:gap-12 items-start">
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Vous dirigez un hôtel&nbsp;?</h2>
             <p className="mt-3 text-ink-800 leading-relaxed">OUTAM Hôtels arrive&nbsp;: un QR code dans chaque chambre pour le guide d’accueil, les demandes des clients et le room service, suivis depuis un seul tableau de bord.</p>
@@ -252,7 +254,7 @@ export default function Home() {
       {/* Questions */}
       <section id="questions" className="bg-white border-y border-ink-100 scroll-mt-16">
         <div className="max-w-3xl mx-auto px-5 py-20 lg:py-28">
-          <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Vos questions</h2>
+          <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] md:text-center">Vos questions</h2>
           <div className="mt-10 border-t border-ink-200">
             {FAQ.map(f => (
               <details key={f.q} className="group border-b border-ink-200">

@@ -30,7 +30,7 @@ export default function LiveDemo() {
   const thieb = promo ? 2800 : 3500;
 
   return (
-    <div className="grid lg:grid-cols-[1fr_auto] gap-5 lg:gap-14 items-start">
+    <div className="grid lg:grid-cols-[minmax(0,520px)_300px] justify-center gap-5 lg:gap-16 items-center">
       {/* Côté patron */}
       <div className="bg-white rounded-3xl border border-ink-100 p-5 sm:p-7 shadow-[0_1px_2px_rgba(18,17,15,0.04)]">
         <div className="flex items-center gap-2.5 pb-4 border-b border-ink-100">
