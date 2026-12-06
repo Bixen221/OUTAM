@@ -244,8 +244,9 @@ export default function Home() {
         <div className="max-w-5xl mx-auto rounded-3xl bg-gold-400 text-ink-950 p-6 sm:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-7 lg:gap-12 items-start">
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Vous dirigez un hôtel&nbsp;?</h2>
-            <p className="mt-3 text-ink-800 leading-relaxed">OUTAM Hôtels arrive&nbsp;: un QR code dans chaque chambre pour le guide d’accueil, les demandes des clients et le room service, suivis depuis un seul tableau de bord.</p>
-            <p className="mt-3 text-ink-800 leading-relaxed">Laissez vos coordonnées, nous vous appelons pour vous le présenter.</p>
+            <p className="mt-3 text-ink-800 leading-relaxed">Découvrez OUTAM Hôtels&nbsp;: un QR code dans chaque chambre pour le livret d’accueil, les demandes des clients et le room service, suivis depuis un seul tableau de bord. Un mois d’essai gratuit.</p>
+            <Link href="/hotels" className="btn-primary !rounded-full mt-5 inline-flex">Découvrir OUTAM Hôtels <Icon name="arrowRight" size={16} /></Link>
+            <p className="mt-5 text-ink-800 leading-relaxed">Ou laissez vos coordonnées, nous vous appelons pour vous le présenter.</p>
           </div>
           <HotelLeadForm />
         </div>
