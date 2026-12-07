@@ -190,7 +190,7 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
           </ol>
           {r.refuse_reason && <p className="mt-2 text-sm text-red-700">{L('Motif', 'Reason')} : {r.refuse_reason}</p>}
           {r.rating && <p className="mt-2 text-sm"><Icon name="star" size={13} className="inline text-gold-500" /> {r.rating}/5 {r.rating_comment && <>· « {r.rating_comment} »</>}</p>}
-          {r.notify_channel !== 'none' && <p className="mt-2 text-xs text-ink-400">{L('Le client sera prévenu par', 'The guest will be alerted by')} {r.notify_channel === 'whatsapp' ? 'WhatsApp' : 'SMS'} {L("s'il ne voit pas la réponse en 30 min.", "if they don't see the reply within 30 min.")}</p>}
+          {r.notify_channel !== 'none' && <p className="mt-2 text-xs text-ink-400">{L('Le client sera prévenu par', 'The guest will be alerted by')} {r.notify_channel === 'whatsapp' ? 'WhatsApp' : 'email'} {L("s'il ne voit pas la réponse en 30 min.", "if they don't see the reply within 30 min.")}</p>}
         </section>
 
         <section>
