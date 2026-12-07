@@ -5,13 +5,13 @@ import { EmptyState, PageHeader, Sheet, Toggle } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
-import { DEFAULT_REQUESTS, fcfa, KINDS } from '@/lib/hotel';
+import { DEFAULT_REQUESTS, fcfa, FREE_KINDS, ItemKind, KINDS } from '@/lib/hotel';
 
-type Kind = 'request' | 'food' | 'service';
+type Kind = ItemKind;
 const EMPTY = { name: '', name_en: '', description: '', description_en: '', category: '', price: '', needs_consent: false, active: true };
 
 export default function HotelMenu() {
-  const { hotel, items, reload, L, lang } = useHotel();
+  const { hotel, setHotel, items, reload, L, lang } = useHotel();
   const [kind, setKind] = useState<Kind>('request');
   const [edit, setEdit] = useState<any>(null);
   const [form, setForm] = useState<any>(EMPTY);
@@ -32,8 +32,10 @@ export default function HotelMenu() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    const price = kind === 'request' ? null : parseInt(String(form.price).replace(/\D/g, ''), 10);
-    if (kind !== 'request' && (!price && price !== 0)) { showToast(L('Indiquez un prix en FCFA', 'Enter a price in FCFA'), 'error'); return; }
+    const optional = FREE_KINDS.includes(kind);
+    const digits = String(form.price ?? '').replace(/\D/g, '');
+    const price = kind === 'request' || (optional && !digits) ? null : parseInt(digits, 10);
+    if (kind !== 'request' && !optional && (!price && price !== 0)) { showToast(L('Indiquez un prix en FCFA', 'Enter a price in FCFA'), 'error'); return; }
     const row = {
       hotel_id: hotel.id, kind, name: form.name.trim(), name_en: form.name_en.trim() || null,
       description: form.description.trim() || null, description_en: form.description_en.trim() || null,
@@ -60,6 +62,14 @@ export default function HotelMenu() {
     if (error) showToast(error.message, 'error'); else reload();
   }
 
+  async function toggleFree() {
+    const cur: string[] = hotel.free_kinds || [];
+    const free_kinds = cur.includes(kind) ? cur.filter(k => k !== kind) : [...cur, kind];
+    const { data, error } = await supabase.from('hotels').update({ free_kinds }).eq('id', hotel.id).select().single();
+    if (error) { showToast(error.message, 'error'); return; }
+    setHotel(data);
+  }
+
   async function addDefaults() {
     setBusy(true);
     const { error } = await supabase.from('hotel_items').insert(DEFAULT_REQUESTS.map((d, i) => ({ ...d, hotel_id: hotel.id, kind: 'request', sort_order: i })));
@@ -81,9 +91,16 @@ export default function HotelMenu() {
         ))}
       </div>
       <p className="text-sm text-ink-400 mb-4">{lang === 'en' ? info.hintEn : info.hintFr}</p>
+      {FREE_KINDS.includes(kind) && (
+        <label className="panel flex items-start gap-3 p-4 mb-4">
+          <Toggle on={(hotel.free_kinds || []).includes(kind)} onChange={toggleFree} label={L('Demande libre', 'Free request')} />
+          <span className="text-sm"><strong>{L('Le client peut écrire ce qu’il veut', 'Guests can write what they want')}</strong><br />
+            <span className="text-ink-400">{L('Ajoute un bouton « Autre chose ? Écrivez votre demande » sur la page client, même si la liste ci-dessous est vide.', 'Adds a “Something else? Write your request” button on the guest page, even if the list below is empty.')}</span></span>
+        </label>
+      )}
 
       {list.length === 0 ? (
-        <EmptyState icon={kind === 'request' ? 'message' : kind === 'food' ? 'utensils' : 'tag'} title={L('Rien pour le moment', 'Nothing yet')}
+        <EmptyState icon={info.icon} title={L('Rien pour le moment', 'Nothing yet')}
           action={kind === 'request'
             ? <button onClick={addDefaults} disabled={busy} className="btn-primary">{L('Ajouter les demandes courantes', 'Add common requests')}</button>
             : <button onClick={openNew} className="btn-primary"><Icon name="plus" size={16} /> {L('Ajouter', 'Add')}</button>} />
@@ -119,8 +136,8 @@ export default function HotelMenu() {
           </div>
           {kind !== 'request' && (
             <div className="grid sm:grid-cols-2 gap-3">
-              <div><label className="field-label">{L('Prix (FCFA) *', 'Price (FCFA) *')}</label><input className="input-field" inputMode="numeric" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="5000" required /></div>
-              <div><label className="field-label">{L('Catégorie', 'Category')}</label><input className="input-field" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} maxLength={60} placeholder={kind === 'food' ? L('Boissons', 'Drinks') : L('Transferts', 'Transfers')} /></div>
+              <div><label className="field-label">{FREE_KINDS.includes(kind) ? L('Prix (FCFA, facultatif)', 'Price (FCFA, optional)') : L('Prix (FCFA) *', 'Price (FCFA) *')}</label><input className="input-field" inputMode="numeric" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="5000" required={!FREE_KINDS.includes(kind)} /></div>
+              <div><label className="field-label">{L('Catégorie', 'Category')}</label><input className="input-field" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} maxLength={60} placeholder={kind === 'meal' ? L('Petit-déjeuner', 'Breakfast') : kind === 'drink' ? L('Jus locaux', 'Local juices') : kind === 'food' ? L('Plats', 'Dishes') : L('Transferts', 'Transfers')} /></div>
             </div>
           )}
           <div className="grid sm:grid-cols-2 gap-3">
