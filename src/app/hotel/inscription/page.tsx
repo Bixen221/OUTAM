@@ -105,7 +105,7 @@ export default function HotelSignUp() {
         { icon: 'bell', title: L('Tout arrive dans OUTAM', 'Everything lands in OUTAM'), text: L('Une alerte, un statut, une réponse. Sans WhatsApp personnel.', 'An alert, a status, a reply. No personal WhatsApp.') },
         { icon: 'star', title: L('Un avis après chaque demande', 'A rating after each request'), text: L('Suivez vos délais et la satisfaction de vos clients.', 'Track response times and guest satisfaction.') },
       ]}
-      tagline="Essentiel 25 000 FCFA / an · Standard 60 000 FCFA / an · SMS inclus"
+      tagline="Essentiel 25 000 FCFA / an · Standard 60 000 FCFA / an · Alertes WhatsApp et email incluses"
       footer={<div className="space-y-2">
         <p>{L('Déjà un compte ?', 'Already have an account?')} <Link href="/auth/login" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">{L('Se connecter', 'Log in')}</Link></p>
         <button type="button" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-xs text-ink-400 inline-flex items-center gap-1"><Icon name="globe" size={13} /> {lang === 'fr' ? 'English' : 'Français'}</button>

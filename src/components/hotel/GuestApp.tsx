@@ -75,7 +75,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
 
   const unseen = mine.filter(r => r.last_hotel_update_at && (!r.guest_seen_at || r.guest_seen_at < r.last_hotel_update_at));
 
-  // Le client regarde ses demandes : les réponses sont vues, pas de SMS / WhatsApp de secours
+  // Le client regarde ses demandes : les réponses sont vues, pas de WhatsApp / email de secours
   useEffect(() => {
     if (tab !== 'mine' || !unseen.length || !device) return;
     supabase.rpc('guest_mark_seen', { p_device: device, p_request_ids: unseen.map(r => r.id) }).then(() => loadMine());
@@ -354,53 +354,103 @@ function ConfirmSheet({ lines, lang, hotel, slug, token, device, roomHint, onClo
   );
 }
 
+// Le canal choisi est retenu sur ce téléphone pendant tout le séjour : on ne le redemande pas à chaque demande.
+const NOTIFY_KEY = 'outam_guest_notify';
+const NOTIFY_TTL = 30 * 864e5;
+type NotifyPref = { channel: 'whatsapp' | 'email'; contact: string; at: number };
+function loadNotifyPref(): NotifyPref | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(NOTIFY_KEY) || 'null');
+    if (p && (p.channel === 'whatsapp' || p.channel === 'email') && p.contact && Date.now() - p.at < NOTIFY_TTL) return p;
+  } catch { /* stockage indisponible */ }
+  return null;
+}
+function saveNotifyPref(p: NotifyPref) { try { localStorage.setItem(NOTIFY_KEY, JSON.stringify(p)); } catch { /* ignore */ } }
+
 function SentSheet({ id, device, lang, onClose }: { id: string; device: string; lang: Lang; onClose: () => void }) {
   const L = makeL(lang);
-  const [channel, setChannel] = useState<'whatsapp' | 'sms' | 'none' | null>(null);
+  const [saved, setSaved] = useState<NotifyPref | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [channel, setChannel] = useState<'whatsapp' | 'email' | null>(null);
   const [dial, setDial] = useState('+221');
   const [num, setNum] = useState('');
+  const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  // Canal déjà connu sur ce téléphone : on l'applique à cette demande sans rien redemander
+  useEffect(() => {
+    const p = loadNotifyPref();
+    if (!p) { setEditing(true); return; }
+    setSaved(p);
+    supabase.rpc('guest_set_notify', { p_device: device, p_request_id: id, p_channel: p.channel, p_contact: p.contact })
+      .then(({ data }) => { if (!data) { setSaved(null); setEditing(true); } });
+  }, [device, id]);
+
   async function save() {
-    if (channel === 'none' || !channel) { onClose(); return; }
-    const phone = dial + num.replace(/\D/g, '').replace(/^0+/, '');
-    if (!/^\+\d{8,15}$/.test(phone)) { setError(L('Numéro invalide.', 'Invalid number.')); return; }
+    if (!editing) { onClose(); return; }
+    if (!channel) { setError(L('Choisissez WhatsApp ou email.', 'Choose WhatsApp or email.')); return; }
+    const contact = channel === 'whatsapp' ? dial + num.replace(/\D/g, '').replace(/^0+/, '') : email.trim().toLowerCase();
+    if (channel === 'whatsapp' && !/^\+\d{8,15}$/.test(contact)) { setError(L('Numéro invalide.', 'Invalid number.')); return; }
+    if (channel === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) { setError(L('Adresse email invalide.', 'Invalid email address.')); return; }
     setBusy(true);
-    const { data } = await supabase.rpc('guest_set_notify', { p_device: device, p_request_id: id, p_channel: channel, p_phone: phone });
+    const { data } = await supabase.rpc('guest_set_notify', { p_device: device, p_request_id: id, p_channel: channel, p_contact: contact });
     setBusy(false);
-    if (!data) { setError(L('Numéro invalide.', 'Invalid number.')); return; }
+    if (!data) { setError(channel === 'whatsapp' ? L('Numéro invalide.', 'Invalid number.') : L('Adresse email invalide.', 'Invalid email address.')); return; }
+    saveNotifyPref({ channel, contact, at: Date.now() });
     onClose();
   }
 
   return (
     <Sheet open onClose={onClose} title={L('Demande envoyée', 'Request sent')}
-      footer={<button onClick={save} disabled={busy} className="btn-primary w-full !py-3.5">{channel && channel !== 'none' ? L('Valider', 'Confirm') : L('Compris', 'Got it')}</button>}>
+      footer={<button onClick={save} disabled={busy} className="btn-primary w-full !py-3.5">{editing ? L('Valider', 'Confirm') : L('Compris', 'Got it')}</button>}>
       <div className="space-y-4">
         <div className="flex gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
           <Icon name="clock" size={20} className="text-emerald-700" />
           <p className="text-sm text-emerald-900"><strong>{L('Revenez voir le statut de votre demande dans 10 minutes', 'Come back to check your request in 10 minutes')}</strong>{L(' sur cette page (rescannez le QR code si besoin).', ' on this page (scan the QR code again if needed).')}</p>
         </div>
-        <div>
-          <p className="text-sm font-semibold text-ink-900">{L('Être prévenu si vous ne voyez pas la réponse', 'Get alerted if you miss the reply')}</p>
-          <p className="text-xs text-ink-400 mt-0.5">{L('Si vous n’avez pas vu la réponse de l’hôtel 30 minutes après, nous vous l’envoyons.', 'If you haven’t seen the hotel’s reply 30 minutes later, we send it to you.')}</p>
-          <div className="grid grid-cols-3 gap-2 mt-3">
-            {([['whatsapp', 'WhatsApp'], ['sms', 'SMS'], ['none', L('Non merci', 'No thanks')]] as const).map(([k, label]) => (
-              <button key={k} type="button" onClick={() => { setChannel(k); setError(''); }} className={'chip justify-center min-h-[44px] ' + (channel === k ? 'chip-on' : 'chip-off')}>{label}</button>
-            ))}
+
+        {!editing && saved && (
+          <div className="flex items-start gap-3 p-3 rounded-xl bg-ink-50">
+            <Icon name={saved.channel === 'whatsapp' ? 'message' : 'mail'} size={18} className="text-ink-500 mt-0.5" />
+            <p className="text-sm text-ink-700 flex-1">
+              {L('Si vous ne voyez pas la réponse de l’hôtel, nous vous l’envoyons par ', 'If you miss the hotel’s reply, we send it to you by ')}
+              {saved.channel === 'whatsapp' ? 'WhatsApp' : 'email'} : <b className="break-all">{saved.contact}</b>
+            </p>
+            <button type="button" onClick={() => { setEditing(true); setChannel(saved.channel); if (saved.channel === 'email') setEmail(saved.contact); }} className="text-sm font-semibold text-ink-900 underline underline-offset-2">{L('Modifier', 'Change')}</button>
           </div>
-        </div>
-        {channel && channel !== 'none' && (
-          <div>
-            <label className="field-label">{channel === 'whatsapp' ? L('Votre numéro WhatsApp, avec l’indicatif', 'Your WhatsApp number, with country code') : L('Votre numéro pour les SMS, avec l’indicatif', 'Your number for SMS, with country code')}</label>
-            <div className="flex gap-2">
-              <select value={dial} onChange={e => setDial(e.target.value)} className="input-field !w-auto" aria-label={L('Indicatif', 'Country code')}>
-                {DIAL_CODES.map(d => <option key={d.code} value={d.code}>{d.code} {d.label}</option>)}
-              </select>
-              <input className="input-field" type="tel" inputMode="tel" value={num} onChange={e => setNum(e.target.value)} placeholder="77 123 45 67" autoComplete="tel-national" />
+        )}
+
+        {editing && (
+          <>
+            <div>
+              <p className="text-sm font-semibold text-ink-900">{L('Comment vous prévenir si vous ne voyez pas la réponse ?', 'How should we alert you if you miss the reply?')}</p>
+              <p className="text-xs text-ink-400 mt-0.5">{L('Si vous n’avez pas vu la réponse de l’hôtel 30 minutes après, nous vous l’envoyons. Vous ne le choisissez qu’une fois pour votre séjour.', 'If you haven’t seen the hotel’s reply 30 minutes later, we send it to you. You only choose this once for your stay.')}</p>
+              <div className="grid grid-cols-2 gap-2 mt-3">
+                {([['whatsapp', 'WhatsApp', 'message'], ['email', 'Email', 'mail']] as const).map(([k, label, icon]) => (
+                  <button key={k} type="button" onClick={() => { setChannel(k); setError(''); }} className={'chip justify-center gap-2 min-h-[44px] ' + (channel === k ? 'chip-on' : 'chip-off')}><Icon name={icon} size={16} />{label}</button>
+                ))}
+              </div>
             </div>
-            {error && <p className="text-red-600 text-sm mt-2">{error}</p>}
-          </div>
+            {channel === 'whatsapp' && (
+              <div>
+                <label className="field-label">{L('Votre numéro WhatsApp, avec l’indicatif', 'Your WhatsApp number, with country code')}</label>
+                <div className="flex gap-2">
+                  <select value={dial} onChange={e => setDial(e.target.value)} className="input-field !w-auto" aria-label={L('Indicatif', 'Country code')}>
+                    {DIAL_CODES.map(d => <option key={d.code} value={d.code}>{d.code} {d.label}</option>)}
+                  </select>
+                  <input className="input-field" type="tel" inputMode="tel" value={num} onChange={e => setNum(e.target.value)} placeholder="77 123 45 67" autoComplete="tel-national" />
+                </div>
+              </div>
+            )}
+            {channel === 'email' && (
+              <div>
+                <label className="field-label">{L('Votre adresse email', 'Your email address')}</label>
+                <input className="input-field" type="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="nom@exemple.com" autoComplete="email" />
+              </div>
+            )}
+            {error && <p className="text-red-600 text-sm">{error}</p>}
+          </>
         )}
       </div>
     </Sheet>
