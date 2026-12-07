@@ -66,7 +66,7 @@ export default function HotelsLanding() {
             <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-sm text-white/70 hover:text-white px-2 py-2 inline-flex items-center gap-1" aria-label={L('Switch to English', 'Passer en français')}>
               <Icon name="globe" size={15} />{lang === 'fr' ? 'EN' : 'FR'}
             </button>
-            <Link href="/auth/login" className="text-sm text-white/80 hover:text-white px-2 sm:px-3 py-2">{L('Connexion', 'Log in')}</Link>
+            <Link href="/auth/login?espace=hotel" className="text-sm text-white/80 hover:text-white px-2 sm:px-3 py-2">{L('Connexion', 'Log in')}</Link>
             <Link href={signup} className="hidden sm:inline-flex btn-gold !py-2.5">{L('Créer mon compte', 'Create my account')}</Link>
           </div>
         </div>
@@ -217,7 +217,7 @@ export default function HotelsLanding() {
           <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
             <Link href="/" className="hover:text-white">{L('OUTAM pour les restaurants', 'OUTAM for restaurants')}</Link>
             <div className="flex items-center gap-5">
-              <Link href="/auth/login" className="hover:text-white">{L('Connexion', 'Log in')}</Link>
+              <Link href="/auth/login?espace=hotel" className="hover:text-white">{L('Connexion', 'Log in')}</Link>
               <span>Dakar, {new Date().getFullYear()}</span>
             </div>
           </div>
