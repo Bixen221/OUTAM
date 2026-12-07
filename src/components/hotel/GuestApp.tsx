@@ -167,6 +167,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
                     const q = cart[it.id] || 0;
                     return (
                       <div key={it.id} className="flex items-center gap-3 px-4 py-3">
+                        {it.image_url && <img src={it.image_url} alt="" loading="lazy" className="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-ink-50" />}
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-ink-900">{itemName(it, lang)}</p>
                           {itemDesc(it, lang) && <p className="text-xs text-ink-400">{itemDesc(it, lang)}</p>}
