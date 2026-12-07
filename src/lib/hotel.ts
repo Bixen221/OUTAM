@@ -15,11 +15,21 @@ export const STATUS: Record<string, { fr: string; en: string; tone: string }> = 
   refusee: { fr: 'Refusée', en: 'Declined', tone: 'bg-red-50 text-red-700 border-red-200' },
 };
 
-export const KINDS: { key: 'request' | 'food' | 'service'; fr: string; en: string; hintFr: string; hintEn: string }[] = [
-  { key: 'request', fr: 'Demandes', en: 'Requests', hintFr: 'Gratuites : serviettes, ménage, taxi, réveil…', hintEn: 'Free: towels, cleaning, taxi, wake-up call…' },
-  { key: 'food', fr: 'Room service', en: 'Room service', hintFr: 'Plats et boissons servis en chambre.', hintEn: 'Food and drinks served in the room.' },
-  { key: 'service', fr: 'Services payants', en: 'Paid services', hintFr: 'Blanchisserie, excursions, transferts…', hintEn: 'Laundry, tours, transfers…' },
+export type ItemKind = 'request' | 'meal' | 'drink' | 'food' | 'service';
+
+export const KINDS: { key: ItemKind; fr: string; en: string; hintFr: string; hintEn: string; icon: string }[] = [
+  { key: 'request', fr: 'Demandes', en: 'Requests', hintFr: 'Gratuites : serviettes, ménage, taxi, réveil…', hintEn: 'Free: towels, cleaning, taxi, wake-up call…', icon: 'bell' },
+  { key: 'meal', fr: 'Nourriture', en: 'Food', hintFr: 'Les plats disponibles à l’hôtel. Le client peut aussi écrire ce qu’il veut. Prix facultatif.', hintEn: 'Dishes available at the hotel. Guests can also write what they want. Price optional.', icon: 'utensils' },
+  { key: 'drink', fr: 'Boissons', en: 'Drinks', hintFr: 'Les boissons disponibles à l’hôtel. Le client peut aussi écrire ce qu’il veut. Prix facultatif.', hintEn: 'Drinks available at the hotel. Guests can also write what they want. Price optional.', icon: 'cup' },
+  { key: 'food', fr: 'Room service', en: 'Room service', hintFr: 'Plats et boissons servis en chambre, avec prix.', hintEn: 'Food and drinks served in the room, with prices.', icon: 'cart' },
+  { key: 'service', fr: 'Services payants', en: 'Paid services', hintFr: 'Blanchisserie, excursions, transferts…', hintEn: 'Laundry, tours, transfers…', icon: 'tag' },
 ];
+
+/** Cartes où le prix est facultatif et où le client peut écrire une demande libre. */
+export const FREE_KINDS: ItemKind[] = ['meal', 'drink'];
+
+/** Drapeaux des langues de l'interface. */
+export const LANG_FLAG: Record<Lang, string> = { fr: '🇫🇷', en: '🇬🇧' };
 
 export const DEFAULT_REQUESTS = [
   { name: 'Serviettes propres', name_en: 'Clean towels' },

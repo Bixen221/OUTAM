@@ -5,8 +5,9 @@ import { Sheet } from '@/components/ui';
 import SignaturePad from '@/components/hotel/SignaturePad';
 import PhoneInput from '@/components/PhoneInput';
 import { supabase } from '@/lib/supabase';
-import { ago, beep, dialOf, fcfa, getDeviceToken, itemDesc, itemName, Lang, makeL, STATUS } from '@/lib/hotel';
+import { ago, beep, dialOf, fcfa, getDeviceToken, itemDesc, itemName, KINDS, Lang, makeL, STATUS } from '@/lib/hotel';
 import { pushSupported, subscribePush } from '@/lib/push';
+import FlagSwitch from '@/components/FlagSwitch';
 
 type Tab = 'ask' | 'order' | 'guide' | 'mine';
 
@@ -86,11 +87,20 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
   const items: any[] = data?.items || [];
   const requestTypes = items.filter(i => i.kind === 'request');
   const shop = items.filter(i => i.kind !== 'request');
+  const freeKinds: string[] = data?.hotel?.free_kinds || [];
+  // Groupes de la page « Commander » : Nourriture, Boissons, Room service, Services, puis par catégorie.
+  // Nourriture et Boissons ont un bouton « Autre chose ? » si l'hôtel l'a activé, même sans aucun choix listé.
   const shopGroups = useMemo(() => {
-    const m = new Map<string, any[]>();
-    shop.forEach(i => { const k = (i.kind === 'food' ? L('Room service', 'Room service') : L('Services', 'Services')) + (i.category ? ' · ' + i.category : ''); m.set(k, [...(m.get(k) || []), i]); });
-    return Array.from(m.entries());
-  }, [shop, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+    const out: { key: string; kind: string; title: string; list: any[]; free: boolean }[] = [];
+    KINDS.filter(k => k.key !== 'request').forEach(k => {
+      const ofKind = shop.filter(i => i.kind === k.key);
+      const cats = Array.from(new Set(ofKind.map(i => i.category || '')));
+      const allowFree = freeKinds.includes(k.key);
+      if (!ofKind.length && allowFree) out.push({ key: k.key, kind: k.key, title: k[lang], list: [], free: true });
+      cats.forEach((c, ci) => out.push({ key: k.key + '|' + c, kind: k.key, title: k[lang] + (c ? ' · ' + c : ''), list: ofKind.filter(i => (i.category || '') === c), free: allowFree && ci === cats.length - 1 }));
+    });
+    return out;
+  }, [shop, lang, freeKinds.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const guide: any[] = (data?.hotel?.guide || []).filter((s: any) => (s.body || s.body_en || '').trim());
   const cartLines = Object.entries(cart).filter(([, q]) => q > 0).map(([id, qty]) => ({ item: items.find(i => i.id === id), qty })).filter(l => l.item);
   const cartTotal = cartLines.reduce((a, l) => a + (l.item.price || 0) * l.qty, 0);
@@ -111,7 +121,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
 
   const tabs: { key: Tab; label: string; icon: string; badge?: number; show: boolean }[] = [
     { key: 'ask', label: L('Demander', 'Ask'), icon: 'bell', show: requestTypes.length > 0 },
-    { key: 'order', label: L('Commander', 'Order'), icon: 'utensils', show: shop.length > 0 },
+    { key: 'order', label: L('Commander', 'Order'), icon: 'utensils', show: shop.length > 0 || freeKinds.length > 0 },
     { key: 'guide', label: L('Livret', 'Guide'), icon: 'book', show: guide.length > 0 },
     { key: 'mine', label: L('Mes demandes', 'My requests'), icon: 'message', badge: unseen.length || undefined, show: true },
   ];
@@ -126,7 +136,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
             <p className="font-display font-bold truncate">{hotel.name}</p>
             <p className="text-xs text-white/55">{room ? L('Chambre ', 'Room ') + room.number : hotel.city || ''}</p>
           </div>
-          <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-xs font-bold px-3 py-2 rounded-full border border-white/20 min-h-[40px]" aria-label={lang === 'fr' ? 'English' : 'Français'}>{lang === 'fr' ? 'EN' : 'FR'}</button>
+          <FlagSwitch lang={lang} onChange={setLang} />
         </div>
       </header>
 
@@ -149,10 +159,10 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
 
         {tab === 'order' && (
           <section className="mt-5 space-y-6">
-            {shopGroups.map(([g, list]) => (
+            {shopGroups.map(({ key: g, title, list, free, kind }) => (
               <div key={g}>
-                <h2 className="font-display font-bold text-lg mb-2">{g}</h2>
-                <div className="panel divide-y divide-ink-100">
+                <h2 className="font-display font-bold text-lg mb-2">{title}</h2>
+                {list.length > 0 && <div className="panel divide-y divide-ink-100">
                   {list.map(it => {
                     const q = cart[it.id] || 0;
                     return (
@@ -160,7 +170,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-ink-900">{itemName(it, lang)}</p>
                           {itemDesc(it, lang) && <p className="text-xs text-ink-400">{itemDesc(it, lang)}</p>}
-                          <p className="text-sm font-semibold text-ink-700 mt-0.5 whitespace-nowrap">{fcfa(it.price)}{it.needs_consent && <span className="ml-2 text-[11px] font-medium text-violet-700">{L('signature requise', 'signature required')}</span>}</p>
+                          <p className="text-sm font-semibold text-ink-700 mt-0.5 whitespace-nowrap">{it.price != null && fcfa(it.price)}{it.needs_consent && <span className="ml-2 text-[11px] font-medium text-violet-700">{L('signature requise', 'signature required')}</span>}</p>
                         </div>
                         {q > 0 ? (
                           <div className="flex items-center gap-2">
@@ -174,13 +184,20 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
                       </div>
                     );
                   })}
-                </div>
+                </div>}
+                {free && (
+                  <button disabled={closed} onClick={() => setConfirm({ lines: [{ item: { id: 'free-' + kind, free: kind, name: kind === 'meal' ? 'Nourriture' : 'Boisson', name_en: kind === 'meal' ? 'Food' : 'Drink', price: null }, qty: 1 }] })}
+                    className="w-full mt-2 panel p-4 flex items-center gap-3 text-left border-dashed hover:border-ink-300 disabled:opacity-50">
+                    <Icon name="edit" size={18} className="text-ink-500" />
+                    <span className="flex-1 text-sm"><b className="text-ink-900">{L('Autre chose ?', 'Something else?')}</b> <span className="text-ink-500">{kind === 'meal' ? L('Écrivez ce que vous souhaitez manger.', 'Write what you would like to eat.') : L('Écrivez ce que vous souhaitez boire.', 'Write what you would like to drink.')}</span></span>
+                  </button>
+                )}
               </div>
             ))}
           </section>
         )}
 
-        {tab === 'guide' && <GuideView guide={guide} lang={lang} hotel={hotel} />}
+        {tab === 'guide' && <GuideView guide={guide} lang={lang} hotel={hotel} onLang={setLang} />}
 
         {tab === 'mine' && (
           <section className="mt-5 space-y-3">
@@ -213,7 +230,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
         </div>
       </nav>
 
-      {welcome && <WelcomeSheet hotel={hotel} room={room} guide={guide} lang={lang} onClose={closeWelcome} />}
+      {welcome && <WelcomeSheet hotel={hotel} room={room} guide={guide} lang={lang} onLang={setLang} onClose={closeWelcome} />}
 
       {confirm && (
         <ConfirmSheet lines={confirm.lines} lang={lang} hotel={hotel} slug={slug} token={token} device={device} roomHint={room?.number}
@@ -228,11 +245,14 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
   );
 }
 
-function GuideView({ guide, lang, hotel }: { guide: any[]; lang: Lang; hotel: any }) {
+export function GuideView({ guide, lang, hotel, onLang }: { guide: any[]; lang: Lang; hotel: any; onLang?: (l: Lang) => void }) {
   const L = makeL(lang);
   return (
     <section className="mt-5 space-y-3">
-      <h1 className="font-display text-2xl font-bold">{L("Livret d'accueil", 'Welcome guide')}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-2xl font-bold">{L("Livret d'accueil", 'Welcome guide')}</h1>
+        {onLang && <FlagSwitch lang={lang} onChange={onLang} light />}
+      </div>
       {guide.map((s, i) => (
         <div key={i} className={'panel p-4 ' + (s.key === 'wifi' ? 'border-gold-300 bg-gold-50/50' : '')}>
           <h2 className="font-semibold flex items-center gap-2">{s.key === 'wifi' && <Icon name="wifi" size={16} />}{(lang === 'en' && s.title_en) || s.title}</h2>
@@ -244,13 +264,13 @@ function GuideView({ guide, lang, hotel }: { guide: any[]; lang: Lang; hotel: an
   );
 }
 
-function WelcomeSheet({ hotel, room, guide, lang, onClose }: any) {
+function WelcomeSheet({ hotel, room, guide, lang, onLang, onClose }: any) {
   const L = makeL(lang);
   return (
     <Sheet open onClose={onClose} title={L('Bienvenue à ', 'Welcome to ') + hotel.name} subtitle={room ? L('Chambre ', 'Room ') + room.number : undefined}
       footer={<button onClick={onClose} className="btn-primary w-full !py-3.5">{L('Commencer', 'Get started')}</button>}>
       <p className="text-sm text-ink-600 mb-4">{L('Depuis cette page, demandez ce dont vous avez besoin, commandez en chambre et suivez la réponse de la réception. Sans application, sans compte.', 'From this page, ask for what you need, order to your room and follow reception’s reply. No app, no account.')}</p>
-      <GuideView guide={guide.slice(0, 6)} lang={lang} hotel={hotel} />
+      <GuideView guide={guide.slice(0, 6)} lang={lang} hotel={hotel} onLang={onLang} />
     </Sheet>
   );
 }
@@ -264,7 +284,7 @@ function RequestCard({ r, lang, onRate }: { r: any; lang: Lang; onRate: () => vo
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold text-ink-900">{lang === 'en' && r.lines?.[0]?.name_en ? r.lines[0].name_en + (r.lines.length > 1 ? ' +' + (r.lines.length - 1) : '') : r.title}</p>
-          <p className="text-xs text-ink-400">{L('Chambre ', 'Room ')}{r.room_number} · {ago(r.created_at, lang)}{r.kind === 'order' && <> · {fcfa(r.total)}</>}</p>
+          <p className="text-xs text-ink-400">{L('Chambre ', 'Room ')}{r.room_number} · {ago(r.created_at, lang)}{r.kind === 'order' && r.total > 0 && <> · {fcfa(r.total)}</>}</p>
         </div>
         <span className={'badge border ' + STATUS[r.status].tone}>{STATUS[r.status][lang]}</span>
       </div>
@@ -292,6 +312,7 @@ const ERRORS: Record<string, [string, string]> = {
   hotel_closed: ['Les demandes en ligne sont indisponibles. Contactez la réception.', 'Online requests are unavailable. Please contact reception.'],
   too_many: ['Trop de demandes envoyées. Réessayez dans un moment.', 'Too many requests sent. Please try again later.'],
   item_unavailable: ['Un élément n’est plus disponible.', 'An item is no longer available.'],
+  comment_required: ['Écrivez ce que vous souhaitez.', 'Write what you would like.'],
 };
 
 function ConfirmSheet({ lines, lang, hotel, slug, token, device, roomHint, onClose, onSent }: any) {
@@ -304,6 +325,7 @@ function ConfirmSheet({ lines, lang, hotel, slug, token, device, roomHint, onClo
   const [error, setError] = useState('');
   const total = lines.reduce((a: number, l: any) => a + (l.item.price || 0) * l.qty, 0);
   const needsConsent = lines.some((l: any) => l.item.needs_consent);
+  const isFree = lines.some((l: any) => l.item.free);
   const consentText = total > 0
     ? L('J’accepte que ' + fcfa(total) + ' soient ajoutés à ma note de l’hôtel ' + hotel.name + '.', 'I agree that ' + fcfa(total) + ' will be added to my bill at ' + hotel.name + '.')
     : L('Je confirme cette demande auprès de l’hôtel ' + hotel.name + '.', 'I confirm this request to ' + hotel.name + '.');
@@ -312,11 +334,12 @@ function ConfirmSheet({ lines, lang, hotel, slug, token, device, roomHint, onClo
     e.preventDefault();
     setError('');
     if (!room.trim()) { setError(ERRORS.room_required[lang === 'en' ? 1 : 0]); return; }
+    if (isFree && comment.trim().length < 2) { setError(ERRORS.comment_required[lang === 'en' ? 1 : 0]); return; }
     if (needsConsent && (signer.trim().length < 3 || !signature)) { setError(ERRORS.signature_required[lang === 'en' ? 1 : 0]); return; }
     setBusy(true);
     const { data, error: err } = await supabase.rpc('guest_submit', {
       p_slug: slug, p_room_token: token, p_room_number: room.trim(), p_device: device,
-      p_lines: lines.map((l: any) => ({ item_id: l.item.id, qty: l.qty })), p_comment: comment.trim() || null,
+      p_lines: lines.map((l: any) => (l.item.free ? { free: l.item.free } : { item_id: l.item.id, qty: l.qty })), p_comment: comment.trim() || null,
       p_signer_name: needsConsent ? signer.trim() : null, p_signature: needsConsent ? signature : null,
       p_consent_text: needsConsent ? consentText : null, p_lang: lang,
     });
@@ -336,7 +359,10 @@ function ConfirmSheet({ lines, lang, hotel, slug, token, device, roomHint, onClo
           ))}
           {total > 0 && <li className="flex justify-between px-3 py-2.5 font-semibold"><span>Total</span><span>{fcfa(total)}</span></li>}
         </ul>
-        <div><label className="field-label">{L('Précision (facultatif)', 'Details (optional)')}</label><textarea className="input-field" rows={2} value={comment} onChange={e => setComment(e.target.value)} maxLength={500} placeholder={L('Ex : 2 serviettes de bain', 'E.g. 2 bath towels')} /></div>
+        {isFree
+          ? <div><label className="field-label">{L('Que souhaitez-vous ? *', 'What would you like? *')}</label><textarea className="input-field" rows={3} value={comment} onChange={e => setComment(e.target.value)} maxLength={500} autoFocus required
+              placeholder={lines[0].item.free === 'meal' ? L('Ex : une omelette et du pain, sans piment', 'E.g. an omelette and bread, not spicy') : L('Ex : 2 bouteilles d’eau fraîche et un jus de bissap', 'E.g. 2 bottles of cold water and a bissap juice')} /></div>
+          : <div><label className="field-label">{L('Précision (facultatif)', 'Details (optional)')}</label><textarea className="input-field" rows={2} value={comment} onChange={e => setComment(e.target.value)} maxLength={500} placeholder={L('Ex : 2 serviettes de bain', 'E.g. 2 bath towels')} /></div>}
         <div>
           <label className="field-label">{L('Confirmez avec votre numéro de chambre *', 'Confirm with your room number *')}</label>
           <input className="input-field !text-lg font-semibold tracking-wider" value={room} onChange={e => setRoom(e.target.value)} maxLength={20} placeholder={roomHint ? '•••' : '104'} autoComplete="off" required />
@@ -504,3 +530,4 @@ function RateSheet({ r, device, lang, onClose, onDone }: { r: any; device: strin
     </Sheet>
   );
 }
+

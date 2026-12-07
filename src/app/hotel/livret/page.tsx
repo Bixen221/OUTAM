@@ -1,14 +1,16 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Icon from '@/components/Icon';
-import { PageHeader } from '@/components/ui';
+import { PageHeader, Sheet } from '@/components/ui';
+import { GuideView } from '@/components/hotel/GuestApp';
 import { supabase } from '@/lib/supabase';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
-import { DEFAULT_GUIDE } from '@/lib/hotel';
+import { DEFAULT_GUIDE, Lang } from '@/lib/hotel';
 
 export default function HotelGuide() {
   const { hotel, setHotel, L } = useHotel();
+  const [preview, setPreview] = useState<Lang | null>(null);
   const [sections, setSections] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -19,6 +21,8 @@ export default function HotelGuide() {
 
   const set = (i: number, k: string, v: string) => setSections(s => s.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const move = (i: number, d: number) => setSections(s => { const n = [...s]; const j = i + d; if (j < 0 || j >= n.length) return s; [n[i], n[j]] = [n[j], n[i]]; return n; });
+
+  const missingEn = sections.filter(x => (x.body || '').trim() && !(x.body_en || '').trim()).length;
 
   async function save() {
     const guide = sections.map(s => ({ key: s.key || 'custom-' + Math.random().toString(36).slice(2, 8), title: s.title.trim(), title_en: (s.title_en || '').trim(), body: (s.body || '').trim(), body_en: (s.body_en || '').trim() })).filter(s => s.title);
@@ -33,7 +37,18 @@ export default function HotelGuide() {
     <div>
       <PageHeader title={L("Livret d'accueil", 'Welcome guide')}
         subtitle={L('Affiché au client à sa première visite, puis toujours accessible. Une section vide n’apparaît pas.', 'Shown to guests on their first visit, then always available. Empty sections are hidden.')}
-        actions={<button onClick={save} disabled={busy} className="btn-primary"><Icon name="check" size={16} /> {L('Enregistrer', 'Save')}</button>} />
+        actions={<>
+          <button onClick={() => setPreview('en')} className="btn-ghost">🇬🇧 {L('Aperçu en anglais', 'English preview')}</button>
+          <button onClick={() => setPreview('fr')} className="btn-ghost">🇫🇷 {L('Aperçu en français', 'French preview')}</button>
+          <button onClick={save} disabled={busy} className="btn-primary"><Icon name="check" size={16} /> {L('Enregistrer', 'Save')}</button>
+        </>} />
+
+      {missingEn > 0 && (
+        <p className="mb-4 text-sm bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3">
+          🇬🇧 {L(missingEn + ' section(s) sans texte anglais : vos clients anglophones y verront le texte français. Remplissez « Texte (anglais) ».',
+                 missingEn + ' section(s) have no English text: English-speaking guests will see the French text. Fill in “Text (English)”.')}
+        </p>
+      )}
 
       <div className="space-y-3">
         {sections.map((s, i) => (
@@ -55,6 +70,10 @@ export default function HotelGuide() {
         ))}
       </div>
       <button onClick={() => setSections(s => [...s, { key: '', title: '', title_en: '', body: '', body_en: '' }])} className="btn-ghost mt-3"><Icon name="plus" size={16} /> {L('Ajouter une section', 'Add a section')}</button>
+      <Sheet open={!!preview} onClose={() => setPreview(null)} title={preview === 'en' ? L('Ce que voit un client anglophone', 'What an English-speaking guest sees') : L('Ce que voit un client francophone', 'What a French-speaking guest sees')}>
+        {preview && <div className="-mt-5"><GuideView lang={preview} onLang={setPreview} hotel={hotel}
+          guide={sections.filter(x => (x.body || x.body_en || '').trim())} /></div>}
+      </Sheet>
     </div>
   );
 }

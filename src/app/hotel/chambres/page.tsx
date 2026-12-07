@@ -23,6 +23,9 @@ export default function HotelRooms() {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ title: string; url: string; img: string } | null>(null);
   const [hotelQr, setHotelQr] = useState('');
+  const [q, setQ] = useState('');
+  const needle = q.trim().toUpperCase();
+  const shown = needle ? rooms.filter(r => String(r.number).toUpperCase().includes(needle) || String(r.label || '').toUpperCase().includes(needle)) : rooms;
 
   useEffect(() => { qrData(roomUrl(hotel.slug)).then(setHotelQr).catch(() => {}); }, [hotel.slug]);
 
@@ -112,8 +115,14 @@ export default function HotelRooms() {
         <EmptyState icon="bed" title={L('Aucune chambre', 'No rooms yet')} text={L('Ajoutez vos chambres une par une ou par plage (101 à 120).', 'Add rooms one by one or as a range (101 to 120).')}
           action={<button onClick={() => setAdding(true)} className="btn-primary"><Icon name="plus" size={16} /> {L('Ajouter des chambres', 'Add rooms')}</button>} />
       ) : (
+        <>
+        <div className="relative mb-3 sm:max-w-xs">
+          <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+          <input className="input-field !pl-9" value={q} onChange={e => setQ(e.target.value)} placeholder={L('Trouver une chambre (ex : 104)', 'Find a room (e.g. 104)')} aria-label={L('Rechercher une chambre', 'Search a room')} inputMode="search" />
+        </div>
+        {shown.length === 0 && <p className="text-sm text-ink-400 mb-3">{L('Aucune chambre ne correspond à « ', 'No room matches "') + q + L(' ».', '".')}</p>}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {rooms.map(r => (
+          {shown.map(r => (
             <div key={r.id} className={'panel px-4 py-3 flex items-center gap-3 ' + (r.active ? '' : 'opacity-60')}>
               <span className="w-11 h-11 rounded-xl bg-ink-900 text-gold-400 font-display font-bold flex items-center justify-center text-sm flex-shrink-0">{r.number}</span>
               <div className="flex-1 min-w-0">
@@ -126,6 +135,7 @@ export default function HotelRooms() {
             </div>
           ))}
         </div>
+        </>
       )}
 
       <Sheet open={adding} onClose={() => setAdding(false)} title={L('Ajouter des chambres', 'Add rooms')}

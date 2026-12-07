@@ -5,14 +5,16 @@ import { EmptyState, PageHeader, Sheet } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
-import { ago, fcfa, STATUS } from '@/lib/hotel';
+import { ago, fcfa, KINDS, STATUS } from '@/lib/hotel';
 import { notifyGuest } from '@/lib/push';
 
 type Tab = 'todo' | 'doing' | 'closed';
 
 export default function HotelRequests() {
-  const { requests, L, lang, reloadRequests } = useHotel();
+  const { requests, items, L, lang, reloadRequests } = useHotel();
   const [tab, setTab] = useState<Tab>('todo');
+  const [kindFilter, setKindFilter] = useState<string>('all');
+  const [q, setQ] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [notifPerm, setNotifPerm] = useState<string>('default');
   const [, tick] = useState(0);
@@ -23,11 +25,31 @@ export default function HotelRequests() {
     return () => clearInterval(t);
   }, []);
 
+  // Carte d'origine de chaque demande (les anciennes lignes n'ont pas « kind » : on le retrouve par l'article).
+  const kindsOf = useMemo(() => {
+    const byId = new Map(items.map(i => [i.id, i.kind]));
+    const m = new Map<string, Set<string>>();
+    requests.forEach(r => m.set(r.id, new Set((r.lines || []).map((l: any) => l.kind || byId.get(l.item_id) || (r.kind === 'order' ? 'food' : 'request')))));
+    return m;
+  }, [requests, items]);
+  const kindCounts = useMemo(() => {
+    const c: Record<string, number> = {};
+    kindsOf.forEach(set => set.forEach(k => { c[k] = (c[k] || 0) + 1; }));
+    return c;
+  }, [kindsOf]);
+
+  const filtered = useMemo(() => {
+    const needle = q.trim().toUpperCase();
+    return requests.filter(r =>
+      (kindFilter === 'all' || kindsOf.get(r.id)?.has(kindFilter)) &&
+      (!needle || String(r.room_number).toUpperCase().includes(needle) || String(r.title).toUpperCase().includes(needle)));
+  }, [requests, kindFilter, q, kindsOf]);
+
   const lists = useMemo(() => ({
-    todo: requests.filter(r => r.status === 'envoyee').sort((a, b) => a.created_at.localeCompare(b.created_at)),
-    doing: requests.filter(r => r.status === 'prise_en_charge').sort((a, b) => a.created_at.localeCompare(b.created_at)),
-    closed: requests.filter(r => r.status === 'terminee' || r.status === 'refusee').slice(0, 100),
-  }), [requests]);
+    todo: filtered.filter(r => r.status === 'envoyee').sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    doing: filtered.filter(r => r.status === 'prise_en_charge').sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    closed: filtered.filter(r => r.status === 'terminee' || r.status === 'refusee').slice(0, 100),
+  }), [filtered]);
 
   const current = requests.find(r => r.id === openId) || null;
 
@@ -50,6 +72,19 @@ export default function HotelRequests() {
           <button onClick={askNotif} className="btn-ghost"><Icon name="bell" size={16} /> {L('Activer les alertes', 'Turn on alerts')}</button>
         )}
       />
+
+      <div className="flex flex-col sm:flex-row gap-2 mb-3">
+        <div className="relative sm:w-64">
+          <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+          <input className="input-field !pl-9" value={q} onChange={e => setQ(e.target.value)} placeholder={L('Chambre ou demande…', 'Room or request…')} aria-label={L('Rechercher', 'Search')} inputMode="search" />
+        </div>
+        <div className="flex gap-2 overflow-x-auto no-scrollbar items-center">
+          <button onClick={() => setKindFilter('all')} className={'chip ' + (kindFilter === 'all' ? 'chip-on' : 'chip-off')}>{L('Tout', 'All')}</button>
+          {KINDS.filter(k => kindCounts[k.key]).map(k => (
+            <button key={k.key} onClick={() => setKindFilter(k.key)} className={'chip whitespace-nowrap ' + (kindFilter === k.key ? 'chip-on' : 'chip-off')}><Icon name={k.icon} size={14} /> {k[lang]}</button>
+          ))}
+        </div>
+      </div>
 
       <div className="flex gap-2 mb-4 overflow-x-auto no-scrollbar">
         {tabs.map(t => (
@@ -74,10 +109,11 @@ export default function HotelRequests() {
                 </div>
                 <span className={'badge border ' + STATUS[r.status].tone}>{STATUS[r.status][lang]}</span>
               </div>
+              {r.comment && <p className="mt-2 text-sm text-ink-800 bg-gold-50 border border-gold-200 rounded-lg px-2.5 py-1.5 line-clamp-2"><Icon name="message" size={12} className="inline mr-1 text-gold-700" />{r.comment}</p>}
               <div className="flex flex-wrap items-center gap-2 mt-3 text-xs text-ink-500">
-                {r.kind === 'order' && <span className="badge bg-ink-100 text-ink-700">{fcfa(r.total)}</span>}
+                {r.kind === 'order' && r.total > 0 && <span className="badge bg-ink-100 text-ink-700">{fcfa(r.total)}</span>}
                 {r.signed_at && <span className="badge bg-violet-50 text-violet-700"><Icon name="pen" size={11} /> {L('Signée', 'Signed')}</span>}
-                {r.comment && <span className="truncate max-w-[60%]">« {r.comment} »</span>}
+
                 {r.rating && <span className="badge bg-gold-50 text-gold-700"><Icon name="star" size={11} /> {r.rating}/5</span>}
               </div>
             </button>
@@ -131,6 +167,9 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
   }
 
   const closed = r.status === 'terminee' || r.status === 'refusee';
+  // Une seule ligne, quantité 1, sans prix : c'est déjà le titre, on ne la répète pas.
+  const lines = r.lines || [];
+  const simple = lines.length === 1 && (lines[0].qty || 1) === 1 && lines[0].price == null;
   const timeline = [
     { at: r.created_at, label: L('Envoyée', 'Sent') },
     { at: r.taken_at, label: L('Prise en charge', 'Taken in charge') },
@@ -163,17 +202,22 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
       )}
     >
       <div className="space-y-5">
+        {r.comment && (
+          <section className="rounded-xl border-2 border-gold-300 bg-gold-50 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gold-800 flex items-center gap-1.5"><Icon name="message" size={14} /> {L('Message du client', 'Guest message')}</p>
+            <p className="mt-1.5 text-base text-ink-900 whitespace-pre-line">{r.comment}</p>
+          </section>
+        )}
         <section>
-          <ul className="divide-y divide-ink-100 rounded-xl border border-ink-100">
+          {!simple && <ul className="divide-y divide-ink-100 rounded-xl border border-ink-100">
             {(r.lines || []).map((l: any, i: number) => (
               <li key={i} className="flex justify-between gap-3 px-3 py-2.5 text-sm">
                 <span>{l.qty > 1 && <strong>{l.qty} × </strong>}{l.name}</span>
                 {l.price != null && <span className="text-ink-500 whitespace-nowrap">{fcfa(l.price * l.qty)}</span>}
               </li>
             ))}
-            {r.kind === 'order' && <li className="flex justify-between px-3 py-2.5 text-sm font-semibold"><span>{L('Total', 'Total')}</span><span>{fcfa(r.total)}</span></li>}
-          </ul>
-          {r.comment && <p className="mt-3 text-sm bg-ink-50 rounded-xl p-3">« {r.comment} »</p>}
+            {r.kind === 'order' && r.total > 0 && <li className="flex justify-between px-3 py-2.5 text-sm font-semibold"><span>{L('Total', 'Total')}</span><span>{fcfa(r.total)}</span></li>}
+          </ul>}
           <p className="text-xs text-ink-400 mt-2">{L('Langue du client', 'Guest language')} : {r.lang === 'en' ? 'English' : 'Français'}</p>
         </section>
 

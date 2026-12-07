@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import AuthLayout, { IconInput } from '@/components/AuthLayout';
@@ -12,6 +12,8 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [home, setHome] = useState('/dashboard');
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('espace') === 'hotel') setHome('/hotel'); }, []);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,7 +36,7 @@ export default function ResetPassword() {
         <div className="text-center py-2">
           <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4"><Icon name="check" size={28} strokeWidth={2.5} /></div>
           <p className="text-ink-500 text-sm mb-6">Votre mot de passe a été réinitialisé avec succès.</p>
-          <Link href="/dashboard" className="btn-primary w-full !py-3.5">Accéder à mon tableau de bord</Link>
+          <Link href={home} className="btn-primary w-full !py-3.5">Accéder à mon tableau de bord</Link>
         </div>
       </AuthLayout>
     );

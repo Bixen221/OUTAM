@@ -2,7 +2,7 @@
 import { FullPhoneInput } from '@/components/PhoneInput';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
-import { PageHeader } from '@/components/ui';
+import { Avatar, PageHeader } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
@@ -12,7 +12,10 @@ const PLAN_LABEL: Record<string, string> = { essentiel: 'Essentiel', standard: '
 export default function HotelSettings() {
   const { hotel, setHotel, L, lang, rooms } = useHotel();
   const [form, setForm] = useState({ name: hotel.name || '', city: hotel.city || '', address: hotel.address || '', phone: hotel.phone || '', lang: hotel.lang || 'fr' });
+  const [current, setCurrent] = useState('');
   const [pwd, setPwd] = useState('');
+  const [resetSent, setResetSent] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
   const [pwd2, setPwd2] = useState('');
   const [busy, setBusy] = useState(false);
   const fmt = (d: string) => new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -28,17 +31,56 @@ export default function HotelSettings() {
     setHotel(data); showToast(L('Enregistré', 'Saved'));
   }
 
+  async function uploadLogo(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { showToast(L('Image PNG, JPG ou WebP', 'PNG, JPG or WebP image'), 'error'); return; }
+    if (file.size > 2 * 1024 * 1024) { showToast(L('Image trop lourde (2 Mo maximum)', 'Image too large (2 MB max)'), 'error'); return; }
+    setLogoBusy(true);
+    const path = hotel.id + '/logo-' + Date.now() + '.' + (file.type.split('/')[1] === 'jpeg' ? 'jpg' : file.type.split('/')[1]);
+    const { error: upErr } = await supabase.storage.from('hotel-logos').upload(path, file, { contentType: file.type, upsert: true });
+    if (upErr) { setLogoBusy(false); showToast(upErr.message, 'error'); return; }
+    const logo_url = supabase.storage.from('hotel-logos').getPublicUrl(path).data.publicUrl;
+    const { data, error } = await supabase.from('hotels').update({ logo_url }).eq('id', hotel.id).select().single();
+    setLogoBusy(false);
+    if (error) { showToast(error.message, 'error'); return; }
+    setHotel(data); showToast(L('Logo enregistré', 'Logo saved'));
+  }
+
+  async function removeLogo() {
+    const { data, error } = await supabase.from('hotels').update({ logo_url: null }).eq('id', hotel.id).select().single();
+    if (error) { showToast(error.message, 'error'); return; }
+    setHotel(data);
+  }
+
+  async function sendResetLink() {
+    const { data: u } = await supabase.auth.getUser();
+    const email = u.user?.email;
+    if (!email) return;
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/auth/reset?espace=hotel' });
+    setBusy(false);
+    if (error) { showToast(error.message, 'error'); return; }
+    setResetSent(true);
+  }
+
   async function changePassword(e: React.FormEvent) {
     e.preventDefault();
+    if (!current) { showToast(L('Entrez votre mot de passe actuel', 'Enter your current password'), 'error'); return; }
     if (pwd.length < 8) { showToast(L('8 caractères minimum', 'At least 8 characters'), 'error'); return; }
     if (pwd !== pwd2) { showToast(L('Les mots de passe ne correspondent pas', 'Passwords do not match'), 'error'); return; }
     setBusy(true);
+    // Vérifie d'abord le mot de passe actuel : sans lui, impossible de changer.
+    const { data: u } = await supabase.auth.getUser();
+    const { error: authErr } = await supabase.auth.signInWithPassword({ email: u.user?.email || '', password: current });
+    if (authErr) { setBusy(false); showToast(L('Mot de passe actuel incorrect', 'Current password is incorrect'), 'error'); return; }
     const { error } = await supabase.auth.updateUser({ password: pwd });
     // Déconnecte les autres appareils (ex : l'ancien réceptionniste)
     if (!error) await supabase.auth.signOut({ scope: 'others' });
     setBusy(false);
     if (error) { showToast(error.message, 'error'); return; }
-    setPwd(''); setPwd2('');
+    setCurrent(''); setPwd(''); setPwd2('');
     showToast(L('Mot de passe changé, les autres appareils sont déconnectés', 'Password changed, other devices are logged out'));
   }
 
@@ -59,6 +101,17 @@ export default function HotelSettings() {
 
       <form onSubmit={saveInfo} className="panel p-5 mb-4 space-y-4">
         <h2 className="font-semibold">{L("Informations de l'hôtel", 'Hotel details')}</h2>
+        <div className="flex items-center gap-4">
+          <Avatar src={hotel.logo_url} name={hotel.name} color="#E0CD57" size={64} />
+          <div className="flex flex-wrap gap-2">
+            <label className={'btn-ghost cursor-pointer ' + (logoBusy ? 'opacity-50 pointer-events-none' : '')}>
+              <Icon name="upload" size={16} /> {logoBusy ? '…' : hotel.logo_url ? L('Changer le logo', 'Change logo') : L('Ajouter le logo', 'Add logo')}
+              <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={uploadLogo} />
+            </label>
+            {hotel.logo_url && <button type="button" onClick={removeLogo} className="btn-ghost !text-red-600">{L('Retirer', 'Remove')}</button>}
+          </div>
+        </div>
+        <p className="text-xs text-ink-400 -mt-2">{L('Affiché sur la page de vos clients. PNG, JPG ou WebP, 2 Mo maximum, de préférence carré.', 'Shown on your guest page. PNG, JPG or WebP, 2 MB max, ideally square.')}</p>
         <div><label className="field-label">{L("Nom de l'hôtel", 'Hotel name')}</label><input className="input-field" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} maxLength={120} required /></div>
         <div className="grid sm:grid-cols-2 gap-3">
           <div><label className="field-label">{L('Ville', 'City')}</label><input className="input-field" value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} maxLength={80} /></div>
@@ -78,11 +131,16 @@ export default function HotelSettings() {
           <h2 className="font-semibold flex items-center gap-2"><Icon name="lock" size={16} /> {L('Mot de passe du compte', 'Account password')}</h2>
           <p className="text-sm text-ink-400 mt-1">{L("Le compte est partagé par la réception. Changez le mot de passe quand quelqu'un quitte l'hôtel : tous les autres appareils seront déconnectés.", 'The account is shared by reception. Change the password when someone leaves the hotel: all other devices will be logged out.')}</p>
         </div>
+        <input className="input-field" type="password" autoComplete="current-password" value={current} onChange={e => setCurrent(e.target.value)} placeholder={L('Mot de passe actuel', 'Current password')} />
         <div className="grid sm:grid-cols-2 gap-3">
           <input className="input-field" type="password" autoComplete="new-password" value={pwd} onChange={e => setPwd(e.target.value)} placeholder={L('Nouveau mot de passe', 'New password')} />
           <input className="input-field" type="password" autoComplete="new-password" value={pwd2} onChange={e => setPwd2(e.target.value)} placeholder={L('Confirmer', 'Confirm')} />
         </div>
-        <button type="submit" disabled={busy || !pwd} className="btn-primary">{L('Changer le mot de passe', 'Change password')}</button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={busy || !pwd || !current} className="btn-primary">{L('Changer le mot de passe', 'Change password')}</button>
+          <button type="button" onClick={sendResetLink} disabled={busy || resetSent} className="text-sm font-semibold text-ink-700 underline underline-offset-2">{L('Mot de passe actuel oublié ? Recevoir un lien par email', 'Forgot your current password? Get a link by email')}</button>
+        </div>
+        {resetSent && <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">{L('Un lien a été envoyé à l’adresse email du compte. Ouvrez-le pour choisir un nouveau mot de passe.', 'A link was sent to the account’s email address. Open it to choose a new password.')}</p>}
       </form>
     </div>
   );

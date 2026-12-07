@@ -5,6 +5,7 @@ import { ReactNode } from 'react';
 import AppShell from '@/components/AppShell';
 import Icon from '@/components/Icon';
 import SpaceSwitch from '@/components/SpaceSwitch';
+import FlagSwitch from '@/components/FlagSwitch';
 import { Avatar, PageSkeleton } from '@/components/ui';
 import { HotelProvider, useHotel } from '@/lib/hotel-context';
 
@@ -21,11 +22,7 @@ export default function HotelLayout({ children }: { children: ReactNode }) {
 
 function LangSwitch() {
   const { lang, setLang } = useHotel();
-  return (
-    <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="btn-icon !w-auto px-2 text-xs font-bold" aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'}>
-      {lang === 'fr' ? 'EN' : 'FR'}
-    </button>
-  );
+  return <FlagSwitch lang={lang} onChange={setLang} light />;
 }
 
 function Shell({ children }: { children: ReactNode }) {
@@ -88,10 +85,11 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 function LangSwitchRow() {
-  const { lang, setLang } = useHotel();
+  const { lang, setLang, L } = useHotel();
   return (
-    <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5">
-      <Icon name="globe" size={18} /> {lang === 'fr' ? 'English' : 'Français'}
-    </button>
+    <div className="flex items-center gap-3 px-3 py-2 text-sm text-white/70">
+      <Icon name="globe" size={18} /> <span className="flex-1">{L('Langue', 'Language')}</span>
+      <FlagSwitch lang={lang} onChange={setLang} />
+    </div>
   );
 }
