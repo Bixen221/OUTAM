@@ -17,7 +17,8 @@ async function destination(userId: string, space: Space) {
     supabase.from('admins').select('user_id').eq('user_id', userId).maybeSingle(),
   ]);
   const hasR = !!r?.length, hasH = !!h?.length;
-  if (space === 'hotel') return hasH ? '/hotel' : hasR ? '/dashboard' : a ? '/admin' : '/hotel/inscription';
+  // Onglet Hôtel : jamais l'espace restaurant. Sans hôtel, on propose de le créer sur ce compte.
+  if (space === 'hotel') return hasH ? '/hotel' : '/hotel/inscription';
   return hasR ? '/dashboard' : hasH ? '/hotel' : a ? '/admin' : '/auth/signup';
 }
 
