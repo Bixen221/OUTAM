@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
 import { ago, fcfa, STATUS } from '@/lib/hotel';
+import { notifyGuest } from '@/lib/push';
 
 type Tab = 'todo' | 'doing' | 'closed';
 
@@ -110,6 +111,7 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
     const { error } = await supabase.from('hotel_requests').update({ status, refuse_reason: refuse_reason || null }).eq('id', r.id);
     setBusy(false);
     if (error) { showToast(error.message, 'error'); return; }
+    notifyGuest(r.id);
     showToast(L('Statut mis à jour', 'Status updated'));
     setRefusing(false);
     await onChanged();
@@ -122,6 +124,7 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
     const { data, error } = await supabase.from('hotel_messages').insert({ request_id: r.id, hotel_id: hotel.id, body }).select().single();
     setBusy(false);
     if (error) { showToast(error.message, 'error'); return; }
+    notifyGuest(r.id);
     setMessages(m => [...m, data]); setReply('');
     showToast(L('Réponse envoyée au client', 'Reply sent to the guest'));
     onChanged();

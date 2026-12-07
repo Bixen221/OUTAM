@@ -6,6 +6,7 @@ import SignaturePad from '@/components/hotel/SignaturePad';
 import PhoneInput from '@/components/PhoneInput';
 import { supabase } from '@/lib/supabase';
 import { ago, beep, dialOf, fcfa, getDeviceToken, itemDesc, itemName, Lang, makeL, STATUS } from '@/lib/hotel';
+import { pushSupported, subscribePush } from '@/lib/push';
 
 type Tab = 'ask' | 'order' | 'guide' | 'mine';
 
@@ -378,6 +379,20 @@ function SentSheet({ id, device, lang, onClose }: { id: string; device: string; 
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [push, setPush] = useState<'hidden' | 'ask' | 'on' | 'denied'>('hidden');
+
+  // Notifications navigateur : déjà acceptées → on (ré)abonne sans rien demander ; sinon on propose le bouton.
+  useEffect(() => {
+    if (!pushSupported()) return;
+    if (Notification.permission === 'denied') { setPush('denied'); return; }
+    if (Notification.permission === 'granted') { subscribePush(device, false).then(ok => setPush(ok ? 'on' : 'ask')); return; }
+    setPush('ask');
+  }, [device]);
+
+  async function enablePush() {
+    const ok = await subscribePush(device, true);
+    setPush(ok ? 'on' : (typeof Notification !== 'undefined' && Notification.permission === 'denied' ? 'denied' : 'ask'));
+  }
 
   // Canal déjà connu sur ce téléphone : on l'applique à cette demande sans rien redemander
   useEffect(() => {
@@ -410,6 +425,16 @@ function SentSheet({ id, device, lang, onClose }: { id: string; device: string; 
           <Icon name="clock" size={20} className="text-emerald-700" />
           <p className="text-sm text-emerald-900"><strong>{L('Revenez voir le statut de votre demande dans 10 minutes', 'Come back to check your request in 10 minutes')}</strong>{L(' sur cette page (rescannez le QR code si besoin).', ' on this page (scan the QR code again if needed).')}</p>
         </div>
+
+        {push === 'ask' && (
+          <button type="button" onClick={enablePush} className="w-full flex items-center gap-3 p-3 rounded-xl border border-ink-200 text-left hover:bg-ink-50">
+            <Icon name="bell" size={20} className="text-ink-700" />
+            <span className="flex-1 text-sm"><b className="text-ink-900">{L('Activer les notifications', 'Turn on notifications')}</b><br /><span className="text-ink-500">{L('Soyez prévenu sur ce téléphone dès que l’hôtel répond.', 'Get an alert on this phone as soon as the hotel replies.')}</span></span>
+          </button>
+        )}
+        {push === 'on' && (
+          <p className="flex items-center gap-2 text-sm text-emerald-800"><Icon name="bell" size={16} />{L('Notifications activées sur ce téléphone.', 'Notifications are on for this phone.')}</p>
+        )}
 
         {!editing && saved && (
           <div className="flex items-start gap-3 p-3 rounded-xl bg-ink-50">
