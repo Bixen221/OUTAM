@@ -3,8 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { Sheet } from '@/components/ui';
 import SignaturePad from '@/components/hotel/SignaturePad';
+import PhoneInput from '@/components/hotel/PhoneInput';
 import { supabase } from '@/lib/supabase';
-import { ago, beep, DIAL_CODES, fcfa, getDeviceToken, itemDesc, itemName, Lang, makeL, STATUS } from '@/lib/hotel';
+import { ago, beep, dialOf, fcfa, getDeviceToken, itemDesc, itemName, Lang, makeL, STATUS } from '@/lib/hotel';
 
 type Tab = 'ask' | 'order' | 'guide' | 'mine';
 
@@ -372,7 +373,7 @@ function SentSheet({ id, device, lang, onClose }: { id: string; device: string; 
   const [saved, setSaved] = useState<NotifyPref | null>(null);
   const [editing, setEditing] = useState(false);
   const [channel, setChannel] = useState<'whatsapp' | 'email' | null>(null);
-  const [dial, setDial] = useState('+221');
+  const [country, setCountry] = useState('SN');
   const [num, setNum] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -390,7 +391,7 @@ function SentSheet({ id, device, lang, onClose }: { id: string; device: string; 
   async function save() {
     if (!editing) { onClose(); return; }
     if (!channel) { setError(L('Choisissez WhatsApp ou email.', 'Choose WhatsApp or email.')); return; }
-    const contact = channel === 'whatsapp' ? dial + num.replace(/\D/g, '').replace(/^0+/, '') : email.trim().toLowerCase();
+    const contact = channel === 'whatsapp' ? dialOf(country) + num.replace(/\D/g, '').replace(/^0+/, '') : email.trim().toLowerCase();
     if (channel === 'whatsapp' && !/^\+\d{8,15}$/.test(contact)) { setError(L('Numéro invalide.', 'Invalid number.')); return; }
     if (channel === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) { setError(L('Adresse email invalide.', 'Invalid email address.')); return; }
     setBusy(true);
@@ -435,12 +436,7 @@ function SentSheet({ id, device, lang, onClose }: { id: string; device: string; 
             {channel === 'whatsapp' && (
               <div>
                 <label className="field-label">{L('Votre numéro WhatsApp, avec l’indicatif', 'Your WhatsApp number, with country code')}</label>
-                <div className="flex gap-2">
-                  <select value={dial} onChange={e => setDial(e.target.value)} className="input-field !w-auto" aria-label={L('Indicatif', 'Country code')}>
-                    {DIAL_CODES.map(d => <option key={d.code} value={d.code}>{d.code} {d.label}</option>)}
-                  </select>
-                  <input className="input-field" type="tel" inputMode="tel" value={num} onChange={e => setNum(e.target.value)} placeholder="77 123 45 67" autoComplete="tel-national" />
-                </div>
+                <PhoneInput country={country} onCountry={setCountry} value={num} onChange={setNum} lang={lang} />
               </div>
             )}
             {channel === 'email' && (
