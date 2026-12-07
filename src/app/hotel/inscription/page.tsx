@@ -1,4 +1,5 @@
 'use client';
+import { FullPhoneInput } from '@/components/PhoneInput';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -107,7 +108,7 @@ export default function HotelSignUp() {
       ]}
       tagline="Essentiel 25 000 FCFA / an · Standard 60 000 FCFA / an · Alertes WhatsApp et email incluses"
       footer={<div className="space-y-2">
-        <p>{L('Déjà un compte ?', 'Already have an account?')} <Link href="/auth/login" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">{L('Se connecter', 'Log in')}</Link></p>
+        <p>{L('Déjà un compte ?', 'Already have an account?')} <Link href="/auth/login?espace=hotel" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">{L('Se connecter', 'Log in')}</Link></p>
         <button type="button" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-xs text-ink-400 inline-flex items-center gap-1"><Icon name="globe" size={13} /> {lang === 'fr' ? 'English' : 'Français'}</button>
       </div>}
     >
@@ -116,15 +117,13 @@ export default function HotelSignUp() {
           <div className="w-14 h-14 rounded-2xl bg-gold-100 text-ink-900 flex items-center justify-center mx-auto"><Icon name="mail" size={26} /></div>
           <h2 className="font-semibold text-lg">{L('Confirmez votre email', 'Confirm your email')}</h2>
           <p className="text-sm text-ink-600">{L('Un lien de confirmation a été envoyé à ', 'A confirmation link was sent to ')}<b>{sentTo}</b>. {L('Cliquez dessus, puis connectez-vous : votre espace hôtel sera créé automatiquement avec les informations saisies.', 'Click it, then log in: your hotel space will be created automatically with the details you entered.')}</p>
-          <Link href="/auth/login" className="btn-primary w-full !py-3.5">{L('Se connecter', 'Log in')}</Link>
+          <Link href="/auth/login?espace=hotel" className="btn-primary w-full !py-3.5">{L('Se connecter', 'Log in')}</Link>
         </div>
       ) : step === 1 ? (
         <form onSubmit={next} className="space-y-4 animate-fade-up">
           <div><label className="field-label">{L("Nom de l'hôtel *", 'Hotel name *')}</label><IconInput icon="bed" value={name} onChange={e => setName(e.target.value)} placeholder={L('ex : Auberge Les Palétuviers', 'e.g. Les Palétuviers Lodge')} maxLength={120} autoFocus required /></div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="field-label">{L('Ville', 'City')}</label><IconInput icon="mapPin" value={city} onChange={e => setCity(e.target.value)} placeholder="Saly" maxLength={80} /></div>
-            <div><label className="field-label">{L('Téléphone', 'Phone')}</label><IconInput icon="phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+221…" maxLength={30} /></div>
-          </div>
+          <div><label className="field-label">{L('Ville', 'City')}</label><IconInput icon="mapPin" value={city} onChange={e => setCity(e.target.value)} placeholder="Saly" maxLength={80} /></div>
+          <div><label className="field-label">{L('Téléphone de la réception', 'Reception phone')}</label><FullPhoneInput value={phone} onChange={setPhone} lang={lang} /></div>
           <div>
             <label className="field-label">{L('Vos chambres (facultatif, modifiable ensuite)', 'Your rooms (optional, editable later)')}</label>
             <div className="grid grid-cols-2 gap-3">

@@ -119,11 +119,4 @@ export function getDeviceToken(): string {
   }
 }
 
-/** Codes pays proposés pour le numéro WhatsApp (Sénégal en premier). */
-export const DIAL_CODES = [
-  { code: '+221', label: 'Sénégal' }, { code: '+223', label: 'Mali' }, { code: '+224', label: 'Guinée' },
-  { code: '+225', label: "Côte d'Ivoire" }, { code: '+220', label: 'Gambie' }, { code: '+222', label: 'Mauritanie' },
-  { code: '+245', label: 'Guinée-Bissau' }, { code: '+33', label: 'France' }, { code: '+32', label: 'Belgique' },
-  { code: '+41', label: 'Suisse' }, { code: '+34', label: 'Espagne' }, { code: '+39', label: 'Italie' },
-  { code: '+49', label: 'Allemagne' }, { code: '+44', label: 'Royaume-Uni' }, { code: '+1', label: 'USA / Canada' },
-];
+export { COUNTRIES, flagOf, dialOf } from '@/lib/countries';

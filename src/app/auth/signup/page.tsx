@@ -1,4 +1,5 @@
 'use client';
+import { FullPhoneInput } from '@/components/PhoneInput';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -72,7 +73,7 @@ export default function SignUp() {
     <AuthLayout
       title="Créez votre menu digital"
       subtitle="Gratuit, prêt en 2 minutes."
-      footer={<>Déjà un compte ? <Link href="/auth/login" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Se connecter</Link></>}
+      footer={<>Déjà un compte ? <Link href="/auth/login?espace=restaurant" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Se connecter</Link></>}
     >
       {/* Étapes */}
       <div className="flex items-center gap-3 mb-6">
@@ -90,7 +91,7 @@ export default function SignUp() {
       {step === 1 ? (
         <form onSubmit={goStep2} className="space-y-4 animate-fade-up">
           <div><label className="field-label">Nom du restaurant *</label><IconInput icon="store" type="text" value={restaurantName} onChange={e => setRestaurantName(e.target.value)} placeholder="ex : Chez Fatou" autoFocus required /></div>
-          <div><label className="field-label">Téléphone</label><IconInput icon="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+221 77 000 00 00" /></div>
+          <div><label className="field-label">Téléphone</label><FullPhoneInput value={phone} onChange={setPhone} /></div>
           <div>
             <label className="field-label">Adresse du restaurant</label>
             <IconInput icon="mapPin" type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder="ex : Rue 10, Médina, Dakar"

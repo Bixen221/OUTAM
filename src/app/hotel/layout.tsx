@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { ReactNode } from 'react';
 import AppShell from '@/components/AppShell';
 import Icon from '@/components/Icon';
+import SpaceSwitch from '@/components/SpaceSwitch';
 import { Avatar, PageSkeleton } from '@/components/ui';
 import { HotelProvider, useHotel } from '@/lib/hotel-context';
 
@@ -57,6 +58,7 @@ function Shell({ children }: { children: ReactNode }) {
       sidebarFooter={
         <div className="space-y-1">
           <Link href="/hotel/reglages" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5"><Icon name="user" size={18} /> {L('Réglages et compte', 'Settings and account')}</Link>
+          <SpaceSwitch to="restaurant" label={L('Mon espace restaurant', 'My restaurant space')} />
           <Link href={guestHref} target="_blank" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5"><Icon name="external" size={18} /> {L('Voir la page client', 'View guest page')}</Link>
           <LangSwitchRow />
           <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/50 hover:text-red-300 hover:bg-white/5"><Icon name="logout" size={18} /> {L('Se déconnecter', 'Log out')}</button>
