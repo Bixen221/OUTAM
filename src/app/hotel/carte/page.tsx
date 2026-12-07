@@ -8,7 +8,7 @@ import { useHotel } from '@/lib/hotel-context';
 import { DEFAULT_REQUESTS, fcfa, FREE_KINDS, ItemKind, KINDS } from '@/lib/hotel';
 
 type Kind = ItemKind;
-const EMPTY = { name: '', name_en: '', description: '', description_en: '', category: '', price: '', needs_consent: false, active: true };
+const EMPTY = { name: '', name_en: '', description: '', description_en: '', category: '', price: '', needs_consent: false, active: true, image_url: '' };
 
 export default function HotelMenu() {
   const { hotel, setHotel, items, reload, L, lang } = useHotel();
@@ -16,6 +16,21 @@ export default function HotelMenu() {
   const [edit, setEdit] = useState<any>(null);
   const [form, setForm] = useState<any>(EMPTY);
   const [busy, setBusy] = useState(false);
+  const [imgBusy, setImgBusy] = useState(false);
+
+  async function uploadImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { showToast(L('Image PNG, JPG ou WebP', 'PNG, JPG or WebP image'), 'error'); return; }
+    if (file.size > 2 * 1024 * 1024) { showToast(L('Image trop lourde (2 Mo maximum)', 'Image too large (2 MB max)'), 'error'); return; }
+    setImgBusy(true);
+    const path = hotel.id + '/items/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + (file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1]);
+    const { error } = await supabase.storage.from('hotel-logos').upload(path, file, { contentType: file.type });
+    setImgBusy(false);
+    if (error) { showToast(error.message, 'error'); return; }
+    setForm((f: any) => ({ ...f, image_url: supabase.storage.from('hotel-logos').getPublicUrl(path).data.publicUrl }));
+  }
 
   const list = items.filter(i => i.kind === kind);
   const info = KINDS.find(k => k.key === kind)!;
@@ -26,7 +41,7 @@ export default function HotelMenu() {
     setEdit({});
   }
   function openEdit(it: any) {
-    setForm({ ...EMPTY, ...it, price: it.price ?? '', name_en: it.name_en || '', description: it.description || '', description_en: it.description_en || '', category: it.category || '' });
+    setForm({ ...EMPTY, ...it, image_url: it.image_url || '', price: it.price ?? '', name_en: it.name_en || '', description: it.description || '', description_en: it.description_en || '', category: it.category || '' });
     setEdit(it);
   }
 
@@ -40,6 +55,7 @@ export default function HotelMenu() {
       hotel_id: hotel.id, kind, name: form.name.trim(), name_en: form.name_en.trim() || null,
       description: form.description.trim() || null, description_en: form.description_en.trim() || null,
       category: form.category.trim() || null, price, needs_consent: !!form.needs_consent, active: !!form.active,
+      image_url: kind === 'request' ? null : (form.image_url || null),
     };
     setBusy(true);
     const { error } = edit?.id
@@ -108,6 +124,7 @@ export default function HotelMenu() {
         <div className="panel divide-y divide-ink-100">
           {list.map(it => (
             <div key={it.id} className={'flex items-center gap-3 px-4 py-3 ' + (it.active ? '' : 'opacity-60')}>
+              {it.image_url && <img src={it.image_url} alt="" className="w-12 h-12 rounded-lg object-cover flex-shrink-0 bg-ink-50" />}
               <button onClick={() => openEdit(it)} className="flex-1 min-w-0 text-left">
                 <p className="font-semibold text-ink-900 truncate">{lang === 'en' && it.name_en ? it.name_en : it.name}</p>
                 <p className="text-xs text-ink-400 flex flex-wrap gap-x-2">
@@ -134,6 +151,20 @@ export default function HotelMenu() {
             <div><label className="field-label">{L('Nom (français) *', 'Name (French) *')}</label><input className="input-field" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} maxLength={80} required /></div>
             <div><label className="field-label">{L('Nom (anglais)', 'Name (English)')}</label><input className="input-field" value={form.name_en} onChange={e => setForm({ ...form, name_en: e.target.value })} maxLength={80} /></div>
           </div>
+          {kind !== 'request' && (
+            <div className="flex items-center gap-3">
+              {form.image_url
+                ? <img src={form.image_url} alt="" className="w-20 h-20 rounded-xl object-cover bg-ink-50" />
+                : <span className="w-20 h-20 rounded-xl bg-ink-50 border border-dashed border-ink-200 flex items-center justify-center text-ink-300"><Icon name="image" size={24} /></span>}
+              <div className="flex flex-wrap gap-2">
+                <label className={'btn-ghost cursor-pointer ' + (imgBusy ? 'opacity-50 pointer-events-none' : '')}>
+                  <Icon name="upload" size={16} /> {imgBusy ? '…' : form.image_url ? L('Changer la photo', 'Change photo') : L('Ajouter une photo', 'Add a photo')}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={uploadImage} />
+                </label>
+                {form.image_url && <button type="button" onClick={() => setForm({ ...form, image_url: '' })} className="btn-ghost !text-red-600">{L('Retirer', 'Remove')}</button>}
+              </div>
+            </div>
+          )}
           {kind !== 'request' && (
             <div className="grid sm:grid-cols-2 gap-3">
               <div><label className="field-label">{FREE_KINDS.includes(kind) ? L('Prix (FCFA, facultatif)', 'Price (FCFA, optional)') : L('Prix (FCFA) *', 'Price (FCFA) *')}</label><input className="input-field" inputMode="numeric" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="5000" required={!FREE_KINDS.includes(kind)} /></div>

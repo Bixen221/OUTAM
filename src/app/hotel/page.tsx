@@ -132,6 +132,7 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
   const [signature, setSignature] = useState<any>(null);
   const [reply, setReply] = useState('');
   const [refusing, setRefusing] = useState(false);
+  const [confirmDone, setConfirmDone] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -148,10 +149,13 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
     setBusy(false);
     if (error) { showToast(error.message, 'error'); return; }
     notifyGuest(r.id);
-    showToast(L('Statut mis à jour', 'Status updated'));
-    setRefusing(false);
+    showToast(r.status === 'terminee' || r.status === 'refusee' ? L('Demande rouverte', 'Request reopened') : L('Statut mis à jour', 'Status updated'));
+    setRefusing(false); setConfirmDone(false);
     await onChanged();
-    if (status !== 'prise_en_charge') onClose();
+    if (status !== 'prise_en_charge') {
+      showToast(L('Erreur ? Rouvrez-la depuis « Clôturées » pendant 15 min.', 'Mistake? Reopen it from “Closed” within 15 min.'), 'info');
+      onClose();
+    }
   }
 
   async function sendReply() {
@@ -167,6 +171,8 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
   }
 
   const closed = r.status === 'terminee' || r.status === 'refusee';
+  const closedAt = r.done_at || r.refused_at;
+  const canReopen = closed && !r.rating && !!closedAt && Date.now() - new Date(closedAt).getTime() < 15 * 60000;
   // Une seule ligne, quantité 1, sans prix : c'est déjà le titre, on ne la répète pas.
   const lines = r.lines || [];
   const simple = lines.length === 1 && (lines[0].qty || 1) === 1 && lines[0].price == null;
@@ -181,24 +187,35 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
     <Sheet open onClose={onClose} wide
       title={<>{L('Chambre', 'Room')} {r.room_number} · {r.title}</>}
       subtitle={<span className={'badge border ' + STATUS[r.status].tone}>{STATUS[r.status][lang]}</span>}
-      footer={!closed && (
-        refusing ? (
-          <div className="space-y-2">
-            <input className="input-field" value={reason} onChange={e => setReason(e.target.value)} maxLength={300} autoFocus
-              placeholder={L('Motif visible par le client (ex : blanchisserie fermée le dimanche)', 'Reason shown to the guest (e.g. laundry closed on Sundays)')} />
-            <div className="flex gap-2">
-              <button onClick={() => setRefusing(false)} className="btn-ghost">{L('Annuler', 'Cancel')}</button>
-              <button onClick={() => setStatus('refusee', reason.trim())} disabled={busy || reason.trim().length < 3} className="btn-danger flex-1">{L('Refuser la demande', 'Decline request')}</button>
-            </div>
-          </div>
-        ) : (
+      footer={closed ? (canReopen && (
+        <div className="space-y-2">
+          <p className="text-xs text-ink-500 text-center">{L('Clôturée par erreur ? Vous pouvez la rouvrir pendant 15 minutes.', 'Closed by mistake? You can reopen it for 15 minutes.')}</p>
+          <button onClick={() => setStatus('prise_en_charge')} disabled={busy} className="btn-ghost w-full"><Icon name="restore" size={16} /> {L('Rouvrir la demande', 'Reopen request')}</button>
+        </div>
+      )) : refusing ? (
+        <div className="space-y-2">
+          <input className="input-field" value={reason} onChange={e => setReason(e.target.value)} maxLength={300} autoFocus
+            placeholder={L('Motif visible par le client (ex : blanchisserie fermée le dimanche)', 'Reason shown to the guest (e.g. laundry closed on Sundays)')} />
           <div className="flex gap-2">
-            <button onClick={() => setRefusing(true)} className="btn-ghost !text-red-600">{L('Refuser', 'Decline')}</button>
-            {r.status === 'envoyee'
-              ? <button onClick={() => setStatus('prise_en_charge')} disabled={busy} className="btn-primary flex-1">{L('Prendre en charge', 'Take in charge')}</button>
-              : <button onClick={() => setStatus('terminee')} disabled={busy} className="btn-gold flex-1"><Icon name="check" size={16} /> {L('Marquer terminée', 'Mark as done')}</button>}
+            <button onClick={() => setRefusing(false)} className="btn-ghost">{L('Annuler', 'Cancel')}</button>
+            <button onClick={() => setStatus('refusee', reason.trim())} disabled={busy || reason.trim().length < 3} className="btn-danger flex-1">{L('Refuser la demande', 'Decline request')}</button>
           </div>
-        )
+        </div>
+      ) : confirmDone ? (
+        <div className="space-y-2">
+          <p className="text-sm text-ink-700 text-center">{L('Confirmer que la demande est terminée ? Le client sera prévenu et invité à noter le service.', 'Confirm the request is done? The guest will be told and asked to rate the service.')}</p>
+          <div className="flex gap-2">
+            <button onClick={() => setConfirmDone(false)} className="btn-ghost flex-1">{L('Non, pas encore', 'Not yet')}</button>
+            <button onClick={() => setStatus('terminee')} disabled={busy} className="btn-gold flex-1"><Icon name="check" size={16} /> {L('Oui, terminée', 'Yes, done')}</button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {r.status === 'envoyee'
+            ? <button onClick={() => setStatus('prise_en_charge')} disabled={busy} className="btn-primary w-full !py-3.5">{L('Prendre en charge', 'Take in charge')}</button>
+            : <button onClick={() => setConfirmDone(true)} disabled={busy} className="btn-gold w-full !py-3.5"><Icon name="check" size={16} /> {L('Marquer terminée…', 'Mark as done…')}</button>}
+          <button onClick={() => setRefusing(true)} className="block mx-auto text-sm font-medium text-red-600 underline underline-offset-2">{L('Refuser cette demande', 'Decline this request')}</button>
+        </div>
       )}
     >
       <div className="space-y-5">
