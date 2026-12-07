@@ -54,7 +54,7 @@ export default function AuthLayout({ title, subtitle, children, footer, headline
           {subtitle && <p className="relative text-sm text-white/55 mt-1">{subtitle}</p>}
         </div>
 
-        <div className="flex-1 flex flex-col justify-start lg:justify-center px-4 sm:px-8 lg:px-16 -mt-10 lg:mt-0 pb-10 lg:py-12">
+        <div className="relative z-10 flex-1 flex flex-col justify-start lg:justify-center px-4 sm:px-8 lg:px-16 -mt-10 lg:mt-0 pb-10 lg:py-12">
           <div className="w-full max-w-md mx-auto">
             <div className="hidden lg:flex justify-end mb-10">
               <Link href="/" className="text-sm text-ink-400 hover:text-ink-900 flex items-center gap-1.5"><Icon name="arrowLeft" size={15} /> Retour à l&apos;accueil</Link>

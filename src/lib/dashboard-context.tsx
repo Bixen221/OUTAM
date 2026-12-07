@@ -61,7 +61,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     let resto = restoRef.current;
     if (!resto) {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { router.replace('/auth/login'); return; }
+      if (!user) { router.replace('/auth/login?espace=restaurant'); return; }
       const [{ data }, { data: admin }] = await Promise.all([
         supabase.from('restaurants').select('*').eq('owner_id', user.id).single(),
         supabase.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
@@ -113,7 +113,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT' && !leaving.current) router.replace('/auth/login');
+      if (event === 'SIGNED_OUT' && !leaving.current) router.replace('/auth/login?espace=restaurant');
     });
     return () => sub.subscription.unsubscribe();
   }, [router]);

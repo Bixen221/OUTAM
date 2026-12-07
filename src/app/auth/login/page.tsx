@@ -1,12 +1,40 @@
 'use client';
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import AuthLayout, { IconInput } from '@/components/AuthLayout';
 import Icon from '@/components/Icon';
 
-export default function Login() {
+type Space = 'restaurant' | 'hotel';
+const SPACE_KEY = 'outam_space';
+
+/** Après connexion : l'espace choisi s'il existe pour ce compte, sinon l'autre, sinon l'inscription du choix. */
+async function destination(userId: string, space: Space) {
+  const [{ data: r }, { data: h }, { data: a }] = await Promise.all([
+    supabase.from('restaurants').select('id').eq('owner_id', userId).limit(1),
+    supabase.from('hotels').select('id').eq('owner_id', userId).limit(1),
+    supabase.from('admins').select('user_id').eq('user_id', userId).maybeSingle(),
+  ]);
+  const hasR = !!r?.length, hasH = !!h?.length;
+  if (space === 'hotel') return hasH ? '/hotel' : hasR ? '/dashboard' : a ? '/admin' : '/hotel/inscription';
+  return hasR ? '/dashboard' : hasH ? '/hotel' : a ? '/admin' : '/auth/signup';
+}
+
+export default function LoginPage() {
+  return <Suspense fallback={null}><Login /></Suspense>;
+}
+
+function Login() {
+  const params = useSearchParams();
+  const [space, setSpaceState] = useState<Space>('restaurant');
+  useEffect(() => {
+    const q = params.get('espace');
+    if (q === 'hotel' || q === 'restaurant') { setSpaceState(q); return; }
+    try { const v = localStorage.getItem(SPACE_KEY); if (v === 'hotel' || v === 'restaurant') setSpaceState(v); } catch { /* ignore */ }
+  }, [params]);
+  const setSpace = (v: Space) => { setSpaceState(v); setError(''); try { localStorage.setItem(SPACE_KEY, v); } catch { /* ignore */ } };
+  const hotel = space === 'hotel';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
@@ -22,9 +50,10 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     setError('');
-    const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (authError) { setError('Email ou mot de passe incorrect.'); setLoading(false); return; }
-    router.push('/dashboard');
+    const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (authError || !data.user) { setError('Email ou mot de passe incorrect.'); setLoading(false); return; }
+    try { localStorage.setItem(SPACE_KEY, space); } catch { /* ignore */ }
+    router.push(await destination(data.user.id, space));
   };
 
   const handleReset = async (e: React.FormEvent) => {
@@ -63,11 +92,21 @@ export default function Login() {
   return (
     <AuthLayout
       title="Bon retour !"
-      subtitle="Connectez-vous pour gérer votre restaurant."
-      footer={<>Pas encore de compte ? <Link href="/auth/signup" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Créer mon restaurant</Link></>}
+      subtitle={hotel ? 'Connectez-vous à votre espace hôtel.' : 'Connectez-vous pour gérer votre restaurant.'}
+      footer={hotel
+        ? <>Pas encore de compte hôtel ? <Link href="/hotel/inscription" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Créer mon espace hôtel</Link></>
+        : <>Pas encore de compte ? <Link href="/auth/signup" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Créer mon restaurant</Link></>}
     >
+      <div role="tablist" aria-label="Espace" className="grid grid-cols-2 gap-1 p-1 bg-ink-100 rounded-2xl mb-6">
+        {([['restaurant', 'Restaurant', 'utensils'], ['hotel', 'Hôtel', 'bed']] as const).map(([k, label, icon]) => (
+          <button key={k} type="button" role="tab" aria-selected={space === k} onClick={() => setSpace(k)}
+            className={'flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-colors ' + (space === k ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800')}>
+            <Icon name={icon} size={16} />{label}
+          </button>
+        ))}
+      </div>
       <form onSubmit={handleLogin} className="space-y-4">
-        <div><label className="field-label">Email</label><IconInput icon="mail" type="email" autoComplete="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="votre@email.com" required /></div>
+        <div><label className="field-label">Email</label><IconInput icon="mail" type="email" autoComplete="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={hotel ? 'reception@hotel.sn' : 'votre@email.com'} required /></div>
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="field-label !mb-0">Mot de passe</label>

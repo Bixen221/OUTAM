@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ReactNode } from 'react';
 import AppShell from '@/components/AppShell';
 import Icon from '@/components/Icon';
+import SpaceSwitch from '@/components/SpaceSwitch';
 import { Avatar, PageSkeleton } from '@/components/ui';
 import { DashboardProvider, useDashboard } from '@/lib/dashboard-context';
 
@@ -49,6 +50,7 @@ function Shell({ children }: { children: ReactNode }) {
               <Icon name="shield" size={18} /> Super admin
             </Link>
           )}
+          <SpaceSwitch to="hotel" label="Mon espace hôtel" />
           <Link href={menuHref} target="_blank" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5">
             <Icon name="external" size={18} /> Voir mon menu
           </Link>
