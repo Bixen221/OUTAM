@@ -1,4 +1,5 @@
 'use client';
+import { FullPhoneInput } from '@/components/PhoneInput';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useDashboard } from '@/lib/dashboard-context';
@@ -77,7 +78,7 @@ export default function Settings() {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="field-label">Téléphone</label>
-              <div className="relative"><Icon name="phone" size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" /><input type="tel" inputMode="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className="input-field !pl-10" placeholder="+221 77 000 00 00" /></div>
+              <FullPhoneInput value={form.phone} onChange={v => setForm((f: any) => ({ ...f, phone: v }))} />
             </div>
             <div>
               <label className="field-label">Email</label>

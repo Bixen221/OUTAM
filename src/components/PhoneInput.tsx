@@ -1,13 +1,15 @@
 'use client';
-import { useMemo } from 'react';
-import { COUNTRIES, flagOf, Lang } from '@/lib/hotel';
+import { useMemo, useState } from 'react';
+import { COUNTRIES, flagOf, joinPhone, splitPhone } from '@/lib/countries';
+
+type Lang = 'fr' | 'en';
 
 /**
  * Numéro de téléphone international : liste des pays (drapeau, nom, indicatif),
  * le drapeau et l'indicatif du pays choisi s'affichent devant le numéro.
  */
-export default function PhoneInput({ country, onCountry, value, onChange, lang }: {
-  country: string; onCountry: (iso: string) => void; value: string; onChange: (v: string) => void; lang: Lang;
+export default function PhoneInput({ country, onCountry, value, onChange, lang = 'fr' }: {
+  country: string; onCountry: (iso: string) => void; value: string; onChange: (v: string) => void; lang?: Lang;
 }) {
   const sorted = useMemo(() => {
     const name = (c: typeof COUNTRIES[number]) => (lang === 'en' ? c.en : c.fr);
@@ -38,5 +40,17 @@ export default function PhoneInput({ country, onCountry, value, onChange, lang }
       <input className="input-field min-w-0" type="tel" inputMode="tel" value={value} onChange={e => onChange(e.target.value)}
         placeholder={current.iso === 'SN' ? '77 123 45 67' : ''} autoComplete="tel-national" aria-label={lang === 'en' ? 'Phone number' : 'Numéro de téléphone'} />
     </div>
+  );
+}
+
+/** Variante pour un champ qui stocke le numéro complet (« +221 77 123 45 67 »). */
+export function FullPhoneInput({ value, onChange, lang = 'fr' }: { value: string; onChange: (full: string) => void; lang?: Lang }) {
+  const init = splitPhone(value);
+  const [iso, setIso] = useState(init.iso);
+  const [local, setLocal] = useState(init.local);
+  return (
+    <PhoneInput country={iso} lang={lang} value={local}
+      onCountry={c => { setIso(c); onChange(joinPhone(c, local)); }}
+      onChange={l => { setLocal(l); onChange(joinPhone(iso, l)); }} />
   );
 }

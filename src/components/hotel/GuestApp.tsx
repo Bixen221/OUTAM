@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { Sheet } from '@/components/ui';
 import SignaturePad from '@/components/hotel/SignaturePad';
-import PhoneInput from '@/components/hotel/PhoneInput';
+import PhoneInput from '@/components/PhoneInput';
 import { supabase } from '@/lib/supabase';
 import { ago, beep, dialOf, fcfa, getDeviceToken, itemDesc, itemName, Lang, makeL, STATUS } from '@/lib/hotel';
 

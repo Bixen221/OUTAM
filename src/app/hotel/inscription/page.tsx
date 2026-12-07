@@ -1,4 +1,5 @@
 'use client';
+import { FullPhoneInput } from '@/components/PhoneInput';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -121,10 +122,8 @@ export default function HotelSignUp() {
       ) : step === 1 ? (
         <form onSubmit={next} className="space-y-4 animate-fade-up">
           <div><label className="field-label">{L("Nom de l'hôtel *", 'Hotel name *')}</label><IconInput icon="bed" value={name} onChange={e => setName(e.target.value)} placeholder={L('ex : Auberge Les Palétuviers', 'e.g. Les Palétuviers Lodge')} maxLength={120} autoFocus required /></div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="field-label">{L('Ville', 'City')}</label><IconInput icon="mapPin" value={city} onChange={e => setCity(e.target.value)} placeholder="Saly" maxLength={80} /></div>
-            <div><label className="field-label">{L('Téléphone', 'Phone')}</label><IconInput icon="phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+221…" maxLength={30} /></div>
-          </div>
+          <div><label className="field-label">{L('Ville', 'City')}</label><IconInput icon="mapPin" value={city} onChange={e => setCity(e.target.value)} placeholder="Saly" maxLength={80} /></div>
+          <div><label className="field-label">{L('Téléphone de la réception', 'Reception phone')}</label><FullPhoneInput value={phone} onChange={setPhone} lang={lang} /></div>
           <div>
             <label className="field-label">{L('Vos chambres (facultatif, modifiable ensuite)', 'Your rooms (optional, editable later)')}</label>
             <div className="grid grid-cols-2 gap-3">

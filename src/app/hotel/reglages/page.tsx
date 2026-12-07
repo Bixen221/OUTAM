@@ -1,4 +1,5 @@
 'use client';
+import { FullPhoneInput } from '@/components/PhoneInput';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { PageHeader } from '@/components/ui';
@@ -61,7 +62,7 @@ export default function HotelSettings() {
         <div><label className="field-label">{L("Nom de l'hôtel", 'Hotel name')}</label><input className="input-field" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} maxLength={120} required /></div>
         <div className="grid sm:grid-cols-2 gap-3">
           <div><label className="field-label">{L('Ville', 'City')}</label><input className="input-field" value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} maxLength={80} /></div>
-          <div><label className="field-label">{L('Téléphone de la réception', 'Reception phone')}</label><input className="input-field" type="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} maxLength={30} /></div>
+          <div><label className="field-label">{L('Téléphone de la réception', 'Reception phone')}</label><FullPhoneInput value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} lang={lang} /></div>
         </div>
         <div><label className="field-label">{L('Adresse', 'Address')}</label><input className="input-field" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} maxLength={200} /></div>
         <div>
