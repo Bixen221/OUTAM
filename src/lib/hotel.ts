@@ -119,7 +119,7 @@ export function getDeviceToken(): string {
   }
 }
 
-/** Codes pays proposés pour le numéro WhatsApp / SMS (Sénégal en premier). */
+/** Codes pays proposés pour le numéro WhatsApp (Sénégal en premier). */
 export const DIAL_CODES = [
   { code: '+221', label: 'Sénégal' }, { code: '+223', label: 'Mali' }, { code: '+224', label: 'Guinée' },
   { code: '+225', label: "Côte d'Ivoire" }, { code: '+220', label: 'Gambie' }, { code: '+222', label: 'Mauritanie' },
