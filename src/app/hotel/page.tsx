@@ -202,18 +202,18 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
           </div>
         </div>
       ) : confirmDone ? (
-        <div className="space-y-2">
-          <p className="text-sm text-ink-700 text-center">{L('Confirmer que la demande est terminée ? Le client sera prévenu et invité à noter le service.', 'Confirm the request is done? The guest will be told and asked to rate the service.')}</p>
+        <div className="space-y-2 rounded-xl border-2 border-[#3A53BF] bg-[#3A53BF]/5 p-3">
+          <p className="text-sm text-[#3A53BF] font-medium text-center">{L('Confirmer que la demande est terminée ? Le client sera prévenu et invité à noter le service.', 'Confirm the request is done? The guest will be told and asked to rate the service.')}</p>
           <div className="flex gap-2">
             <button onClick={() => setConfirmDone(false)} className="btn-ghost flex-1">{L('Non, pas encore', 'Not yet')}</button>
-            <button onClick={() => setStatus('terminee')} disabled={busy} className="btn-gold flex-1"><Icon name="check" size={16} /> {L('Oui, terminée', 'Yes, done')}</button>
+            <button onClick={() => setStatus('terminee')} disabled={busy} className="btn-primary flex-1 !bg-[#3A53BF] hover:!bg-[#31469f] !text-white !border-[#3A53BF]"><Icon name="check" size={16} /> {L('Oui, terminée', 'Yes, done')}</button>
           </div>
         </div>
       ) : (
         <div className="space-y-3">
           {r.status === 'envoyee'
             ? <button onClick={() => setStatus('prise_en_charge')} disabled={busy} className="btn-primary w-full !py-3.5">{L('Prendre en charge', 'Take in charge')}</button>
-            : <button onClick={() => setConfirmDone(true)} disabled={busy} className="btn-gold w-full !py-3.5"><Icon name="check" size={16} /> {L('Marquer terminée…', 'Mark as done…')}</button>}
+            : <button onClick={() => setConfirmDone(true)} disabled={busy} className="btn-primary w-full !py-3.5 !bg-[#3A53BF] hover:!bg-[#31469f] !text-white !border-[#3A53BF]"><Icon name="check" size={16} /> {L('Marquer terminée…', 'Mark as done…')}</button>}
           <button onClick={() => setRefusing(true)} className="block mx-auto text-sm font-medium text-red-600 underline underline-offset-2">{L('Refuser cette demande', 'Decline this request')}</button>
         </div>
       )}
