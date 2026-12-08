@@ -40,12 +40,13 @@ export const DEFAULT_REQUESTS = [
   { name: 'Autre demande', name_en: 'Other request' },
 ];
 
+// Livret prérempli pour chaque hôtel (Babacar, 2026-12-08) : le gérant complète, modifie ou supprime.
 export const DEFAULT_GUIDE = [
-  { key: 'wifi', title: 'Wifi', title_en: 'Wi-Fi', body: '', body_en: '' },
-  { key: 'hours', title: 'Horaires', title_en: 'Opening hours', body: '', body_en: '' },
-  { key: 'rules', title: 'Règles de la maison', title_en: 'House rules', body: '', body_en: '' },
-  { key: 'contacts', title: 'Numéros utiles', title_en: 'Useful numbers', body: '', body_en: '' },
-  { key: 'activities', title: 'À faire autour', title_en: 'Things to do nearby', body: '', body_en: '' },
+  {key: "wifi", title: "Wifi", title_en: "Wi-Fi", body: "Réseau : \nMot de passe : ", body_en: "Network: \nPassword: "},
+  {key: "hours", title: "Horaires", title_en: "Opening hours", body: "Heure d'entrée : \nHeure de sortie : ", body_en: "Check-in time: \nCheck-out time: "},
+  {key: "rules", title: "Règles de la maison", title_en: "House rules", body: "Fermez toujours la porte de votre chambre à clé.\nLa femme de ménage passe à 09h00.", body_en: "Always lock your room door.\nHousekeeping comes at 9:00 am."},
+  {key: "contacts", title: "Numéros utiles", title_en: "Useful numbers", body: "Réception : \nBuanderie : \nSécurité : ", body_en: "Reception: \nLaundry: \nSecurity: "},
+  {key: "activities", title: "À faire autour", title_en: "Things to do nearby", body: "Des activités sont prévues chaque soir autour de la piscine et sur la plage de l'hôtel.", body_en: "Activities are planned every evening around the pool and on the hotel's beach."},
 ];
 
 export function fcfa(n: number | null | undefined) {
