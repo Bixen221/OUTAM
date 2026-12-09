@@ -44,6 +44,7 @@ export default function HotelSignUp() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sentTo, setSentTo] = useState('');
+  const [existing, setExisting] = useState(false);
 
   // Déjà connecté : soit un compte qui vient de confirmer son email (l'hôtel saisi à
   // l'inscription est créé tout seul), soit un compte existant qui ajoute son hôtel.
@@ -75,6 +76,17 @@ export default function HotelSignUp() {
     setError('');
     const info: PendingHotel = { name: name.trim(), city: city.trim(), phone: phone.trim(), from: from.trim(), to: to.trim(), lang };
     let uid = userId;
+    if (!uid && email.trim() && password) {
+      // Email déjà inscrit (ex : compte restaurant) avec ce mot de passe : l'hôtel s'ajoute à ce compte.
+      setLoading(true);
+      const { data: si } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      setLoading(false);
+      if (si?.user) {
+        uid = si.user.id;
+        const { data: has } = await supabase.from('hotels').select('id').eq('owner_id', uid).maybeSingle();
+        if (has) { router.push('/hotel'); return; }
+      }
+    }
     if (!uid) {
       if (password.length < 8) { setError(L('Le mot de passe doit contenir au moins 8 caractères.', 'Password must be at least 8 characters.')); return; }
       if (password !== password2) { setError(L('Les mots de passe ne correspondent pas.', 'Passwords do not match.')); return; }
@@ -86,13 +98,25 @@ export default function HotelSignUp() {
         options: { data: { outam_space: 'hotel', pending_hotel: info }, emailRedirectTo: window.location.origin + '/hotel/inscription' },
       });
       if (authError || !data.user) { setError(authError?.message || 'Erreur'); setLoading(false); return; }
-      if (!data.session) { setSentTo(email.trim()); setLoading(false); return; }
-      uid = data.user.id;
+      // Email déjà utilisé (ex : compte restaurant) : Supabase ne renvoie ni erreur ni email.
+      // On tente la connexion avec ce mot de passe ; si c'est le bon, l'hôtel s'ajoute au même compte.
+      if (!data.session && (data.user.identities?.length ?? 0) === 0) {
+        const { data: signIn, error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (signInError || !signIn.user) {
+          setError(L('Cet email a déjà un compte OUTAM (par exemple votre restaurant). Entrez le même mot de passe que pour ce compte, ou connectez-vous puis ajoutez votre hôtel.',
+                     'This email already has an OUTAM account (for example your restaurant). Enter the same password as that account, or log in and then add your hotel.'));
+          setExisting(true); setLoading(false); return;
+        }
+        uid = signIn.user.id;
+        const { data: has } = await supabase.from('hotels').select('id').eq('owner_id', uid).maybeSingle();
+        if (has) { router.push('/hotel'); return; }
+      } else if (!data.session) { setSentTo(email.trim()); setLoading(false); return; }
+      else uid = data.user.id;
     }
     setLoading(true);
     const err = await createHotel(uid, info);
     if (err) { setError(err); setLoading(false); return; }
-    if (!userId) await supabase.auth.updateUser({ data: { pending_hotel: null } });
+    if (!userId) await supabase.auth.updateUser({ data: { pending_hotel: null } }).catch(() => {});
     router.push('/hotel');
   }
 
@@ -147,6 +171,7 @@ export default function HotelSignUp() {
             </>
           )}
           {error && <p className="text-red-600 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
+          {existing && <Link href="/auth/login?espace=hotel" className="btn-ghost w-full">{L('Me connecter avec mon compte existant', 'Log in with my existing account')}</Link>}
           <div className="flex gap-2">
             <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4" aria-label={L('Retour', 'Back')}><Icon name="arrowLeft" size={16} /></button>
             <button type="submit" disabled={loading} className="btn-primary flex-1 !py-3.5">{loading ? '…' : L('Créer mon espace hôtel', 'Create my hotel space')}</button>
