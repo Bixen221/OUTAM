@@ -7,7 +7,6 @@ import { showToast } from '@/lib/toast';
 import Icon from '@/components/Icon';
 import { PageHeader } from '@/components/ui';
 
-const PALETTE = ['#DC2626', '#E11D48', '#EA580C', '#D97706', '#CA8A04', '#E0CD57', '#65A30D', '#16A34A', '#15803D', '#0F766E', '#0D9488', '#0891B2', '#0284C7', '#1D4ED8', '#1E40AF', '#3300FF', '#4F46E5', '#6D28D9', '#7C3AED', '#C026D3', '#BE185D', '#B45309', '#78716C', '#1A1917'];
 
 export default function Settings() {
   const { restaurant, setRestaurant, logout } = useDashboard();
@@ -86,22 +85,6 @@ export default function Settings() {
             </div>
           </div>
           <div><label className="field-label">Description</label><textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="input-field" rows={3} placeholder="Décrivez votre restaurant…" /></div>
-        </div>
-
-        <div className="panel p-5">
-          <p className="field-label">Couleur du menu</p>
-          <div className="flex flex-wrap gap-2.5 items-center">
-            {PALETTE.map(c => (
-              <button type="button" key={c} onClick={() => setForm({ ...form, theme_color: c })} aria-label={'Couleur ' + c}
-                className={'w-9 h-9 rounded-full transition-all flex items-center justify-center ' + (form.theme_color === c ? 'ring-2 ring-offset-2 ring-ink-900 scale-105' : 'hover:scale-105')} style={{ background: c }}>
-                {form.theme_color === c && <Icon name="check" size={16} strokeWidth={3} className="text-white" />}
-              </button>
-            ))}
-            <label className="w-9 h-9 rounded-full border-2 border-dashed border-ink-300 flex items-center justify-center cursor-pointer relative overflow-hidden" title="Couleur personnalisée">
-              <Icon name="palette" size={16} className="text-ink-500" />
-              <input type="color" value={form.theme_color} onChange={e => setForm({ ...form, theme_color: e.target.value })} className="absolute inset-0 opacity-0 cursor-pointer" />
-            </label>
-          </div>
         </div>
 
         <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] lg:bottom-4 z-20 flex gap-2 pt-1">

@@ -7,7 +7,6 @@ import { supabase } from '@/lib/supabase';
 import AuthLayout, { IconInput } from '@/components/AuthLayout';
 import Icon from '@/components/Icon';
 
-const COLORS = ['#3300FF', '#1E40AF', '#0284C7', '#0891B2', '#0F766E', '#16A34A', '#65A30D', '#CA8A04', '#D97706', '#EA580C', '#DC2626', '#E11D48', '#C026D3', '#7C3AED', '#4F46E5', '#1A1917', '#E0CD57', '#78716C', '#0D9488', '#6D28D9', '#BE185D', '#B45309', '#15803D', '#1D4ED8'];
 
 export default function SignUp() {
   const [step, setStep] = useState<1 | 2>(1);
@@ -18,7 +17,7 @@ export default function SignUp() {
   const [restaurantName, setRestaurantName] = useState('');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
-  const [themeColor, setThemeColor] = useState('#3300FF');
+  const themeColor = '#1A1917';
   const [locating, setLocating] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -96,17 +95,6 @@ export default function SignUp() {
             <label className="field-label">Adresse du restaurant</label>
             <IconInput icon="mapPin" type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder="ex : Rue 10, Médina, Dakar"
               right={<button type="button" onClick={getLocation} disabled={locating} className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200 disabled:opacity-50" aria-label="Me localiser"><Icon name="locate" size={14} /> <span className="hidden sm:inline">{locating ? '…' : 'Localiser'}</span></button>} />
-          </div>
-          <div>
-            <label className="field-label">Couleur de votre menu</label>
-            <div className="grid grid-cols-8 gap-2">
-              {COLORS.map(c => (
-                <button key={c} type="button" onClick={() => setThemeColor(c)} aria-label={'Couleur ' + c}
-                  className={'aspect-square rounded-full flex items-center justify-center transition-all ' + (themeColor === c ? 'ring-2 ring-offset-2 ring-ink-900' : 'hover:scale-105')} style={{ background: c }}>
-                  {themeColor === c && <Icon name="check" size={14} strokeWidth={3} className="text-white" />}
-                </button>
-              ))}
-            </div>
           </div>
           {error && <p className="text-red-600 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
           <button type="submit" className="btn-primary w-full !py-3.5">Continuer <Icon name="arrowRight" size={16} /></button>
