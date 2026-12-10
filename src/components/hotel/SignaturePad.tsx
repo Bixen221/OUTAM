@@ -54,7 +54,7 @@ export default function SignaturePad({ onChange, clearLabel, hint }: { onChange:
     <div>
       <div className="relative rounded-xl border-2 border-dashed border-ink-200 bg-white">
         <canvas ref={ref} className="w-full h-36 touch-none block rounded-xl" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} aria-label={hint} />
-        {empty && <span className="absolute inset-0 flex items-center justify-center text-sm text-ink-300 pointer-events-none">{hint}</span>}
+        {empty && <span className="absolute inset-0 flex items-center justify-center text-sm text-ink-500 pointer-events-none">{hint}</span>}
       </div>
       <button type="button" onClick={clear} className="text-xs font-semibold text-ink-500 mt-1.5 hover:text-ink-900">{clearLabel}</button>
     </div>

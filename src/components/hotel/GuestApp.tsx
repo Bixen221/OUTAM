@@ -108,9 +108,9 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
   if (state === 'loading') return <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6]"><div className="skeleton w-48 h-8" /></div>;
   if (state !== 'ok') return (
     <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] p-6 text-center">
-      <div><Icon name="qr" size={40} className="mx-auto text-ink-300" />
+      <div><Icon name="qr" size={40} className="mx-auto text-ink-500" />
         <p className="font-semibold mt-3">{state === 'room' ? 'Ce QR code n’est plus actif · This QR code is no longer active' : 'Hôtel introuvable · Hotel not found'}</p>
-        <p className="text-sm text-ink-400 mt-1">Demandez à la réception · Please ask reception</p></div>
+        <p className="text-sm text-ink-500 mt-1">Demandez à la réception · Please ask reception</p></div>
     </div>
   );
 
@@ -134,7 +134,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
           {hotel.logo_url ? <img src={hotel.logo_url} alt="" className="w-11 h-11 rounded-xl object-cover" /> : <span className="w-11 h-11 rounded-xl bg-gold-400 text-ink-950 font-display font-bold flex items-center justify-center">{hotel.name[0]}</span>}
           <div className="min-w-0 flex-1">
             <p className="font-display font-bold truncate">{hotel.name}</p>
-            <p className="text-xs text-white/55">{room ? L('Chambre ', 'Room ') + room.number : hotel.city || ''}</p>
+            <p className="text-xs text-white/70">{room ? L('Chambre ', 'Room ') + room.number : hotel.city || ''}</p>
           </div>
           <FlagSwitch lang={lang} onChange={setLang} />
         </div>
@@ -150,7 +150,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
               {requestTypes.map(it => (
                 <button key={it.id} disabled={closed} onClick={() => setConfirm({ lines: [{ item: it, qty: 1 }] })} className="panel p-4 text-left min-h-[84px] hover:border-ink-300 disabled:opacity-50">
                   <span className="font-semibold text-ink-900 leading-tight block">{itemName(it, lang)}</span>
-                  {itemDesc(it, lang) && <span className="text-xs text-ink-400 mt-1 block">{itemDesc(it, lang)}</span>}
+                  {itemDesc(it, lang) && <span className="text-xs text-ink-500 mt-1 block">{itemDesc(it, lang)}</span>}
                 </button>
               ))}
             </div>
@@ -170,7 +170,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
                         {it.image_url && <img src={it.image_url} alt="" loading="lazy" className="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-ink-50" />}
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-ink-900">{itemName(it, lang)}</p>
-                          {itemDesc(it, lang) && <p className="text-xs text-ink-400">{itemDesc(it, lang)}</p>}
+                          {itemDesc(it, lang) && <p className="text-xs text-ink-500">{itemDesc(it, lang)}</p>}
                           <p className="text-sm font-semibold text-ink-700 mt-0.5 whitespace-nowrap">{it.price != null && fcfa(it.price)}{it.needs_consent && <span className="ml-2 text-[11px] font-medium text-violet-700">{L('signature requise', 'signature required')}</span>}</p>
                         </div>
                         {q > 0 ? (
@@ -203,7 +203,7 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
         {tab === 'mine' && (
           <section className="mt-5 space-y-3">
             <h1 className="font-display text-2xl font-bold">{L('Mes demandes', 'My requests')}</h1>
-            {mine.length === 0 && <p className="text-sm text-ink-400">{L('Vous n’avez encore rien demandé.', 'You haven’t asked for anything yet.')}</p>}
+            {mine.length === 0 && <p className="text-sm text-ink-500">{L('Vous n’avez encore rien demandé.', 'You haven’t asked for anything yet.')}</p>}
             {mine.map(r => <RequestCard key={r.id} r={r} lang={lang} onRate={() => setRateFor(r)} />)}
           </section>
         )}
@@ -222,9 +222,9 @@ export default function GuestApp({ slug, token }: { slug: string; token: string 
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-ink-100 pb-safe">
         <div className="flex max-w-xl mx-auto">
           {tabs.filter(t => t.show).map(t => (
-            <button key={t.key} onClick={() => setTab(t.key)} className={'relative flex-1 flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-medium min-h-[56px] ' + (tab === t.key ? 'text-ink-900' : 'text-ink-400')}>
-              <span className={'absolute top-0 h-[3px] w-8 rounded-b-full ' + (tab === t.key ? 'bg-gold-400' : '')} />
-              <span className="relative"><Icon name={t.icon} size={22} />{t.badge && <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">{t.badge}</span>}</span>
+            <button key={t.key} onClick={() => setTab(t.key)} aria-current={tab === t.key ? 'page' : undefined} className={'relative flex-1 flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] min-h-[56px] ' + (tab === t.key ? 'text-ink-950 font-semibold' : 'text-ink-500 font-medium')}>
+              <span className={'absolute top-0 h-[3px] w-8 rounded-b-full ' + (tab === t.key ? 'bg-ink-950' : '')} />
+              <span className="relative"><Icon name={t.icon} size={22} />{t.badge && <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-700 text-white text-[9px] font-bold flex items-center justify-center">{t.badge}</span>}</span>
               {t.label}
             </button>
           ))}
@@ -255,7 +255,7 @@ export function GuideView({ guide, lang, hotel, onLang }: { guide: any[]; lang: 
         {onLang && <FlagSwitch lang={lang} onChange={onLang} light />}
       </div>
       {guide.map((s, i) => (
-        <div key={i} className={'panel p-4 ' + (s.key === 'wifi' ? 'border-gold-300 bg-gold-50/50' : '')}>
+        <div key={i} className={'panel p-4 ' + (s.key === 'wifi' ? 'border-gold-600 bg-gold-50/50' : '')}>
           <h2 className="font-semibold flex items-center gap-2">{s.key === 'wifi' && <Icon name="wifi" size={16} />}{(lang === 'en' && s.title_en) || s.title}</h2>
           <p className="text-sm text-ink-700 mt-1 whitespace-pre-line">{(lang === 'en' && s.body_en) || s.body}</p>
         </div>
@@ -285,21 +285,21 @@ function RequestCard({ r, lang, onRate }: { r: any; lang: Lang; onRate: () => vo
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold text-ink-900">{lang === 'en' && r.lines?.[0]?.name_en ? r.lines[0].name_en + (r.lines.length > 1 ? ' +' + (r.lines.length - 1) : '') : r.title}</p>
-          <p className="text-xs text-ink-400">{L('Chambre ', 'Room ')}{r.room_number} · {ago(r.created_at, lang)}{r.kind === 'order' && r.total > 0 && <> · {fcfa(r.total)}</>}</p>
+          <p className="text-xs text-ink-500">{L('Chambre ', 'Room ')}{r.room_number} · {ago(r.created_at, lang)}{r.kind === 'order' && r.total > 0 && <> · {fcfa(r.total)}</>}</p>
         </div>
         <span className={'badge border ' + STATUS[r.status].tone}>{STATUS[r.status][lang]}</span>
       </div>
       {idx >= 0 && (
-        <div className="flex gap-1.5 mt-3">{steps.map((s, i) => <span key={s} className={'h-1.5 flex-1 rounded-full ' + (i <= idx ? 'bg-emerald-500' : 'bg-ink-100')} />)}</div>
+        <div className="flex gap-1.5 mt-3">{steps.map((s, i) => <span key={s} className={'h-1.5 flex-1 rounded-full ' + (i <= idx ? 'bg-emerald-600' : 'bg-ink-100')} />)}</div>
       )}
       {r.status === 'refusee' && r.refuse_reason && <p className="mt-3 text-sm text-red-700">{L('Motif', 'Reason')} : {r.refuse_reason}</p>}
       {r.messages?.map((m: any, i: number) => (
         <div key={i} className="mt-3 bg-ink-50 rounded-2xl rounded-tl-md px-3 py-2 text-sm">
-          <span className="text-[11px] font-semibold text-ink-400 block">{L('Réception', 'Reception')} · {ago(m.created_at, lang)}</span>{m.body}
+          <span className="text-[11px] font-semibold text-ink-500 block">{L('Réception', 'Reception')} · {ago(m.created_at, lang)}</span>{m.body}
         </div>
       ))}
       {r.status === 'terminee' && (r.rating
-        ? <p className="mt-3 text-sm text-ink-500 flex items-center gap-1"><Icon name="star" size={14} className="text-gold-500 fill-current" /> {L('Votre note', 'Your rating')} : {r.rating}/5</p>
+        ? <p className="mt-3 text-sm text-ink-500 flex items-center gap-1"><Icon name="star" size={14} className="text-gold-600 fill-current" /> {L('Votre note', 'Your rating')} : {r.rating}/5</p>
         : <button onClick={onRate} className="btn-gold w-full mt-3"><Icon name="star" size={16} /> {L('Noter ce service', 'Rate this service')}</button>)}
     </div>
   );
@@ -374,10 +374,10 @@ function ConfirmSheet({ lines, lang, hotel, slug, token, device, roomHint, onClo
             <p className="text-sm text-ink-700">{consentText}</p>
             <div><label className="field-label">{L('Prénom et nom *', 'First and last name *')}</label><input className="input-field" value={signer} onChange={e => setSigner(e.target.value)} maxLength={120} autoComplete="name" /></div>
             <SignaturePad onChange={setSignature} clearLabel={L('Effacer', 'Clear')} hint={L('Signez ici avec le doigt', 'Sign here with your finger')} />
-            <p className="text-[11px] text-ink-400">{L('Votre signature, l’heure et cette demande sont enregistrées comme preuve de votre accord.', 'Your signature, the time and this request are recorded as proof of your consent.')}</p>
+            <p className="text-[11px] text-ink-500">{L('Votre signature, l’heure et cette demande sont enregistrées comme preuve de votre accord.', 'Your signature, the time and this request are recorded as proof of your consent.')}</p>
           </div>
         )}
-        {error && <p className="text-red-600 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
+        {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
       </form>
     </Sheet>
   );
@@ -478,7 +478,7 @@ function SentSheet({ id, device, lang, onClose }: { id: string; device: string; 
           <>
             <div>
               <p className="text-sm font-semibold text-ink-900">{L('Comment vous prévenir si vous ne voyez pas la réponse ?', 'How should we alert you if you miss the reply?')}</p>
-              <p className="text-xs text-ink-400 mt-0.5">{L('Si vous n’avez pas vu la réponse de l’hôtel 30 minutes après, nous vous l’envoyons. Vous ne le choisissez qu’une fois pour votre séjour.', 'If you haven’t seen the hotel’s reply 30 minutes later, we send it to you. You only choose this once for your stay.')}</p>
+              <p className="text-xs text-ink-500 mt-0.5">{L('Si vous n’avez pas vu la réponse de l’hôtel 30 minutes après, nous vous l’envoyons. Vous ne le choisissez qu’une fois pour votre séjour.', 'If you haven’t seen the hotel’s reply 30 minutes later, we send it to you. You only choose this once for your stay.')}</p>
               <div className="grid grid-cols-2 gap-2 mt-3">
                 {([['whatsapp', 'WhatsApp', 'message'], ['email', 'Email', 'mail']] as const).map(([k, label, icon]) => (
                   <button key={k} type="button" onClick={() => { setChannel(k); setError(''); }} className={'chip justify-center gap-2 min-h-[44px] ' + (channel === k ? 'chip-on' : 'chip-off')}><Icon name={icon} size={16} />{label}</button>
@@ -497,7 +497,7 @@ function SentSheet({ id, device, lang, onClose }: { id: string; device: string; 
                 <input className="input-field" type="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="nom@exemple.com" autoComplete="email" />
               </div>
             )}
-            {error && <p className="text-red-600 text-sm">{error}</p>}
+            {error && <p className="text-red-700 text-sm">{error}</p>}
           </>
         )}
       </div>
@@ -523,7 +523,7 @@ function RateSheet({ r, device, lang, onClose, onDone }: { r: any; device: strin
       <div className="flex justify-center gap-2 my-4">
         {[1, 2, 3, 4, 5].map(i => (
           <button key={i} onClick={() => setRating(i)} className="w-12 h-12 flex items-center justify-center" aria-label={i + '/5'}>
-            <Icon name="star" size={36} className={i <= rating ? 'text-gold-500 fill-current' : 'text-ink-200'} strokeWidth={1.5} />
+            <Icon name="star" size={36} className={i <= rating ? 'text-gold-600 fill-current' : 'text-ink-200'} strokeWidth={1.5} />
           </button>
         ))}
       </div>

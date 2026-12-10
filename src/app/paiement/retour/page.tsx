@@ -48,11 +48,11 @@ function PaymentReturn() {
   const fmt = (d: string) => new Date(d).toLocaleDateString(en ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
   const view = {
-    wait: { icon: 'clock', cls: 'text-gold-500', title: L('Paiement en cours de confirmation…', 'Confirming your payment…'), text: L('Ne fermez pas cette page, cela prend quelques secondes.', 'Please keep this page open, it takes a few seconds.') },
-    succes: { icon: 'check', cls: 'text-emerald-600', title: L('Abonnement activé', 'Subscription active'), text: end ? L("Merci ! Votre abonnement est valable jusqu'au ", 'Thank you! Your subscription is valid until ') + fmt(end) + '.' : L('Merci !', 'Thank you!') },
-    echoue: { icon: 'x', cls: 'text-red-600', title: L("Le paiement n'a pas abouti", 'The payment did not go through'), text: L("Aucun montant n'a été validé. Vous pouvez réessayer.", 'No payment was confirmed. You can try again.') },
-    expire: { icon: 'x', cls: 'text-red-600', title: L('Le paiement a expiré', 'The payment expired'), text: L("Il n'a pas été terminé à temps. Vous pouvez réessayer.", 'It was not completed in time. You can try again.') },
-    slow: { icon: 'clock', cls: 'text-gold-500', title: L('Confirmation en attente', 'Confirmation pending'), text: L("Nous n'avons pas encore reçu la confirmation. Si vous avez payé, votre abonnement s'activera tout seul dans quelques minutes.", "We haven't received the confirmation yet. If you paid, your subscription will activate by itself within a few minutes.") },
+    wait: { icon: 'clock', cls: 'text-gold-700', title: L('Paiement en cours de confirmation…', 'Confirming your payment…'), text: L('Ne fermez pas cette page, cela prend quelques secondes.', 'Please keep this page open, it takes a few seconds.') },
+    succes: { icon: 'check', cls: 'text-emerald-700', title: L('Abonnement activé', 'Subscription active'), text: end ? L("Merci ! Votre abonnement est valable jusqu'au ", 'Thank you! Your subscription is valid until ') + fmt(end) + '.' : L('Merci !', 'Thank you!') },
+    echoue: { icon: 'x', cls: 'text-red-700', title: L("Le paiement n'a pas abouti", 'The payment did not go through'), text: L("Aucun montant n'a été validé. Vous pouvez réessayer.", 'No payment was confirmed. You can try again.') },
+    expire: { icon: 'x', cls: 'text-red-700', title: L('Le paiement a expiré', 'The payment expired'), text: L("Il n'a pas été terminé à temps. Vous pouvez réessayer.", 'It was not completed in time. You can try again.') },
+    slow: { icon: 'clock', cls: 'text-gold-700', title: L('Confirmation en attente', 'Confirmation pending'), text: L("Nous n'avons pas encore reçu la confirmation. Si vous avez payé, votre abonnement s'activera tout seul dans quelques minutes.", "We haven't received the confirmation yet. If you paid, your subscription will activate by itself within a few minutes.") },
   }[state];
 
   return (
