@@ -133,7 +133,7 @@ export default function HotelSignUp() {
       tagline="Essentiel 25 000 FCFA / an · Standard 60 000 FCFA / an · Alertes WhatsApp et email incluses"
       footer={<div className="space-y-2">
         <p>{L('Déjà un compte ?', 'Already have an account?')} <Link href="/auth/login?espace=hotel" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">{L('Se connecter', 'Log in')}</Link></p>
-        <button type="button" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-xs text-ink-400 inline-flex items-center gap-1"><Icon name="globe" size={13} /> {lang === 'fr' ? 'English' : 'Français'}</button>
+        <button type="button" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-xs text-ink-500 inline-flex items-center gap-1"><Icon name="globe" size={13} /> {lang === 'fr' ? 'English' : 'Français'}</button>
       </div>}
     >
       {sentTo ? (
@@ -155,7 +155,7 @@ export default function HotelSignUp() {
               <input className="input-field" value={to} onChange={e => setTo(e.target.value)} placeholder={L('À : 120', 'To: 120')} inputMode="numeric" maxLength={5} />
             </div>
           </div>
-          {error && <p className="text-red-600 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
+          {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
           <button type="submit" className="btn-primary w-full !py-3.5">{L('Continuer', 'Continue')} <Icon name="arrowRight" size={16} /></button>
         </form>
       ) : (
@@ -167,10 +167,10 @@ export default function HotelSignUp() {
               <div><label className="field-label">Email *</label><IconInput icon="mail" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="reception@hotel.sn" required autoFocus /></div>
               <div><label className="field-label">{L('Mot de passe *', 'Password *')}</label><IconInput icon="lock" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={L('8 caractères minimum', 'At least 8 characters')} required /></div>
               <div><label className="field-label">{L('Confirmer *', 'Confirm *')}</label><IconInput icon="lock" type="password" autoComplete="new-password" value={password2} onChange={e => setPassword2(e.target.value)} required /></div>
-              <p className="text-xs text-ink-400">{L('Un seul compte pour l’hôtel, partagé par la réception.', 'One account for the hotel, shared by reception.')}</p>
+              <p className="text-xs text-ink-500">{L('Un seul compte pour l’hôtel, partagé par la réception.', 'One account for the hotel, shared by reception.')}</p>
             </>
           )}
-          {error && <p className="text-red-600 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
+          {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
           {existing && <Link href="/auth/login?espace=hotel" className="btn-ghost w-full">{L('Me connecter avec mon compte existant', 'Log in with my existing account')}</Link>}
           <div className="flex gap-2">
             <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4" aria-label={L('Retour', 'Back')}><Icon name="arrowLeft" size={16} /></button>

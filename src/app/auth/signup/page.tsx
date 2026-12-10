@@ -78,11 +78,11 @@ export default function SignUp() {
       <div className="flex items-center gap-3 mb-6">
         {[{ n: 1, l: 'Restaurant' }, { n: 2, l: 'Compte' }].map((s, i) => (
           <div key={s.n} className="flex items-center gap-2 flex-1">
-            <span className={'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 transition-colors ' + (step > s.n ? 'bg-emerald-500 text-white' : step === s.n ? 'bg-ink-900 text-white' : 'bg-ink-100 text-ink-400')}>
+            <span className={'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 transition-colors ' + (step > s.n ? 'bg-emerald-700 text-white' : step === s.n ? 'bg-ink-900 text-white' : 'bg-ink-100 text-ink-500')}>
               {step > s.n ? <Icon name="check" size={14} strokeWidth={3} /> : s.n}
             </span>
-            <span className={'text-sm font-medium ' + (step >= s.n ? 'text-ink-900' : 'text-ink-400')}>{s.l}</span>
-            {i === 0 && <span className={'flex-1 h-0.5 rounded-full ' + (step > 1 ? 'bg-emerald-500' : 'bg-ink-100')} />}
+            <span className={'text-sm font-medium ' + (step >= s.n ? 'text-ink-900' : 'text-ink-500')}>{s.l}</span>
+            {i === 0 && <span className={'flex-1 h-0.5 rounded-full ' + (step > 1 ? 'bg-emerald-600' : 'bg-ink-100')} />}
           </div>
         ))}
       </div>
@@ -96,14 +96,14 @@ export default function SignUp() {
             <IconInput icon="mapPin" type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder="ex : Rue 10, Médina, Dakar"
               right={<button type="button" onClick={getLocation} disabled={locating} className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200 disabled:opacity-50" aria-label="Me localiser"><Icon name="locate" size={14} /> <span className="hidden sm:inline">{locating ? '…' : 'Localiser'}</span></button>} />
           </div>
-          {error && <p className="text-red-600 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
+          {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
           <button type="submit" className="btn-primary w-full !py-3.5">Continuer <Icon name="arrowRight" size={16} /></button>
         </form>
       ) : (
         <form onSubmit={handleSignUp} className="space-y-4 animate-fade-up">
           <div className="flex items-center gap-3 p-3 rounded-2xl bg-ink-50 border border-ink-100">
             <span className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white flex-shrink-0" style={{ background: themeColor }}>{restaurantName.trim()[0]?.toUpperCase()}</span>
-            <div className="min-w-0 flex-1"><p className="font-semibold text-ink-900 truncate">{restaurantName}</p><p className="text-xs text-ink-400 truncate">{address || phone || 'Restaurant'}</p></div>
+            <div className="min-w-0 flex-1"><p className="font-semibold text-ink-900 truncate">{restaurantName}</p><p className="text-xs text-ink-500 truncate">{address || phone || 'Restaurant'}</p></div>
             <button type="button" onClick={() => { setStep(1); setError(''); }} className="text-xs font-semibold text-ink-500 hover:text-ink-900">Modifier</button>
           </div>
           <div><label className="field-label">Email *</label><IconInput icon="mail" type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="votre@email.com" autoFocus required /></div>
@@ -113,8 +113,8 @@ export default function SignUp() {
               right={<button type="button" onClick={() => setShowPwd(!showPwd)} className="btn-icon" aria-label={showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}><Icon name={showPwd ? 'eyeOff' : 'eye'} size={18} /></button>} />
             {password && (
               <div className="flex items-center gap-2 mt-2">
-                <div className="flex gap-1 flex-1">{[1, 2, 3].map(i => <span key={i} className={'h-1 flex-1 rounded-full ' + (strength >= i ? (strength === 1 ? 'bg-red-400' : strength === 2 ? 'bg-amber-400' : 'bg-emerald-500') : 'bg-ink-100')} />)}</div>
-                <span className="text-[11px] text-ink-400 w-16 text-right">{strength === 1 ? 'Trop court' : strength === 2 ? 'Correct' : 'Solide'}</span>
+                <div className="flex gap-1 flex-1">{[1, 2, 3].map(i => <span key={i} className={'h-1 flex-1 rounded-full ' + (strength >= i ? (strength === 1 ? 'bg-red-400' : strength === 2 ? 'bg-amber-400' : 'bg-emerald-600') : 'bg-ink-100')} />)}</div>
+                <span className="text-[11px] text-ink-500 w-16 text-right">{strength === 1 ? 'Trop court' : strength === 2 ? 'Correct' : 'Solide'}</span>
               </div>
             )}
           </div>
@@ -122,15 +122,15 @@ export default function SignUp() {
             <label className="field-label">Confirmer le mot de passe *</label>
             <IconInput icon="lock" type={showPwd ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Retapez le mot de passe" required
               className={mismatch ? '!border-red-400' : match ? '!border-emerald-400' : ''} />
-            {mismatch && <p className="text-red-500 text-xs mt-1.5">Les mots de passe ne correspondent pas</p>}
-            {match && <p className="text-emerald-600 text-xs mt-1.5 flex items-center gap-1"><Icon name="check" size={12} strokeWidth={3} /> Les mots de passe correspondent</p>}
+            {mismatch && <p className="text-red-700 text-xs mt-1.5">Les mots de passe ne correspondent pas</p>}
+            {match && <p className="text-emerald-700 text-xs mt-1.5 flex items-center gap-1"><Icon name="check" size={12} strokeWidth={3} /> Les mots de passe correspondent</p>}
           </div>
-          {error && <p className="text-red-600 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
+          {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4" aria-label="Retour"><Icon name="arrowLeft" size={16} /></button>
             <button type="submit" disabled={loading || mismatch} className="btn-primary flex-1 !py-3.5">{loading ? 'Création en cours…' : 'Créer mon restaurant'}</button>
           </div>
-          <p className="text-[11px] text-ink-400 text-center">Gratuit : menu complet et 2 plats du jour. Abonnement à 5 000 F / an : plats du jour illimités et 5 kits QR code offerts.</p>
+          <p className="text-[11px] text-ink-500 text-center">Gratuit : menu complet et 2 plats du jour. Abonnement à 5 000 F / an : plats du jour illimités et 5 kits QR code offerts.</p>
         </form>
       )}
     </AuthLayout>

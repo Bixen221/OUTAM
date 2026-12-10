@@ -27,7 +27,7 @@ export default function PhoneInput({ country, onCountry, value, onChange, lang =
           <span className="text-xl leading-none">{flagOf(current.iso)}</span>
           <span className="tabular-nums">{current.dial}</span>
         </span>
-        <span aria-hidden className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-400 text-xs pointer-events-none">▾</span>
+        <span aria-hidden className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-500 text-xs pointer-events-none">▾</span>
         <select value={current.iso} onChange={e => onCountry(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
           <optgroup label={lang === 'en' ? 'Frequent' : 'Fréquents'}>
             {sorted.top.map(c => <option key={c.iso} value={c.iso}>{flagOf(c.iso)} {sorted.name(c)} ({c.dial})</option>)}
