@@ -6,6 +6,7 @@ import { Avatar, PageHeader } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
+import { startCheckout } from '@/lib/pay';
 
 const PLAN_LABEL: Record<string, string> = { essentiel: 'Essentiel', standard: 'Standard', grand: 'Grand hôtel' };
 
@@ -18,6 +19,7 @@ export default function HotelSettings() {
   const [logoBusy, setLogoBusy] = useState(false);
   const [pwd2, setPwd2] = useState('');
   const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState(false);
   const fmt = (d: string) => new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
   async function saveInfo(e: React.FormEvent) {
@@ -85,6 +87,18 @@ export default function HotelSettings() {
   }
 
   const sub = hotel.subscription_expires_at && new Date(hotel.subscription_expires_at) > new Date();
+  // Formule selon le nombre de chambres : Essentiel jusqu'à 15, Standard 16 à 40, au-delà sur devis.
+  const payPlan = rooms.length <= 15 ? { label: 'Essentiel', price: '25 000' } : rooms.length <= 40 ? { label: 'Standard', price: '60 000' } : null;
+
+  async function pay() {
+    setPaying(true);
+    const err = await startCheckout('hotel');
+    if (!err) return; // redirection vers la page de paiement
+    setPaying(false);
+    showToast(err === 'not_open' ? L('Le paiement en ligne arrive bientôt. Contactez OUTAM pour vous abonner.', 'Online payment is coming soon. Contact OUTAM to subscribe.')
+      : err === 'quote' ? L('Au-delà de 40 chambres, la formule est sur devis : contactez OUTAM.', 'Above 40 rooms, pricing is on quote: contact OUTAM.')
+      : L("Le paiement n'a pas pu démarrer", 'The payment could not start') + ' (' + err + ')', err === 'not_open' ? 'info' : 'error');
+  }
 
   return (
     <div className="max-w-2xl">
@@ -97,6 +111,14 @@ export default function HotelSettings() {
             : L("Essai gratuit jusqu'au ", 'Free trial until ') + fmt(hotel.trial_ends_at)}
         </p>
         <p className="text-xs text-ink-400 mt-2">{rooms.length} {L('chambre(s)', 'room(s)')} · Essentiel 25 000 FCFA / {L('an', 'year')} ({L("jusqu'à 15 chambres", 'up to 15 rooms')}) · Standard 60 000 FCFA / {L('an', 'year')} (16-40) · {L('Grand hôtel sur devis', 'Large hotel on quote')}</p>
+        {payPlan ? (
+          <div className="flex flex-wrap items-center gap-3 mt-4">
+            <button type="button" onClick={pay} disabled={paying} className="btn-primary">
+              {paying ? '…' : (sub ? L("Prolonger d'un an", 'Extend one year') : L("S'abonner", 'Subscribe')) + ' · ' + payPlan.price + ' FCFA'}
+            </button>
+            <span className="text-xs text-ink-400">{L('Formule', 'Plan')} {payPlan.label} · Wave, Orange Money {L('ou carte', 'or card')}</span>
+          </div>
+        ) : <p className="text-xs text-ink-500 mt-3">{L('Plus de 40 chambres : contactez OUTAM pour un devis.', 'More than 40 rooms: contact OUTAM for a quote.')}</p>}
       </div>
 
       <form onSubmit={saveInfo} className="panel p-5 mb-4 space-y-4">

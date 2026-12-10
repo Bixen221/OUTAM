@@ -13,5 +13,5 @@ export function showToast(msg: string, type: ToastType = 'success') {
   t.className = 'toast toast-' + type;
   t.textContent = (type === 'success' ? '✓ ' : type === 'error' ? '✗ ' : 'ℹ ') + msg;
   container.appendChild(t);
-  setTimeout(() => t.remove(), 3000);
+  setTimeout(() => t.remove(), type === "error" ? 8000 : 3000);
 }

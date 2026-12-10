@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useDashboard } from '@/lib/dashboard-context';
@@ -6,6 +7,7 @@ import { showToast } from '@/lib/toast';
 import Icon from '@/components/Icon';
 import { StatCard, Toggle } from '@/components/ui';
 import { QR_KITS_OFFERED, SUBSCRIPTION_PRICE_LABEL, subscribeLink } from '@/lib/plans';
+import { startCheckout } from '@/lib/pay';
 
 function getCommissionRate(scans: number) {
   if (scans >= 5000) return 15;
@@ -17,6 +19,17 @@ function getCommissionRate(scans: number) {
 
 export default function DashboardHome() {
   const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, earnings, qrUrl, isPremium, maxSpecials } = useDashboard();
+  const [paying, setPaying] = useState(false);
+
+  // Paiement en ligne Bictorys. Tant que le paiement n'est pas ouvert à tous (mode test), on passe par WhatsApp.
+  async function pay() {
+    setPaying(true);
+    const err = await startCheckout('restaurant');
+    if (!err) return; // redirection vers la page de paiement
+    setPaying(false);
+    if (err === 'not_open') { window.open(subscribeLink(restaurant), '_blank'); return; }
+    showToast('Le paiement n\'a pas pu démarrer (' + err + ')', 'error');
+  }
 
   const menuUrl = (typeof window !== 'undefined' ? window.location.origin : '') + '/menu/' + restaurant?.slug;
 
@@ -141,15 +154,16 @@ export default function DashboardHome() {
                 </div>
                 <div className="flex items-center justify-between gap-3 mt-5">
                   <p className="font-display font-bold text-gold-400 text-lg">{SUBSCRIPTION_PRICE_LABEL}<span className="text-xs text-white/40 font-sans font-normal"> / an</span></p>
-                  <a href={subscribeLink(restaurant)} target="_blank" rel="noreferrer" className="btn-gold">Souscrire</a>
+                  <button type="button" onClick={pay} disabled={paying} className="btn-gold">{paying ? '…' : 'Payer'}</button>
                 </div>
+                <p className="text-[11px] text-white/40 mt-2">Wave, Orange Money ou carte bancaire · <a href={subscribeLink(restaurant)} target="_blank" rel="noreferrer" className="underline">Besoin d&apos;aide ?</a></p>
               </div>
             </div>
           ) : (
             <div className="rounded-2xl p-5 bg-ink-950 text-white h-full">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2"><Icon name="crown" size={18} className="text-gold-400" /><h2 className="font-bold text-gold-400">Abonnement Outam</h2></div>
-                {restaurant?.premium_expires_at && <span className="text-[11px] text-white/40">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}</span>}
+                {restaurant?.premium_expires_at && <span className="text-[11px] text-white/40 text-right">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : "Prolonger d'un an"}</button></span>}
               </div>
               <div className="grid grid-cols-3 gap-2 mb-4">
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-gold-400 text-lg leading-none">{earnings?.earned_amount?.toLocaleString() || 0} F</p><p className="text-[10px] text-white/40 mt-1">Gains ce mois</p></div>
