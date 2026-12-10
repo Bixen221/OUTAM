@@ -28,7 +28,7 @@ export default function DashboardHome() {
     if (!err) return; // redirection vers la page de paiement
     setPaying(false);
     if (err === 'not_open') { window.open(subscribeLink(restaurant), '_blank'); return; }
-    showToast('Le paiement n\'a pas pu démarrer, réessayez', 'error');
+    showToast('Le paiement n\'a pas pu démarrer (' + err + ')', 'error');
   }
 
   const menuUrl = (typeof window !== 'undefined' ? window.location.origin : '') + '/menu/' + restaurant?.slug;

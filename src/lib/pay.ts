@@ -14,7 +14,7 @@ export async function startCheckout(kind: 'restaurant' | 'hotel'): Promise<strin
     });
     const j = await res.json().catch(() => ({}));
     if (res.ok && j.url) { window.location.href = j.url; return null; }
-    return j.error || 'error';
+    return (j.error || 'error') + (j.detail ? ' : ' + j.detail : '') + (j.error ? '' : ' (' + res.status + ')');
   } catch {
     return 'network';
   }

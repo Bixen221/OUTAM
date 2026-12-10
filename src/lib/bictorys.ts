@@ -47,7 +47,7 @@ export async function createCharge(opts: {
   try { raw = JSON.parse(text); } catch { raw = text; }
   // La doc ne précise pas le format de la réponse : on le journalise pour le vérifier en mode test.
   console.log('[bictorys] charge', res.status, typeof raw === 'string' ? raw.slice(0, 1000) : JSON.stringify(raw).slice(0, 1000));
-  if (!res.ok) return { ok: false, error: `Bictorys ${res.status}`, raw };
+  if (!res.ok) return { ok: false, error: `Bictorys ${res.status} ${(typeof raw === 'string' ? raw : raw?.message || raw?.error || JSON.stringify(raw)).slice(0, 160)}`, raw };
   const url = findUrl(raw);
   if (!url) return { ok: false, error: 'Lien de paiement introuvable dans la réponse Bictorys', raw };
   const chargeId = raw?.chargeId || raw?.id || raw?.transactionId || raw?.data?.id || null;

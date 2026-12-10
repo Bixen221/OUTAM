@@ -97,7 +97,7 @@ export default function HotelSettings() {
     setPaying(false);
     showToast(err === 'not_open' ? L('Le paiement en ligne arrive bientôt. Contactez OUTAM pour vous abonner.', 'Online payment is coming soon. Contact OUTAM to subscribe.')
       : err === 'quote' ? L('Au-delà de 40 chambres, la formule est sur devis : contactez OUTAM.', 'Above 40 rooms, pricing is on quote: contact OUTAM.')
-      : L("Le paiement n'a pas pu démarrer, réessayez", 'The payment could not start, please try again'), err === 'not_open' ? 'info' : 'error');
+      : L("Le paiement n'a pas pu démarrer", 'The payment could not start') + ' (' + err + ')', err === 'not_open' ? 'info' : 'error');
   }
 
   return (
