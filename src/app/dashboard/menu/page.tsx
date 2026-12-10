@@ -273,7 +273,7 @@ export default function MenuPage() {
           {/* Recherche + filtres */}
           <div className="sticky top-14 lg:top-0 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-2 bg-[#FAF9F6]/95 backdrop-blur space-y-2.5 mb-3">
             <div className="relative">
-              <Icon name="search" size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" />
+              <Icon name="search" size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" />
               <input type="search" value={searchDish} onChange={e => setSearchDish(e.target.value)} placeholder="Rechercher un plat…" className="input-field !pl-11 !py-2.5" />
             </div>
             <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
@@ -298,7 +298,7 @@ export default function MenuPage() {
                 if (!cd.length) return null;
                 return (
                   <section key={cat.id}>
-                    <h3 className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-2 px-1">{cat.name}</h3>
+                    <h3 className="text-xs font-semibold text-ink-500 uppercase tracking-wider mb-2 px-1">{cat.name}</h3>
                     <div className="panel divide-y divide-ink-100 overflow-hidden">
                       {cd.map(dish => {
                         const pa = isPromoActive(dish);
@@ -307,21 +307,21 @@ export default function MenuPage() {
                             <div role="button" tabIndex={0} onClick={() => openEditDish(dish)} onKeyDown={e => { if (e.key === 'Enter') openEditDish(dish); }} className="flex items-center gap-3 flex-1 min-w-0 text-left cursor-pointer">
                               {dish.image_url
                                 ? <img src={dish.image_url} alt="" className={'w-14 h-14 rounded-xl object-cover flex-shrink-0 ' + (!dish.is_available ? 'grayscale opacity-60' : '')} />
-                                : <div className="w-14 h-14 rounded-xl bg-ink-50 text-ink-300 flex items-center justify-center flex-shrink-0"><Icon name="utensils" size={20} /></div>}
+                                : <div className="w-14 h-14 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center flex-shrink-0"><Icon name="utensils" size={20} /></div>}
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className={'font-semibold text-[15px] text-ink-900 ' + (!dish.is_available ? 'line-through text-ink-400' : '')}>{dish.name}</span>
-                                  {!dish.is_available && <span className="badge bg-red-100 text-red-600">Épuisé</span>}
+                                  <span className={'font-semibold text-[15px] text-ink-900 ' + (!dish.is_available ? 'line-through text-ink-500' : '')}>{dish.name}</span>
+                                  {!dish.is_available && <span className="badge bg-red-100 text-red-700">Épuisé</span>}
                                   {pa && <span className="badge bg-amber-100 text-amber-700">Promo</span>}
                                 </div>
-                                {dish.description && <p className="text-xs text-ink-400 truncate mt-0.5">{dish.description}</p>}
+                                {dish.description && <p className="text-xs text-ink-500 truncate mt-0.5">{dish.description}</p>}
                                 <div className="flex items-center gap-x-1.5 gap-y-0.5 mt-1 flex-wrap">
-                                  {pa ? <><span className="text-xs text-ink-300 line-through whitespace-nowrap">{dish.price.toLocaleString()} F</span><span className="font-bold text-amber-600 text-sm whitespace-nowrap">{dish.promo_price.toLocaleString()} F</span></>
+                                  {pa ? <><span className="text-xs text-ink-500 line-through whitespace-nowrap">{dish.price.toLocaleString()} F</span><span className="font-bold text-amber-700 text-sm whitespace-nowrap">{dish.promo_price.toLocaleString()} F</span></>
                                     : <span className="font-bold text-ink-900 text-sm whitespace-nowrap">{dish.price.toLocaleString()} F</span>}
                                 </div>
                                 {pa && (
                                   <div className="flex items-center gap-2 mt-0.5 text-[11px]">
-                                    {dish.promo_expires_at && <span className="text-amber-600">jusqu&apos;au {new Date(dish.promo_expires_at).toLocaleDateString('fr-FR')}</span>}
+                                    {dish.promo_expires_at && <span className="text-amber-700">jusqu&apos;au {new Date(dish.promo_expires_at).toLocaleDateString('fr-FR')}</span>}
                                     <button onClick={e => { e.stopPropagation(); removePromo(dish.id); }} className="font-semibold text-amber-700 underline underline-offset-2">Retirer</button>
                                   </div>
                                 )}
@@ -329,12 +329,12 @@ export default function MenuPage() {
                             </div>
                             <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
                               <div className="flex items-center gap-2">
-                                <span className={'text-[11px] font-medium hidden sm:inline ' + (dish.is_available ? 'text-emerald-600' : 'text-red-500')}>{dish.is_available ? 'Disponible' : 'Épuisé'}</span>
+                                <span className={'text-[11px] font-medium hidden sm:inline ' + (dish.is_available ? 'text-emerald-700' : 'text-red-700')}>{dish.is_available ? 'Disponible' : 'Épuisé'}</span>
                                 <Toggle on={!!dish.is_available} onChange={() => toggleDish(dish.id, dish.is_available)} label={dish.is_available ? 'Marquer épuisé' : 'Remettre disponible'} />
                               </div>
                               <div className="flex items-center gap-0.5">
                                 <button onClick={() => openEditDish(dish)} className="btn-icon !w-8 !h-8" aria-label="Modifier"><Icon name="edit" size={15} /></button>
-                                <button onClick={() => deleteDish(dish.id)} className="btn-icon !w-8 !h-8 hover:!text-red-600 hover:!bg-red-50" aria-label="Supprimer"><Icon name="trash" size={15} /></button>
+                                <button onClick={() => deleteDish(dish.id)} className="btn-icon !w-8 !h-8 hover:!text-red-700 hover:!bg-red-50" aria-label="Supprimer"><Icon name="trash" size={15} /></button>
                               </div>
                             </div>
                           </div>
@@ -362,7 +362,7 @@ export default function MenuPage() {
           <input type="text" value={newCatName} onChange={e => setNewCatName(e.target.value)} placeholder="ex : Entrées, Plats, Boissons…" className="input-field flex-1" />
           <button type="submit" disabled={saving || !newCatName.trim()} className="btn-primary flex-shrink-0"><Icon name="plus" size={16} /> Ajouter</button>
         </form>
-        {categories.length === 0 ? <p className="text-center text-sm text-ink-400 py-6">Aucune catégorie.</p> : (
+        {categories.length === 0 ? <p className="text-center text-sm text-ink-500 py-6">Aucune catégorie.</p> : (
           <div className="space-y-2">
             {categories.map(cat => (
               <div key={cat.id} className="flex items-center gap-2 p-2.5 pl-3.5 rounded-xl border border-ink-100">
@@ -375,9 +375,9 @@ export default function MenuPage() {
                 ) : (
                   <>
                     <span className="flex-1 font-medium text-ink-800">{cat.name}</span>
-                    <span className="text-xs text-ink-400">{dishes.filter(d => d.category_id === cat.id).length} plats</span>
+                    <span className="text-xs text-ink-500">{dishes.filter(d => d.category_id === cat.id).length} plats</span>
                     <button onClick={() => { setEditCatId(cat.id); setEditCatName(cat.name); }} className="btn-icon !w-8 !h-8" aria-label="Renommer"><Icon name="edit" size={15} /></button>
-                    <button onClick={() => deleteCategory(cat.id)} className="btn-icon !w-8 !h-8 hover:!text-red-600 hover:!bg-red-50" aria-label="Supprimer"><Icon name="trash" size={15} /></button>
+                    <button onClick={() => deleteCategory(cat.id)} className="btn-icon !w-8 !h-8 hover:!text-red-700 hover:!bg-red-50" aria-label="Supprimer"><Icon name="trash" size={15} /></button>
                   </>
                 )}
               </div>
@@ -391,8 +391,8 @@ export default function MenuPage() {
         footer={<div className="flex gap-2"><button onClick={closeDish} className="btn-ghost flex-1">Annuler</button><button onClick={saveDish} disabled={saving} className="btn-primary flex-[2]">{saving ? 'Enregistrement…' : editDish ? 'Enregistrer' : 'Ajouter le plat'}</button></div>}>
         <div className="space-y-4">
           <label className="flex items-center gap-4 p-3 rounded-2xl border-2 border-dashed border-ink-200 cursor-pointer hover:border-ink-400 transition-colors">
-            {imagePreview ? <img src={imagePreview} alt="" className="w-20 h-20 rounded-xl object-cover" /> : <div className="w-20 h-20 rounded-xl bg-ink-50 text-ink-300 flex items-center justify-center"><Icon name="image" size={26} /></div>}
-            <div className="text-sm"><p className="font-semibold text-ink-800">{imagePreview ? 'Changer la photo' : 'Ajouter une photo'}</p><p className="text-xs text-ink-400 mt-0.5">Elle est compressée automatiquement.</p></div>
+            {imagePreview ? <img src={imagePreview} alt="" className="w-20 h-20 rounded-xl object-cover" /> : <div className="w-20 h-20 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center"><Icon name="image" size={26} /></div>}
+            <div className="text-sm"><p className="font-semibold text-ink-800">{imagePreview ? 'Changer la photo' : 'Ajouter une photo'}</p><p className="text-xs text-ink-500 mt-0.5">Elle est compressée automatiquement.</p></div>
             <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0] || null; setDishForm({ ...dishForm, image: f }); if (f) setImagePreview(URL.createObjectURL(f)); }} />
           </label>
           <div><label className="field-label">Nom du plat *</label><input type="text" value={dishForm.name} onChange={e => setDishForm({ ...dishForm, name: e.target.value })} placeholder="ex : Thiéboudienne" className="input-field" /></div>
@@ -402,7 +402,7 @@ export default function MenuPage() {
           </div>
           <div><label className="field-label">Description</label><textarea value={dishForm.description} onChange={e => setDishForm({ ...dishForm, description: e.target.value })} placeholder="Décrivez le plat…" className="input-field" rows={2} /></div>
           <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
-            <p className="text-sm font-semibold text-amber-800 mb-3 flex items-center gap-1.5"><Icon name="tag" size={15} /> Promotion <span className="font-normal text-amber-600">(facultatif)</span></p>
+            <p className="text-sm font-semibold text-amber-800 mb-3 flex items-center gap-1.5"><Icon name="tag" size={15} /> Promotion <span className="font-normal text-amber-700">(facultatif)</span></p>
             <div className="grid grid-cols-2 gap-3">
               <div><label className="field-label !text-amber-700">Prix promo</label><input type="number" inputMode="numeric" min="0" value={dishForm.promo_price} onChange={e => setDishForm({ ...dishForm, promo_price: e.target.value })} placeholder="ex : 2500" className="input-field" /></div>
               <div><label className="field-label !text-amber-700">Expire le</label><input type="date" value={dishForm.promo_expires_at} onChange={e => setDishForm({ ...dishForm, promo_expires_at: e.target.value })} className="input-field" /></div>
@@ -414,13 +414,13 @@ export default function MenuPage() {
       {/* ---------- Fenêtre : catalogue ---------- */}
       <Sheet wide open={showCatalog} onClose={() => setShowCatalog(false)} title="Catalogue de plats" subtitle="Cochez les plats que vous proposez et fixez vos prix"
         footer={<div className="flex items-center justify-between gap-3"><span className="text-sm text-ink-500">{selectedCount} sélectionné{selectedCount > 1 ? 's' : ''}</span><button onClick={importFromCatalog} disabled={importing || selectedCount === 0} className="btn-primary">{importing ? 'Import en cours…' : 'Importer les plats'}</button></div>}>
-        {catalogLoading ? <div className="space-y-2">{[1, 2, 3, 4].map(i => <div key={i} className="skeleton h-14" />)}</div> : catalogData.length === 0 ? <p className="text-center text-sm text-ink-400 py-8">Le catalogue est vide.</p> : catalogData.map(cat => {
+        {catalogLoading ? <div className="space-y-2">{[1, 2, 3, 4].map(i => <div key={i} className="skeleton h-14" />)}</div> : catalogData.length === 0 ? <p className="text-center text-sm text-ink-500 py-8">Le catalogue est vide.</p> : catalogData.map(cat => {
           const allSelected = cat.dishes.length > 0 && cat.dishes.every((d: any) => selectedItems[cat.category + '::' + d.name]);
           return (
             <div key={cat.category} className="mb-6 last:mb-0">
               <div className="flex items-center justify-between mb-2">
                 <p className="font-semibold text-ink-900"><span className="mr-1.5">{cat.emoji}</span>{cat.category}</p>
-                <button onClick={() => allSelected ? deselectAllInCategory(cat.category, cat.dishes) : selectAllInCategory(cat.category, cat.dishes)} className="text-xs font-semibold text-gold-600">{allSelected ? 'Tout désélectionner' : 'Tout sélectionner'}</button>
+                <button onClick={() => allSelected ? deselectAllInCategory(cat.category, cat.dishes) : selectAllInCategory(cat.category, cat.dishes)} className="text-xs font-semibold text-ink-900 underline decoration-gold-600 decoration-2 underline-offset-2">{allSelected ? 'Tout désélectionner' : 'Tout sélectionner'}</button>
               </div>
               <div className="space-y-1.5">
                 {cat.dishes.map((dish: any) => {
@@ -430,10 +430,10 @@ export default function MenuPage() {
                     <div key={dish.name} onClick={() => toggleCatalogItem(cat.category, dish.name)} className={'flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition-colors ' + (sel ? 'bg-gold-50 border-gold-300' : 'bg-white border-ink-100 hover:border-ink-300')}>
                       <span className={'w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 ' + (sel ? 'bg-ink-900 text-white' : 'border-2 border-ink-200')}>{sel && <Icon name="check" size={13} strokeWidth={3} />}</span>
                       {dish.image_url ? <img src={dish.image_url} alt="" className="w-10 h-10 rounded-lg object-cover flex-shrink-0" /> : null}
-                      <div className="flex-1 min-w-0"><p className="text-sm font-medium text-ink-900">{dish.name}</p>{dish.desc && <p className="text-[11px] text-ink-400 truncate">{dish.desc}</p>}</div>
+                      <div className="flex-1 min-w-0"><p className="text-sm font-medium text-ink-900">{dish.name}</p>{dish.desc && <p className="text-[11px] text-ink-500 truncate">{dish.desc}</p>}</div>
                       <div onClick={e => e.stopPropagation()} className="flex-shrink-0">
                         {sel ? (
-                          <div className="flex items-center gap-1"><input type="number" inputMode="numeric" min="0" placeholder="Prix" value={catalogPrices[key] || ''} onChange={e => setCatalogPrice(cat.category, dish.name, e.target.value)} className="w-20 px-2 py-1.5 rounded-lg border border-ink-200 text-base sm:text-sm text-right outline-none focus:border-ink-900" /><span className="text-xs text-ink-400">F</span></div>
+                          <div className="flex items-center gap-1"><input type="number" inputMode="numeric" min="0" placeholder="Prix" value={catalogPrices[key] || ''} onChange={e => setCatalogPrice(cat.category, dish.name, e.target.value)} className="w-20 px-2 py-1.5 rounded-lg border border-ink-200 text-base sm:text-sm text-right outline-none focus:border-ink-900" /><span className="text-xs text-ink-500">F</span></div>
                         ) : (
                           <button onClick={() => prefillFromCatalog(cat.category, dish)} className="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-ink-50 text-ink-600 hover:bg-ink-100">Personnaliser</button>
                         )}
@@ -449,25 +449,25 @@ export default function MenuPage() {
 
       {/* ---------- Fenêtre : corbeille ---------- */}
       <Sheet open={showTrash} onClose={() => setShowTrash(false)} title="Corbeille" subtitle={trashCount + ' élément(s)'}
-        footer={trashCount > 0 ? <button onClick={emptyTrash} className="btn-ghost w-full !text-red-600 !border-red-200 hover:!bg-red-50"><Icon name="trash" size={16} /> Vider la corbeille</button> : undefined}>
-        {trashCount === 0 ? <p className="text-center text-ink-400 py-10 text-sm">La corbeille est vide</p> : (
+        footer={trashCount > 0 ? <button onClick={emptyTrash} className="btn-ghost w-full !text-red-700 !border-red-200 hover:!bg-red-50"><Icon name="trash" size={16} /> Vider la corbeille</button> : undefined}>
+        {trashCount === 0 ? <p className="text-center text-ink-500 py-10 text-sm">La corbeille est vide</p> : (
           <div className="space-y-2">
             {trashedCats.map(cat => (
               <div key={'tc-' + cat.id} className="flex items-center gap-3 p-3 rounded-xl border border-ink-100">
-                <span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-400 flex items-center justify-center"><Icon name="folder" size={18} /></span>
-                <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-700">{cat.name}</p><p className="text-xs text-ink-400">Catégorie · supprimée le {new Date(cat.deleted_at).toLocaleDateString('fr-FR')}</p></div>
-                <button onClick={() => restoreCategory(cat.id)} className="btn-icon !w-8 !h-8 !text-emerald-600 hover:!bg-emerald-50" aria-label="Restaurer"><Icon name="restore" size={16} /></button>
-                <button onClick={() => permanentDeleteCategory(cat.id)} className="btn-icon !w-8 !h-8 hover:!text-red-600 hover:!bg-red-50" aria-label="Supprimer définitivement"><Icon name="trash" size={16} /></button>
+                <span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center"><Icon name="folder" size={18} /></span>
+                <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-700">{cat.name}</p><p className="text-xs text-ink-500">Catégorie · supprimée le {new Date(cat.deleted_at).toLocaleDateString('fr-FR')}</p></div>
+                <button onClick={() => restoreCategory(cat.id)} className="btn-icon !w-8 !h-8 !text-emerald-700 hover:!bg-emerald-50" aria-label="Restaurer"><Icon name="restore" size={16} /></button>
+                <button onClick={() => permanentDeleteCategory(cat.id)} className="btn-icon !w-8 !h-8 hover:!text-red-700 hover:!bg-red-50" aria-label="Supprimer définitivement"><Icon name="trash" size={16} /></button>
               </div>
             ))}
             {trashedDishes.map(dish => {
               const cat = [...categories, ...trashedCats].find(c => c.id === dish.category_id);
               return (
                 <div key={'td-' + dish.id} className="flex items-center gap-3 p-3 rounded-xl border border-ink-100">
-                  {dish.image_url ? <img src={dish.image_url} alt="" className="w-10 h-10 rounded-xl object-cover opacity-70" /> : <span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-400 flex items-center justify-center"><Icon name="utensils" size={18} /></span>}
-                  <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-700 truncate">{dish.name}</p><p className="text-xs text-ink-400 truncate">{cat?.name || 'Sans catégorie'} · {dish.price?.toLocaleString()} F · le {new Date(dish.deleted_at).toLocaleDateString('fr-FR')}</p></div>
-                  <button onClick={() => restoreDish(dish.id)} className="btn-icon !w-8 !h-8 !text-emerald-600 hover:!bg-emerald-50" aria-label="Restaurer"><Icon name="restore" size={16} /></button>
-                  <button onClick={() => permanentDeleteDish(dish.id)} className="btn-icon !w-8 !h-8 hover:!text-red-600 hover:!bg-red-50" aria-label="Supprimer définitivement"><Icon name="trash" size={16} /></button>
+                  {dish.image_url ? <img src={dish.image_url} alt="" className="w-10 h-10 rounded-xl object-cover opacity-70" /> : <span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center"><Icon name="utensils" size={18} /></span>}
+                  <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-700 truncate">{dish.name}</p><p className="text-xs text-ink-500 truncate">{cat?.name || 'Sans catégorie'} · {dish.price?.toLocaleString()} F · le {new Date(dish.deleted_at).toLocaleDateString('fr-FR')}</p></div>
+                  <button onClick={() => restoreDish(dish.id)} className="btn-icon !w-8 !h-8 !text-emerald-700 hover:!bg-emerald-50" aria-label="Restaurer"><Icon name="restore" size={16} /></button>
+                  <button onClick={() => permanentDeleteDish(dish.id)} className="btn-icon !w-8 !h-8 hover:!text-red-700 hover:!bg-red-50" aria-label="Supprimer définitivement"><Icon name="trash" size={16} /></button>
                 </div>
               );
             })}

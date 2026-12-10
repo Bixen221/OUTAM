@@ -37,7 +37,7 @@ function Shell({ children }: { children: ReactNode }) {
           <Avatar src={restaurant.logo_url} name={restaurant.name} color={restaurant.theme_color || '#E0CD57'} size={40} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold truncate">{restaurant.name}</p>
-            <p className="text-[11px] text-white/45 flex items-center gap-1">
+            <p className="text-[11px] text-white/70 flex items-center gap-1">
               {isPremium ? <><Icon name="crown" size={11} className="text-gold-400" /> <span className="text-gold-400">Abonné</span></> : 'Plan gratuit'}
             </p>
           </div>
@@ -57,14 +57,14 @@ function Shell({ children }: { children: ReactNode }) {
           <a href="https://wa.me/221766196090" target="_blank" rel="noreferrer" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5">
             <Icon name="help" size={18} /> Besoin d&apos;aide ?
           </a>
-          <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/50 hover:text-red-300 hover:bg-white/5">
+          <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-red-300 hover:bg-white/5">
             <Icon name="logout" size={18} /> Se déconnecter
           </button>
         </div>
       }
       topActions={
         <>
-          {isAdmin && <Link href="/admin" className="btn-icon !text-gold-600" aria-label="Super admin"><Icon name="shield" size={19} /></Link>}
+          {isAdmin && <Link href="/admin" className="btn-icon !text-gold-700" aria-label="Super admin"><Icon name="shield" size={19} /></Link>}
           <Link href={menuHref} target="_blank" className="btn-icon" aria-label="Voir mon menu"><Icon name="external" size={19} /></Link>
           <button onClick={logout} className="btn-icon" aria-label="Se déconnecter"><Icon name="logout" size={19} /></button>
         </>

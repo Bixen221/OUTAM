@@ -45,21 +45,21 @@ export default function SpecialsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Plats du jour" subtitle={<span className="capitalize">{dateLabel}</span>} actions={!isPremium ? <span className={'badge ' + (atLimit ? 'bg-red-100 text-red-600' : 'bg-ink-100 text-ink-600')}>{dailySpecials.length}/{maxSpecials} en plan gratuit</span> : undefined} />
+      <PageHeader title="Plats du jour" subtitle={<span className="capitalize">{dateLabel}</span>} actions={!isPremium ? <span className={'badge ' + (atLimit ? 'bg-red-100 text-red-700' : 'bg-ink-100 text-ink-600')}>{dailySpecials.length}/{maxSpecials} en plan gratuit</span> : undefined} />
 
       {/* Plats du jour actuels */}
       <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200">
-        <div className="flex items-center gap-2 mb-3"><span className="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center"><Icon name="flame" size={16} /></span><h2 className="font-semibold text-ink-900">Au menu aujourd&apos;hui</h2></div>
+        <div className="flex items-center gap-2 mb-3"><span className="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center"><Icon name="flame" size={16} /></span><h2 className="font-semibold text-ink-900">Au menu aujourd&apos;hui</h2></div>
         {dailySpecials.length === 0 ? (
           <p className="text-sm text-amber-800/70 py-4 text-center">Aucun plat du jour. Choisissez-en un ci-dessous : il apparaîtra en haut de votre menu.</p>
         ) : (
           <div className="space-y-2">
             {dailySpecials.map(sp => (
               <div key={sp.id} className="flex items-center gap-3 bg-white rounded-xl p-2.5 border border-amber-100">
-                {sp.image_url ? <img src={sp.image_url} alt="" className="w-12 h-12 rounded-lg object-cover flex-shrink-0" /> : <span className="w-12 h-12 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center flex-shrink-0"><Icon name="flame" size={20} /></span>}
-                <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-900 truncate">{sp.name}</p>{sp.description && <p className="text-xs text-ink-400 truncate">{sp.description}</p>}</div>
-                <span className="font-bold text-amber-600 text-sm flex-shrink-0">{sp.price.toLocaleString()} F</span>
-                <button onClick={() => deleteSpecial(sp.id)} disabled={busy === 's' + sp.id} className="btn-icon !w-8 !h-8 hover:!text-red-600 hover:!bg-red-50" aria-label="Retirer"><Icon name="x" size={16} /></button>
+                {sp.image_url ? <img src={sp.image_url} alt="" className="w-12 h-12 rounded-lg object-cover flex-shrink-0" /> : <span className="w-12 h-12 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center flex-shrink-0"><Icon name="flame" size={20} /></span>}
+                <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-900 truncate">{sp.name}</p>{sp.description && <p className="text-xs text-ink-500 truncate">{sp.description}</p>}</div>
+                <span className="font-bold text-amber-700 text-sm flex-shrink-0">{sp.price.toLocaleString()} F</span>
+                <button onClick={() => deleteSpecial(sp.id)} disabled={busy === 's' + sp.id} className="btn-icon !w-8 !h-8 hover:!text-red-700 hover:!bg-red-50" aria-label="Retirer"><Icon name="x" size={16} /></button>
               </div>
             ))}
           </div>
@@ -72,7 +72,7 @@ export default function SpecialsPage() {
           <h2 className="font-semibold text-ink-900">Choisir dans votre menu</h2>
           {dishes.length > 6 && (
             <div className="relative w-44 sm:w-60">
-              <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-300" />
+              <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
               <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher…" className="input-field !py-2 !pl-9" />
             </div>
           )}
@@ -86,18 +86,18 @@ export default function SpecialsPage() {
               if (!catDishes.length) return null;
               return (
                 <div key={cat.id}>
-                  <p className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-2 px-1">{cat.name}</p>
+                  <p className="text-xs font-semibold text-ink-500 uppercase tracking-wider mb-2 px-1">{cat.name}</p>
                   <div className="grid sm:grid-cols-2 gap-2">
                     {catDishes.map(dish => {
                       const already = dailySpecials.some(s => s.name === dish.name);
                       return (
                         <button key={dish.id} onClick={() => addFromDish(dish)} disabled={already || busy === 'd' + dish.id}
                           className={'flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all ' + (already ? 'bg-emerald-50 border-emerald-200 cursor-default' : 'bg-white border-ink-100 hover:border-amber-300 active:scale-[0.99]')}>
-                          {dish.image_url ? <img src={dish.image_url} alt="" className="w-11 h-11 rounded-lg object-cover flex-shrink-0" /> : <span className="w-11 h-11 rounded-lg bg-ink-50 text-ink-300 flex items-center justify-center flex-shrink-0"><Icon name="utensils" size={18} /></span>}
-                          <div className="flex-1 min-w-0"><p className="font-medium text-sm text-ink-900 truncate">{dish.name}</p><p className="text-xs text-ink-400">{dish.price?.toLocaleString() || 0} F</p></div>
+                          {dish.image_url ? <img src={dish.image_url} alt="" className="w-11 h-11 rounded-lg object-cover flex-shrink-0" /> : <span className="w-11 h-11 rounded-lg bg-ink-50 text-ink-500 flex items-center justify-center flex-shrink-0"><Icon name="utensils" size={18} /></span>}
+                          <div className="flex-1 min-w-0"><p className="font-medium text-sm text-ink-900 truncate">{dish.name}</p><p className="text-xs text-ink-500">{dish.price?.toLocaleString() || 0} F</p></div>
                           {already
-                            ? <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1 flex-shrink-0"><Icon name="check" size={14} strokeWidth={3} /> Ajouté</span>
-                            : <span className="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center flex-shrink-0"><Icon name="plus" size={16} /></span>}
+                            ? <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1 flex-shrink-0"><Icon name="check" size={14} strokeWidth={3} /> Ajouté</span>
+                            : <span className="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center flex-shrink-0"><Icon name="plus" size={16} /></span>}
                         </button>
                       );
                     })}
@@ -112,7 +112,7 @@ export default function SpecialsPage() {
       {/* Plat spécial hors menu */}
       <form onSubmit={addCustom} className="panel p-4 sm:p-5">
         <h2 className="font-semibold text-ink-900">Créer un plat spécial</h2>
-        <p className="text-sm text-ink-400 mb-3">Pour un plat qui n&apos;est pas dans votre menu habituel.</p>
+        <p className="text-sm text-ink-500 mb-3">Pour un plat qui n&apos;est pas dans votre menu habituel.</p>
         <div className="grid grid-cols-3 gap-2 mb-2">
           <input type="text" value={specialForm.name} onChange={e => setSpecialForm({ ...specialForm, name: e.target.value })} placeholder="Nom du plat" className="input-field col-span-2" />
           <input type="number" inputMode="numeric" min="0" value={specialForm.price} onChange={e => setSpecialForm({ ...specialForm, price: e.target.value })} placeholder="Prix (F)" className="input-field" />

@@ -70,15 +70,15 @@ export default function HotelStats() {
           </div>
           <div className="panel p-5">
             <h2 className="font-semibold mb-4">{L('Derniers avis', 'Latest reviews')}</h2>
-            {s.reviews.length === 0 ? <p className="text-sm text-ink-400">{L('Aucun avis sur cette période.', 'No reviews for this period.')}</p> : (
+            {s.reviews.length === 0 ? <p className="text-sm text-ink-500">{L('Aucun avis sur cette période.', 'No reviews for this period.')}</p> : (
               <ul className="divide-y divide-ink-100">
                 {s.reviews.map(r => (
                   <li key={r.id} className="py-3 flex gap-3">
-                    <span className="flex gap-0.5 text-gold-500 flex-shrink-0 pt-0.5">{[1, 2, 3, 4, 5].map(i => <Icon key={i} name="star" size={14} className={i <= r.rating ? 'fill-current' : 'text-ink-200'} />)}</span>
+                    <span className="flex gap-0.5 text-gold-700 flex-shrink-0 pt-0.5">{[1, 2, 3, 4, 5].map(i => <Icon key={i} name="star" size={14} className={i <= r.rating ? 'fill-current' : 'text-ink-200'} />)}</span>
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-ink-900">{r.title} · {L('chambre', 'room')} {r.room_number}</p>
                       {r.rating_comment && <p className="text-sm text-ink-600">« {r.rating_comment} »</p>}
-                      <p className="text-xs text-ink-400">{ago(r.rated_at, lang)}</p>
+                      <p className="text-xs text-ink-500">{ago(r.rated_at, lang)}</p>
                     </div>
                   </li>
                 ))}

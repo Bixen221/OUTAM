@@ -106,7 +106,7 @@ export default function HotelRooms() {
         {hotelQr ? <img src={hotelQr} alt="" className="w-20 h-20 rounded-lg border border-ink-100" /> : <div className="skeleton w-20 h-20" />}
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-ink-900">{L("QR code unique de l'hôtel", 'Hotel-wide QR code')}</p>
-          <p className="text-sm text-ink-400">{L('Le client y saisit son numéro de chambre, qui doit exister et être active.', 'Guests type their room number, which must exist and be active.')}</p>
+          <p className="text-sm text-ink-500">{L('Le client y saisit son numéro de chambre, qui doit exister et être active.', 'Guests type their room number, which must exist and be active.')}</p>
         </div>
         <button onClick={() => show()} className="btn-ghost"><Icon name="qr" size={16} /> {L('Voir', 'View')}</button>
       </div>
@@ -117,21 +117,21 @@ export default function HotelRooms() {
       ) : (
         <>
         <div className="relative mb-3 sm:max-w-xs">
-          <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+          <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
           <input className="input-field !pl-9" value={q} onChange={e => setQ(e.target.value)} placeholder={L('Trouver une chambre (ex : 104)', 'Find a room (e.g. 104)')} aria-label={L('Rechercher une chambre', 'Search a room')} inputMode="search" />
         </div>
-        {shown.length === 0 && <p className="text-sm text-ink-400 mb-3">{L('Aucune chambre ne correspond à « ', 'No room matches "') + q + L(' ».', '".')}</p>}
+        {shown.length === 0 && <p className="text-sm text-ink-500 mb-3">{L('Aucune chambre ne correspond à « ', 'No room matches "') + q + L(' ».', '".')}</p>}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map(r => (
             <div key={r.id} className={'panel px-4 py-3 flex items-center gap-3 ' + (r.active ? '' : 'opacity-60')}>
               <span className="w-11 h-11 rounded-xl bg-ink-900 text-gold-400 font-display font-bold flex items-center justify-center text-sm flex-shrink-0">{r.number}</span>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-ink-900 truncate">{L('Chambre', 'Room')} {r.number}</p>
-                <p className="text-xs text-ink-400">{r.active ? L('Active', 'Active') : L('Désactivée : QR code inactif', 'Disabled: QR code inactive')}</p>
+                <p className="text-xs text-ink-500">{r.active ? L('Active', 'Active') : L('Désactivée : QR code inactif', 'Disabled: QR code inactive')}</p>
               </div>
               <button onClick={() => show(r)} className="btn-icon" aria-label={L('Voir le QR code', 'View QR code')}><Icon name="qr" size={18} /></button>
               <Toggle on={r.active} onChange={() => toggle(r)} label={L('Chambre active', 'Room active')} />
-              <button onClick={() => remove(r)} className="btn-icon hover:!text-red-600" aria-label={L('Supprimer', 'Delete')}><Icon name="trash" size={17} /></button>
+              <button onClick={() => remove(r)} className="btn-icon hover:!text-red-700" aria-label={L('Supprimer', 'Delete')}><Icon name="trash" size={17} /></button>
             </div>
           ))}
         </div>
@@ -153,7 +153,7 @@ export default function HotelRooms() {
         {preview && (
           <div className="text-center space-y-4">
             <img src={preview.img} alt="QR" className="w-64 h-64 mx-auto rounded-xl border border-ink-100" />
-            <p className="text-xs text-ink-400 break-all">{preview.url}</p>
+            <p className="text-xs text-ink-500 break-all">{preview.url}</p>
             <div className="flex gap-2 justify-center">
               <a href={preview.img} download={'qr-' + preview.title.replace(/\s+/g, '-').toLowerCase() + '.png'} className="btn-primary"><Icon name="download" size={16} /> PNG</a>
               <a href={preview.url} target="_blank" rel="noreferrer" className="btn-ghost"><Icon name="external" size={16} /> {L('Tester', 'Test')}</a>

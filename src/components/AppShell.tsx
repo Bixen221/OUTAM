@@ -46,7 +46,7 @@ export default function AppShell({ nav, root, tag, identity, sidebarFooter, topA
               <Link
                 key={item.href}
                 href={item.href}
-                className={'group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ' + (active ? 'bg-white/10 text-white' : 'text-white/55 hover:text-white hover:bg-white/5')}
+                className={'group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ' + (active ? 'bg-white/10 text-white' : 'text-white/70 hover:text-white hover:bg-white/5')}
               >
                 <span className={'w-1 h-5 rounded-full -ml-1 transition-all ' + (active ? 'bg-gold-400' : 'bg-transparent')} />
                 <Icon name={item.icon} size={18} className={active ? 'text-gold-400' : ''} />
@@ -64,7 +64,7 @@ export default function AppShell({ nav, root, tag, identity, sidebarFooter, topA
         <div className="h-14 px-4 flex items-center justify-between gap-3">
           <Link href={root} className="flex items-center gap-2 min-w-0">
             <span className="w-9 h-9 rounded-xl bg-ink-950 flex items-center justify-center flex-shrink-0"><img src="/icon.png" alt="Outam" className="w-7 h-7 object-contain" /></span>
-            <span className="font-display font-extrabold tracking-[0.16em] text-sm text-ink-900">OUT<span className="text-gold-500">AM</span></span>
+            <span className="font-display font-extrabold tracking-[0.16em] text-sm text-ink-900">OUT<span className="text-gold-700">AM</span></span>
             {tag}
           </Link>
           <div className="flex items-center gap-1">{topActions}</div>
@@ -84,8 +84,8 @@ export default function AppShell({ nav, root, tag, identity, sidebarFooter, topA
           {nav.map(item => {
             const active = isActive(pathname, item.href, root);
             return (
-              <Link key={item.href} href={item.href} className={'relative flex-1 flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-medium transition-colors ' + (active ? 'text-ink-900' : 'text-ink-400')}>
-                <span className={'absolute top-0 h-[3px] w-8 rounded-b-full transition-all ' + (active ? 'bg-gold-400' : 'bg-transparent')} />
+              <Link aria-current={active ? 'page' : undefined} key={item.href} href={item.href} className={'relative flex-1 flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-medium transition-colors ' + (active ? 'text-ink-950 font-semibold' : 'text-ink-500')}>
+                <span className={'absolute top-0 h-[3px] w-8 rounded-b-full transition-all ' + (active ? 'bg-ink-950' : 'bg-transparent')} />
                 <span className="relative">
                   <Icon name={item.icon} size={22} strokeWidth={active ? 2.2 : 1.8} />
                   {!!item.badge && <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-gold-400 text-ink-950 text-[9px] font-bold flex items-center justify-center">{item.badge}</span>}

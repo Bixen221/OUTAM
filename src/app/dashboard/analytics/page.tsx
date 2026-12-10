@@ -68,7 +68,7 @@ export default function Analytics() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <StatCard label="Aujourd'hui" value={loading ? '…' : scansToday} icon="scan" tone="gold" hint={scansYesterday > 0 ? (scansToday >= scansYesterday ? '↑' : '↓') + ' vs hier (' + scansYesterday + ')' : 'Hier : ' + scansYesterday} />
-        <StatCard label="Cette semaine" value={loading ? '…' : scansWeek} icon="calendar" tone="blue" hint={<span className={growth >= 0 ? 'text-emerald-600' : 'text-red-500'}>{growth >= 0 ? '↑' : '↓'} {Math.abs(growth)}% vs sem. préc.</span>} />
+        <StatCard label="Cette semaine" value={loading ? '…' : scansWeek} icon="calendar" tone="blue" hint={<span className={growth >= 0 ? 'text-emerald-700' : 'text-red-700'}>{growth >= 0 ? '↑' : '↓'} {Math.abs(growth)}% vs sem. préc.</span>} />
         <StatCard label="Ce mois" value={loading ? '…' : scansMonth} icon="trend" tone="violet" hint={'~' + Math.round(scansMonth / 30) + '/jour en moyenne'} />
         <StatCard label="Total" value={loading ? '…' : scans.length} icon="chart" tone="ink" hint="Depuis le début" />
       </div>
@@ -79,9 +79,9 @@ export default function Analytics() {
           <div className="flex items-end gap-[3px] h-40">
             {dailyData.map((d, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-                {days <= 14 && <span className="text-[9px] text-ink-400 font-medium">{d.count > 0 ? d.count : ''}</span>}
-                <div className="w-full rounded-t-md transition-all duration-300" title={d.label + ' : ' + d.count} style={{ height: Math.max((d.count / maxDaily) * 120, 3) + 'px', background: d.key === today ? '#E0CD57' : d.count > 0 ? '#12110F' : '#ECEAE4' }} />
-                <span className="text-[8px] text-ink-400 whitespace-nowrap">{days <= 7 ? d.label : (i % Math.ceil(days / 6) === 0 ? d.label : '')}</span>
+                {days <= 14 && <span className="text-[9px] text-ink-500 font-medium">{d.count > 0 ? d.count : ''}</span>}
+                <div className="w-full rounded-t-md transition-all duration-300" title={d.label + ' : ' + d.count} style={{ height: Math.max((d.count / maxDaily) * 120, 3) + 'px', background: d.key === today ? '#9E853A' : d.count > 0 ? '#12110F' : '#ECEAE4' }} />
+                <span className="text-[8px] text-ink-500 whitespace-nowrap">{days <= 7 ? d.label : (i % Math.ceil(days / 6) === 0 ? d.label : '')}</span>
               </div>
             ))}
           </div>
@@ -95,8 +95,8 @@ export default function Analytics() {
           <div className="flex items-end gap-[2px] h-40">
             {hourlyData.map((count, h) => (
               <div key={h} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-                <div className="w-full rounded-t-sm" title={h + 'h : ' + count} style={{ height: Math.max((count / maxHourly) * 120, 2) + 'px', background: h === peakHour ? '#E0CD57' : count > 0 ? '#615C51' : '#ECEAE4' }} />
-                <span className="text-[8px] text-ink-400">{h % 6 === 0 ? h + 'h' : ''}</span>
+                <div className="w-full rounded-t-sm" title={h + 'h : ' + count} style={{ height: Math.max((count / maxHourly) * 120, 2) + 'px', background: h === peakHour ? '#9E853A' : count > 0 ? '#615C51' : '#ECEAE4' }} />
+                <span className="text-[8px] text-ink-500">{h % 6 === 0 ? h + 'h' : ''}</span>
               </div>
             ))}
           </div>
@@ -110,9 +110,9 @@ export default function Analytics() {
             const pct = Math.round((n / maxWeekday) * 100);
             return (
               <div key={day} className="text-center">
-                <div className="h-24 flex items-end justify-center mb-2"><div className="w-full max-w-[40px] rounded-t-lg" style={{ height: Math.max(pct, 5) + '%', background: pct === 100 ? '#E0CD57' : '#12110F' }} /></div>
+                <div className="h-24 flex items-end justify-center mb-2"><div className="w-full max-w-[40px] rounded-t-lg" style={{ height: Math.max(pct, 5) + '%', background: pct === 100 ? '#9E853A' : '#12110F' }} /></div>
                 <p className="text-xs font-medium text-ink-500">{day}</p>
-                <p className="text-[10px] text-ink-400">{n}</p>
+                <p className="text-[10px] text-ink-500">{n}</p>
               </div>
             );
           })}
@@ -122,17 +122,17 @@ export default function Analytics() {
       <div className="grid lg:grid-cols-2 gap-4">
         <div className="panel p-5">
           <h3 className="font-semibold text-sm text-ink-900 mb-4">Plats les plus populaires</h3>
-          {sortedDishes.length === 0 ? <p className="text-ink-400 text-sm py-4 text-center">Aucun plat</p> : (
+          {sortedDishes.length === 0 ? <p className="text-ink-500 text-sm py-4 text-center">Aucun plat</p> : (
             <div className="space-y-3">
               {sortedDishes.slice(0, 8).map((dish, i) => {
                 const cat = categories.find(c => c.id === dish.category_id);
                 const pct = Math.round((dish.views / sortedDishes[0].views) * 100);
                 return (
                   <div key={dish.id} className="flex items-center gap-3">
-                    <span className={'w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ' + (i < 3 ? 'text-white' : 'text-ink-400 bg-ink-100')} style={i < 3 ? { background: ['#E0CD57', '#9CA3AF', '#CD7F32'][i] } : {}}>{i + 1}</span>
+                    <span className={'w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ' + (i < 3 ? 'text-ink-950' : 'text-ink-500 bg-ink-100')} style={i < 3 ? { background: ['#E0CD57', '#9CA3AF', '#CD7F32'][i] } : {}}>{i + 1}</span>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2"><span className="font-medium text-sm truncate">{dish.name}</span>{cat && <span className="text-[10px] px-1.5 py-0.5 rounded bg-ink-100 text-ink-400 flex-shrink-0">{cat.name}</span>}</div>
-                      <div className="mt-1 h-1.5 bg-ink-100 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: pct + '%', background: i === 0 ? '#E0CD57' : '#12110F' }} /></div>
+                      <div className="flex items-center gap-2"><span className="font-medium text-sm truncate">{dish.name}</span>{cat && <span className="text-[10px] px-1.5 py-0.5 rounded bg-ink-100 text-ink-500 flex-shrink-0">{cat.name}</span>}</div>
+                      <div className="mt-1 h-1.5 bg-ink-100 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: pct + '%', background: i === 0 ? '#9E853A' : '#12110F' }} /></div>
                     </div>
                     <span className="text-xs font-semibold text-ink-500">{dish.views}</span>
                   </div>
@@ -144,7 +144,7 @@ export default function Analytics() {
 
         <div className="panel p-5">
           <h3 className="font-semibold text-sm text-ink-900 mb-4">Populaires par catégorie</h3>
-          {categories.length === 0 ? <p className="text-ink-400 text-sm py-4 text-center">Aucune catégorie</p> : (
+          {categories.length === 0 ? <p className="text-ink-500 text-sm py-4 text-center">Aucune catégorie</p> : (
             <div className="space-y-5">
               {categories.map(cat => {
                 const catDishes = sortedDishes.filter(d => d.category_id === cat.id);
@@ -152,12 +152,12 @@ export default function Analytics() {
                 const totalCat = catDishes.reduce((a, d) => a + d.views, 0);
                 return (
                   <div key={cat.id}>
-                    <div className="flex items-center justify-between mb-2"><span className="font-semibold text-xs uppercase tracking-wider text-ink-400">{cat.name}</span><span className="badge bg-ink-100 text-ink-500">{totalCat} vues</span></div>
+                    <div className="flex items-center justify-between mb-2"><span className="font-semibold text-xs uppercase tracking-wider text-ink-500">{cat.name}</span><span className="badge bg-ink-100 text-ink-500">{totalCat} vues</span></div>
                     <div className="space-y-1">
                       {catDishes.slice(0, 3).map((dish, i) => (
                         <div key={dish.id} className="flex items-center justify-between py-1">
                           <div className="flex items-center gap-2 min-w-0"><span className="text-xs">{['🥇', '🥈', '🥉'][i]}</span><span className="text-sm truncate">{dish.name}</span></div>
-                          <span className="text-xs text-ink-400 flex-shrink-0">{dish.views} vues</span>
+                          <span className="text-xs text-ink-500 flex-shrink-0">{dish.views} vues</span>
                         </div>
                       ))}
                     </div>

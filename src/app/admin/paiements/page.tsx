@@ -70,9 +70,9 @@ export default function AdminPayments() {
       {error && <div className="panel p-4 mb-4 text-sm text-red-700">Lecture impossible : {error}. Le SQL 20261214_payments.sql a-t-il été lancé&nbsp;?</div>}
 
       <div className="grid grid-cols-3 gap-3 mb-5">
-        <div className="panel p-4"><p className="text-xs text-ink-400">Ce mois-ci</p><p className="text-lg font-bold">{totalMonth.toLocaleString('fr-FR')} F</p></div>
-        <div className="panel p-4"><p className="text-xs text-ink-400">Total encaissé</p><p className="text-lg font-bold">{total.toLocaleString('fr-FR')} F</p></div>
-        <div className="panel p-4"><p className="text-xs text-ink-400">Clients payés</p><p className="text-lg font-bold">{paid.length}</p></div>
+        <div className="panel p-4"><p className="text-xs text-ink-500">Ce mois-ci</p><p className="text-lg font-bold">{totalMonth.toLocaleString('fr-FR')} F</p></div>
+        <div className="panel p-4"><p className="text-xs text-ink-500">Total encaissé</p><p className="text-lg font-bold">{total.toLocaleString('fr-FR')} F</p></div>
+        <div className="panel p-4"><p className="text-xs text-ink-500">Clients payés</p><p className="text-lg font-bold">{paid.length}</p></div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -100,18 +100,18 @@ export default function AdminPayments() {
                     {t?.name || 'Client supprimé'}
                     {p.mode === 'test' && <span className="badge bg-ink-100 text-ink-500 ml-2 !text-[10px]">TEST</span>}
                   </p>
-                  <p className="text-xs text-ink-400">
+                  <p className="text-xs text-ink-500">
                     {p.kind === 'restaurant' ? 'Restaurant' : 'Hôtel'} · {PLAN[p.plan] || p.plan}
                     {t?.city ? ' · ' + t.city : ''}{t?.phone ? ' · ' + t.phone : ''}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold">{p.amount.toLocaleString('fr-FR')} F</p>
-                  <p className="text-xs text-ink-400">{means ? means + ' · ' : ''}{fmt(p.paid_at || p.created_at)}</p>
+                  <p className="text-xs text-ink-500">{means ? means + ' · ' : ''}{fmt(p.paid_at || p.created_at)}</p>
                 </div>
                 <div className="w-full sm:w-auto flex items-center gap-2 sm:flex-col sm:items-end">
                   <span className={'badge ' + st.cls}>{st.label}</span>
-                  {p.period_end && <span className="text-[11px] text-ink-400">jusqu’au {new Date(p.period_end).toLocaleDateString('fr-FR')}</span>}
+                  {p.period_end && <span className="text-[11px] text-ink-500">jusqu’au {new Date(p.period_end).toLocaleDateString('fr-FR')}</span>}
                 </div>
               </div>
             );

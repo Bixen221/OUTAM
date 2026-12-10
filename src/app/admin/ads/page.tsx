@@ -150,9 +150,9 @@ export default function AdminAds() {
               <div key={ad.id} className={'panel overflow-hidden flex flex-col ' + (!live ? 'opacity-70' : '')}>
                 <div className="relative aspect-[2/1] bg-ink-50">
                   {first ? (isVideo ? <video src={first} className="w-full h-full object-cover" muted playsInline /> : <img src={first} alt="" className="w-full h-full object-cover" />)
-                    : <div className="w-full h-full flex items-center justify-center text-ink-300"><Icon name="megaphone" size={32} /></div>}
+                    : <div className="w-full h-full flex items-center justify-center text-ink-500"><Icon name="megaphone" size={32} /></div>}
                   <div className="absolute top-2 left-2 flex gap-1.5">
-                    <span className={'badge ' + (live ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white')}>{live ? 'Active' : expired ? 'Expirée' : 'Inactive'}</span>
+                    <span className={'badge ' + (live ? 'bg-emerald-700 text-white' : 'bg-red-700 text-white')}>{live ? 'Active' : expired ? 'Expirée' : 'Inactive'}</span>
                     {imgs.length > 1 && <span className="badge bg-ink-950/70 text-white">{imgs.length} images</span>}
                   </div>
                 </div>
@@ -161,8 +161,8 @@ export default function AdminAds() {
                     <div className="min-w-0"><h3 className="font-semibold text-ink-900">{ad.title}</h3><p className="text-xs text-ink-500">{ad.advertiser_name} · {TYPE_LABELS[ad.advertiser_type] || ad.advertiser_type}</p></div>
                     <span className="badge bg-ink-100 text-ink-600 flex-shrink-0">P{ad.priority || 0}{imgs.length > 1 ? ' · ' + (ad.slide_seconds || 2) + ' s' : ''}</span>
                   </div>
-                  {ad.description && <p className="text-xs text-ink-400 mt-1.5 line-clamp-2">{ad.description}</p>}
-                  <div className="flex items-center gap-3 mt-2 text-[11px] text-ink-400 flex-wrap">
+                  {ad.description && <p className="text-xs text-ink-500 mt-1.5 line-clamp-2">{ad.description}</p>}
+                  <div className="flex items-center gap-3 mt-2 text-[11px] text-ink-500 flex-wrap">
                     <span className="flex items-center gap-1"><Icon name="eye" size={12} /> {impByAd[ad.id] || 0} impressions</span>
                     <span>{ad.monthly_price?.toLocaleString() || 0} F/mois</span>
                     {ad.expires_at && <span>Expire le {new Date(ad.expires_at).toLocaleDateString('fr-FR')}</span>}
@@ -170,7 +170,7 @@ export default function AdminAds() {
                   <div className="flex items-center gap-2 mt-auto pt-3">
                     <button onClick={() => toggleAd(ad.id, ad.is_active)} className={'flex-1 text-xs font-semibold px-3 py-2 rounded-xl transition-colors ' + (ad.is_active ? 'bg-ink-100 text-ink-600 hover:bg-ink-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100')}>{ad.is_active ? 'Désactiver' : 'Activer'}</button>
                     <button onClick={() => openEdit(ad)} className="btn-icon border border-ink-200" aria-label="Modifier"><Icon name="edit" size={15} /></button>
-                    <button onClick={() => deleteAd(ad.id)} className="btn-icon border border-ink-200 hover:!text-red-600 hover:!bg-red-50 hover:!border-red-200" aria-label="Supprimer"><Icon name="trash" size={15} /></button>
+                    <button onClick={() => deleteAd(ad.id)} className="btn-icon border border-ink-200 hover:!text-red-700 hover:!bg-red-50 hover:!border-red-200" aria-label="Supprimer"><Icon name="trash" size={15} /></button>
                   </div>
                 </div>
               </div>
@@ -195,13 +195,13 @@ export default function AdminAds() {
               <input type="range" min="1" max="10" step="0.5" value={form.slide_seconds} onChange={e => setForm({ ...form, slide_seconds: e.target.value })} className="flex-1 accent-ink-900" />
               <input type="number" inputMode="decimal" min="1" max="30" step="0.5" value={form.slide_seconds} onChange={e => setForm({ ...form, slide_seconds: e.target.value })} className="input-field !w-20 text-center" />
             </div>
-            <p className="text-[11px] text-ink-400 mt-1">Utilisé quand la pub a plusieurs images. 2 s par défaut.</p>
+            <p className="text-[11px] text-ink-500 mt-1">Utilisé quand la pub a plusieurs images. 2 s par défaut.</p>
           </div>
           <div><label className="field-label">Priorité (0-10)</label><input type="number" inputMode="numeric" min="0" max="10" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })} className="input-field" /></div>
           <div>
             <label className="field-label">Images (3 max) ou vidéo courte</label>
             <input type="file" accept="image/*,video/mp4" multiple onChange={onFiles} className="input-field !py-2.5" />
-            <p className="text-[11px] text-ink-400 mt-1">Images : 1200×600 px (ratio 2:1), JPG/PNG, 2 Mo max · Vidéo : MP4, 10 s max, 5 Mo max</p>
+            <p className="text-[11px] text-ink-500 mt-1">Images : 1200×600 px (ratio 2:1), JPG/PNG, 2 Mo max · Vidéo : MP4, 10 s max, 5 Mo max</p>
             {imageFiles.length > 0 && <p className="text-[11px] text-emerald-700 mt-1">{imageFiles.length} fichier(s) prêt(s) à envoyer</p>}
           </div>
         </div>

@@ -54,10 +54,10 @@ export default function HotelGuide() {
         {sections.map((s, i) => (
           <div key={i} className="panel p-4">
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-xs font-semibold text-ink-400 flex-1">{L('Section', 'Section')} {i + 1}</span>
+              <span className="text-xs font-semibold text-ink-500 flex-1">{L('Section', 'Section')} {i + 1}</span>
               <button onClick={() => move(i, -1)} className="btn-icon" aria-label={L('Monter', 'Move up')} disabled={i === 0}><Icon name="chevronRight" size={16} className="-rotate-90" /></button>
               <button onClick={() => move(i, 1)} className="btn-icon" aria-label={L('Descendre', 'Move down')} disabled={i === sections.length - 1}><Icon name="chevronRight" size={16} className="rotate-90" /></button>
-              <button onClick={() => setSections(x => x.filter((_, j) => j !== i))} className="btn-icon hover:!text-red-600" aria-label={L('Supprimer', 'Delete')}><Icon name="trash" size={16} /></button>
+              <button onClick={() => setSections(x => x.filter((_, j) => j !== i))} className="btn-icon hover:!text-red-700" aria-label={L('Supprimer', 'Delete')}><Icon name="trash" size={16} /></button>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div><label className="field-label">{L('Titre (français)', 'Title (French)')}</label><input className="input-field" value={s.title} onChange={e => set(i, 'title', e.target.value)} maxLength={60} /></div>

@@ -61,9 +61,9 @@ export default function AdminAnalytics() {
           <div className="flex items-end gap-[3px] h-40">
             {dailyData.map((d, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-                {days <= 14 && <span className="text-[9px] text-ink-400 font-medium">{d.count > 0 ? d.count : ''}</span>}
-                <div className="w-full rounded-t-md" title={d.label + ' : ' + d.count} style={{ height: Math.max((d.count / maxDaily) * 120, 3) + 'px', background: d.key === today ? '#E0CD57' : d.count > 0 ? '#12110F' : '#ECEAE4' }} />
-                <span className="text-[8px] text-ink-400 whitespace-nowrap">{days <= 7 ? d.label : (i % Math.ceil(days / 6) === 0 ? d.label : '')}</span>
+                {days <= 14 && <span className="text-[9px] text-ink-500 font-medium">{d.count > 0 ? d.count : ''}</span>}
+                <div className="w-full rounded-t-md" title={d.label + ' : ' + d.count} style={{ height: Math.max((d.count / maxDaily) * 120, 3) + 'px', background: d.key === today ? '#9E853A' : d.count > 0 ? '#12110F' : '#ECEAE4' }} />
+                <span className="text-[8px] text-ink-500 whitespace-nowrap">{days <= 7 ? d.label : (i % Math.ceil(days / 6) === 0 ? d.label : '')}</span>
               </div>
             ))}
           </div>
@@ -76,8 +76,8 @@ export default function AdminAnalytics() {
           <div className="flex items-end gap-[2px] h-40">
             {hourlyData.map((count, h) => (
               <div key={h} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-                <div className="w-full rounded-t-sm" title={h + 'h : ' + count} style={{ height: Math.max((count / maxHourly) * 120, 2) + 'px', background: h === peakHour ? '#E0CD57' : count > 0 ? '#615C51' : '#ECEAE4' }} />
-                <span className="text-[8px] text-ink-400">{h % 6 === 0 ? h + 'h' : ''}</span>
+                <div className="w-full rounded-t-sm" title={h + 'h : ' + count} style={{ height: Math.max((count / maxHourly) * 120, 2) + 'px', background: h === peakHour ? '#9E853A' : count > 0 ? '#615C51' : '#ECEAE4' }} />
+                <span className="text-[8px] text-ink-500">{h % 6 === 0 ? h + 'h' : ''}</span>
               </div>
             ))}
           </div>
@@ -91,15 +91,15 @@ export default function AdminAnalytics() {
             const pct = restoScans[0]?.totalScans > 0 ? Math.round((r.totalScans / restoScans[0].totalScans) * 100) : 0;
             return (
               <div key={r.id} className="flex items-center gap-3">
-                <span className={'w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ' + (i < 3 ? 'text-white' : 'text-ink-400 bg-ink-100')} style={i < 3 ? { background: ['#E0CD57', '#9CA3AF', '#CD7F32'][i] } : {}}>{i + 1}</span>
+                <span className={'w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ' + (i < 3 ? 'text-ink-950' : 'text-ink-500 bg-ink-100')} style={i < 3 ? { background: ['#E0CD57', '#9CA3AF', '#CD7F32'][i] } : {}}>{i + 1}</span>
                 <Avatar src={r.logo_url} name={r.name} color={r.theme_color || '#3300FF'} size={32} />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2"><span className="font-medium text-sm truncate">{r.name}</span><span className="text-[10px] px-1.5 py-0.5 rounded bg-ink-100 text-ink-400 flex-shrink-0">{r.dishCount} plats</span></div>
-                  <div className="mt-1 h-1.5 bg-ink-100 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: pct + '%', background: i === 0 ? '#E0CD57' : '#12110F' }} /></div>
+                  <div className="flex items-center gap-2"><span className="font-medium text-sm truncate">{r.name}</span><span className="text-[10px] px-1.5 py-0.5 rounded bg-ink-100 text-ink-500 flex-shrink-0">{r.dishCount} plats</span></div>
+                  <div className="mt-1 h-1.5 bg-ink-100 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: pct + '%', background: i === 0 ? '#9E853A' : '#12110F' }} /></div>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <span className="text-sm font-semibold">{r.totalScans}</span>
-                  {r.todayScans > 0 && <span className="text-[10px] text-amber-600 block">+{r.todayScans} auj.</span>}
+                  {r.todayScans > 0 && <span className="text-[10px] text-amber-700 block">+{r.todayScans} auj.</span>}
                 </div>
               </div>
             );
