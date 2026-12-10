@@ -142,17 +142,17 @@ export default function AdminCatalog() {
                     <span className="badge bg-ink-100 text-ink-500">{catDishes.length}</span>
                   </button>
                   <button onClick={() => setEditCat({ ...cat })} className="btn-icon !w-8 !h-8" aria-label="Modifier la catégorie"><Icon name="edit" size={15} /></button>
-                  <button onClick={() => deleteCategory(cat.id)} className="btn-icon !w-8 !h-8 hover:!text-red-600 hover:!bg-red-50" aria-label="Supprimer la catégorie"><Icon name="trash" size={15} /></button>
+                  <button onClick={() => deleteCategory(cat.id)} className="btn-icon !w-8 !h-8 hover:!text-red-700 hover:!bg-red-50" aria-label="Supprimer la catégorie"><Icon name="trash" size={15} /></button>
                 </div>
                 {open && (
                   <div className="border-t border-ink-100 divide-y divide-ink-100">
-                    {catDishes.length === 0 && <p className="text-sm text-ink-400 py-4 text-center">Aucun plat dans cette catégorie</p>}
+                    {catDishes.length === 0 && <p className="text-sm text-ink-500 py-4 text-center">Aucun plat dans cette catégorie</p>}
                     {catDishes.map(dish => (
                       <div key={dish.id} className="flex items-center gap-3 px-4 py-3">
-                        {dish.image_url ? <img src={dish.image_url} alt="" className="w-11 h-11 rounded-lg object-cover flex-shrink-0" /> : <span className="w-11 h-11 rounded-lg bg-ink-50 text-ink-300 flex items-center justify-center flex-shrink-0"><Icon name="utensils" size={18} /></span>}
-                        <div className="flex-1 min-w-0"><p className="font-medium text-sm text-ink-900">{dish.name}</p>{dish.description && <p className="text-xs text-ink-400 truncate">{dish.description}</p>}</div>
+                        {dish.image_url ? <img src={dish.image_url} alt="" className="w-11 h-11 rounded-lg object-cover flex-shrink-0" /> : <span className="w-11 h-11 rounded-lg bg-ink-50 text-ink-500 flex items-center justify-center flex-shrink-0"><Icon name="utensils" size={18} /></span>}
+                        <div className="flex-1 min-w-0"><p className="font-medium text-sm text-ink-900">{dish.name}</p>{dish.description && <p className="text-xs text-ink-500 truncate">{dish.description}</p>}</div>
                         <button onClick={() => { setEditDish({ ...dish }); setEditDishImage(null); }} className="btn-icon !w-8 !h-8" aria-label="Modifier"><Icon name="edit" size={15} /></button>
-                        <button onClick={() => deleteDish(dish.id)} className="btn-icon !w-8 !h-8 hover:!text-red-600 hover:!bg-red-50" aria-label="Supprimer"><Icon name="trash" size={15} /></button>
+                        <button onClick={() => deleteDish(dish.id)} className="btn-icon !w-8 !h-8 hover:!text-red-700 hover:!bg-red-50" aria-label="Supprimer"><Icon name="trash" size={15} /></button>
                       </div>
                     ))}
                   </div>
@@ -215,24 +215,24 @@ export default function AdminCatalog() {
 
       {/* Corbeille */}
       <Sheet open={showTrash} onClose={() => setShowTrash(false)} title="Corbeille" subtitle={trashCount + ' élément(s) supprimé(s)'}
-        footer={trashCount > 0 ? <button onClick={emptyTrash} className="btn-ghost w-full !text-red-600 !border-red-200 hover:!bg-red-50"><Icon name="trash" size={16} /> Vider la corbeille</button> : undefined}>
-        {trashCount === 0 ? <p className="text-center text-ink-400 py-10 text-sm">La corbeille est vide</p> : (
+        footer={trashCount > 0 ? <button onClick={emptyTrash} className="btn-ghost w-full !text-red-700 !border-red-200 hover:!bg-red-50"><Icon name="trash" size={16} /> Vider la corbeille</button> : undefined}>
+        {trashCount === 0 ? <p className="text-center text-ink-500 py-10 text-sm">La corbeille est vide</p> : (
           <div className="space-y-2">
             {trashedCats.map(cat => (
               <div key={'cat-' + cat.id} className="flex items-center gap-3 p-3 rounded-xl border border-ink-100">
                 <span className="text-xl w-10 text-center">{cat.emoji}</span>
-                <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-700">{cat.name}</p><p className="text-xs text-ink-400">Catégorie · supprimée le {new Date(cat.deleted_at).toLocaleDateString('fr-FR')}</p></div>
-                <button onClick={() => restoreCategory(cat.id)} className="btn-icon !w-8 !h-8 !text-emerald-600 hover:!bg-emerald-50" aria-label="Restaurer"><Icon name="restore" size={16} /></button>
-                <button onClick={() => permanentDeleteCategory(cat.id)} className="btn-icon !w-8 !h-8 hover:!text-red-600 hover:!bg-red-50" aria-label="Supprimer définitivement"><Icon name="trash" size={16} /></button>
+                <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-700">{cat.name}</p><p className="text-xs text-ink-500">Catégorie · supprimée le {new Date(cat.deleted_at).toLocaleDateString('fr-FR')}</p></div>
+                <button onClick={() => restoreCategory(cat.id)} className="btn-icon !w-8 !h-8 !text-emerald-700 hover:!bg-emerald-50" aria-label="Restaurer"><Icon name="restore" size={16} /></button>
+                <button onClick={() => permanentDeleteCategory(cat.id)} className="btn-icon !w-8 !h-8 hover:!text-red-700 hover:!bg-red-50" aria-label="Supprimer définitivement"><Icon name="trash" size={16} /></button>
               </div>
             ))}
             {trashedDishes.map(dish => {
               const cat = [...categories, ...trashedCats].find(c => c.id === dish.category_id);
               return (
                 <div key={'dish-' + dish.id} className="flex items-center gap-3 p-3 rounded-xl border border-ink-100">
-                  <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-700">{dish.name}</p><p className="text-xs text-ink-400">{cat ? cat.name : 'Catégorie inconnue'} · supprimé le {new Date(dish.deleted_at).toLocaleDateString('fr-FR')}</p></div>
-                  <button onClick={() => restoreDish(dish.id)} className="btn-icon !w-8 !h-8 !text-emerald-600 hover:!bg-emerald-50" aria-label="Restaurer"><Icon name="restore" size={16} /></button>
-                  <button onClick={() => permanentDeleteDish(dish.id)} className="btn-icon !w-8 !h-8 hover:!text-red-600 hover:!bg-red-50" aria-label="Supprimer définitivement"><Icon name="trash" size={16} /></button>
+                  <div className="flex-1 min-w-0"><p className="font-semibold text-sm text-ink-700">{dish.name}</p><p className="text-xs text-ink-500">{cat ? cat.name : 'Catégorie inconnue'} · supprimé le {new Date(dish.deleted_at).toLocaleDateString('fr-FR')}</p></div>
+                  <button onClick={() => restoreDish(dish.id)} className="btn-icon !w-8 !h-8 !text-emerald-700 hover:!bg-emerald-50" aria-label="Restaurer"><Icon name="restore" size={16} /></button>
+                  <button onClick={() => permanentDeleteDish(dish.id)} className="btn-icon !w-8 !h-8 hover:!text-red-700 hover:!bg-red-50" aria-label="Supprimer définitivement"><Icon name="trash" size={16} /></button>
                 </div>
               );
             })}

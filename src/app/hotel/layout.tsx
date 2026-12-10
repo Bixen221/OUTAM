@@ -48,7 +48,7 @@ function Shell({ children }: { children: ReactNode }) {
           <Avatar src={hotel.logo_url} name={hotel.name} color="#E0CD57" size={40} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold truncate">{hotel.name}</p>
-            <p className={'text-[11px] ' + (open ? 'text-white/45' : 'text-red-300')}>{open ? (hotel.subscription_expires_at ? L('Abonné', 'Subscribed') : L("Période d'essai", 'Free trial')) : L('Service suspendu', 'Service suspended')}</p>
+            <p className={'text-[11px] ' + (open ? 'text-white/70' : 'text-red-300')}>{open ? (hotel.subscription_expires_at ? L('Abonné', 'Subscribed') : L("Période d'essai", 'Free trial')) : L('Service suspendu', 'Service suspended')}</p>
           </div>
         </div>
       )}
@@ -58,7 +58,7 @@ function Shell({ children }: { children: ReactNode }) {
           <SpaceSwitch to="restaurant" label={L('Mon espace restaurant', 'My restaurant space')} />
           <Link href={guestHref} target="_blank" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5"><Icon name="external" size={18} /> {L('Voir la page client', 'View guest page')}</Link>
           <LangSwitchRow />
-          <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/50 hover:text-red-300 hover:bg-white/5"><Icon name="logout" size={18} /> {L('Se déconnecter', 'Log out')}</button>
+          <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-red-300 hover:bg-white/5"><Icon name="logout" size={18} /> {L('Se déconnecter', 'Log out')}</button>
         </div>
       }
       topActions={

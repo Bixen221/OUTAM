@@ -72,7 +72,7 @@ function Leads() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-sm">
                   <span className="text-ink-700">{l.contact_name}</span>
                   <a href={'tel:' + l.phone.replace(/\s/g, '')} className="inline-flex items-center gap-1.5 font-medium text-ink-900 underline underline-offset-2"><Icon name="phone" size={14} />{l.phone}</a>
-                  <span className="text-ink-400">{new Date(l.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                  <span className="text-ink-500">{new Date(l.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-ink-100">
                   <label className="sr-only" htmlFor={'st-' + l.id}>Statut</label>
@@ -184,10 +184,10 @@ function Clients() {
                   <a href={'/h/' + h.slug} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-ink-500 underline underline-offset-2"><Icon name="external" size={14} />Page client</a>
                 </div>
                 <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-sm">
-                  <div><dt className="text-xs text-ink-400">Inscrit le</dt><dd className="font-medium">{fmtDate(h.created_at)}</dd></div>
-                  <div><dt className="text-xs text-ink-400">Fin de l’essai</dt><dd className="font-medium">{fmtDate(h.trial_ends_at)}</dd></div>
-                  <div><dt className="text-xs text-ink-400">Abonné jusqu’au</dt><dd className="font-medium">{fmtDate(h.subscription_expires_at)}</dd></div>
-                  <div><dt className="text-xs text-ink-400">Demandes (30 j)</dt><dd className="font-medium">{h.requests_30d}{h.last_request_at ? <span className="text-ink-400 font-normal"> · dernière le {fmtDate(h.last_request_at)}</span> : null}</dd></div>
+                  <div><dt className="text-xs text-ink-500">Inscrit le</dt><dd className="font-medium">{fmtDate(h.created_at)}</dd></div>
+                  <div><dt className="text-xs text-ink-500">Fin de l’essai</dt><dd className="font-medium">{fmtDate(h.trial_ends_at)}</dd></div>
+                  <div><dt className="text-xs text-ink-500">Abonné jusqu’au</dt><dd className="font-medium">{fmtDate(h.subscription_expires_at)}</dd></div>
+                  <div><dt className="text-xs text-ink-500">Demandes (30 j)</dt><dd className="font-medium">{h.requests_30d}{h.last_request_at ? <span className="text-ink-500 font-normal"> · dernière le {fmtDate(h.last_request_at)}</span> : null}</dd></div>
                 </dl>
                 {tooSmall && <p className="text-sm text-amber-800 bg-amber-50 rounded-xl px-3 py-2 mt-3">{h.rooms} chambres : la formule {plan.label} va jusqu’à {plan.max}. Passez-le à la formule supérieure.</p>}
                 <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-ink-100">

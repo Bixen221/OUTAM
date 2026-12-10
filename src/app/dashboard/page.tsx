@@ -69,7 +69,7 @@ export default function DashboardHome() {
       {/* En-tête */}
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm text-ink-400">{hello} 👋</p>
+          <p className="text-sm text-ink-500">{hello} 👋</p>
           <h1 className="font-display text-2xl sm:text-[28px] font-bold text-ink-900 leading-tight truncate">{restaurant?.name}</h1>
         </div>
         <Link href={'/menu/' + restaurant?.slug} target="_blank" className="btn-ghost hidden sm:inline-flex"><Icon name="eye" size={16} /> Voir mon menu</Link>
@@ -90,18 +90,18 @@ export default function DashboardHome() {
             <h2 className="font-semibold text-ink-900">Bienvenue sur Outam !</h2>
             <span className="text-xs font-semibold text-ink-500">{doneCount}/4</span>
           </div>
-          <p className="text-sm text-ink-400 mb-3">Suivez ces étapes pour configurer votre menu digital.</p>
+          <p className="text-sm text-ink-500 mb-3">Suivez ces étapes pour configurer votre menu digital.</p>
           <div className="h-1.5 bg-ink-100 rounded-full overflow-hidden mb-4"><div className="h-full bg-gold-400 rounded-full transition-all" style={{ width: (doneCount / 4) * 100 + '%' }} /></div>
           <div className="space-y-1">
             {steps.map((s, i) => (
               <div key={i} className="flex items-center gap-3 py-2">
-                <span className={'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ' + (s.done ? 'bg-emerald-50 text-emerald-600' : 'bg-ink-100 text-ink-500')}>
+                <span className={'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ' + (s.done ? 'bg-emerald-50 text-emerald-700' : 'bg-ink-100 text-ink-500')}>
                   {s.done ? <Icon name="check" size={14} strokeWidth={3} /> : i + 1}
                 </span>
-                <span className={'text-sm flex-1 ' + (s.done ? 'line-through text-ink-300' : 'text-ink-700 font-medium')}>{s.label}</span>
+                <span className={'text-sm flex-1 ' + (s.done ? 'line-through text-ink-500' : 'text-ink-700 font-medium')}>{s.label}</span>
                 {!s.done && (s.href.startsWith('#')
-                  ? <a href={s.href} className="text-xs font-semibold text-gold-600 hover:underline flex-shrink-0">{s.cta}</a>
-                  : <Link href={s.href} className="text-xs font-semibold text-gold-600 hover:underline flex-shrink-0">{s.cta}</Link>)}
+                  ? <a href={s.href} className="text-xs font-semibold text-ink-900 underline decoration-gold-600 decoration-2 underline-offset-2 hover:decoration-ink-900 flex-shrink-0">{s.cta}</a>
+                  : <Link href={s.href} className="text-xs font-semibold text-ink-900 underline decoration-gold-600 decoration-2 underline-offset-2 hover:decoration-ink-900 flex-shrink-0">{s.cta}</Link>)}
               </div>
             ))}
           </div>
@@ -128,7 +128,7 @@ export default function DashboardHome() {
                 <a href={qrUrl || undefined} download={'qr-' + restaurant?.slug + '.png'} className={'btn-ghost ' + (!qrUrl ? 'pointer-events-none opacity-50' : '')}><Icon name="download" size={16} /> Télécharger le QR</a>
                 <button onClick={share} className="btn-ghost"><Icon name="share" size={16} /> Partager</button>
               </div>
-              <p className="text-xs text-ink-400">Imprimez le QR code et posez-le sur vos tables : vos clients voient le menu sur leur téléphone.</p>
+              <p className="text-xs text-ink-500">Imprimez le QR code et posez-le sur vos tables : vos clients voient le menu sur leur téléphone.</p>
             </div>
           </div>
         </div>
@@ -147,28 +147,28 @@ export default function DashboardHome() {
                     { label: 'Plats du jour aujourd\'hui', n: dailySpecials.length, max: maxSpecials },
                   ].map(l => (
                     <div key={l.label}>
-                      <div className="flex justify-between text-[11px] text-white/50 mb-1"><span>{l.label}</span><span className={l.n >= l.max ? 'text-red-300 font-semibold' : ''}>{l.n}/{l.max}</span></div>
+                      <div className="flex justify-between text-[11px] text-white/70 mb-1"><span>{l.label}</span><span className={l.n >= l.max ? 'text-red-300 font-semibold' : ''}>{l.n}/{l.max}</span></div>
                       <div className="h-1 rounded-full bg-white/10 overflow-hidden"><div className={'h-full rounded-full ' + (l.n >= l.max ? 'bg-red-400' : 'bg-gold-400')} style={{ width: Math.min(100, (l.n / l.max) * 100) + '%' }} /></div>
                     </div>
                   ))}
                 </div>
                 <div className="flex items-center justify-between gap-3 mt-5">
-                  <p className="font-display font-bold text-gold-400 text-lg">{SUBSCRIPTION_PRICE_LABEL}<span className="text-xs text-white/40 font-sans font-normal"> / an</span></p>
+                  <p className="font-display font-bold text-gold-400 text-lg">{SUBSCRIPTION_PRICE_LABEL}<span className="text-xs text-white/70 font-sans font-normal"> / an</span></p>
                   <button type="button" onClick={pay} disabled={paying} className="btn-gold">{paying ? '…' : 'Payer'}</button>
                 </div>
-                <p className="text-[11px] text-white/40 mt-2">Wave, Orange Money ou carte bancaire · <a href={subscribeLink(restaurant)} target="_blank" rel="noreferrer" className="underline">Besoin d&apos;aide ?</a></p>
+                <p className="text-[11px] text-white/70 mt-2">Wave, Orange Money ou carte bancaire · <a href={subscribeLink(restaurant)} target="_blank" rel="noreferrer" className="underline">Besoin d&apos;aide ?</a></p>
               </div>
             </div>
           ) : (
             <div className="rounded-2xl p-5 bg-ink-950 text-white h-full">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2"><Icon name="crown" size={18} className="text-gold-400" /><h2 className="font-bold text-gold-400">Abonnement Outam</h2></div>
-                {restaurant?.premium_expires_at && <span className="text-[11px] text-white/40 text-right">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : "Prolonger d'un an"}</button></span>}
+                {restaurant?.premium_expires_at && <span className="text-[11px] text-white/70 text-right">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : "Prolonger d'un an"}</button></span>}
               </div>
               <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-gold-400 text-lg leading-none">{earnings?.earned_amount?.toLocaleString() || 0} F</p><p className="text-[10px] text-white/40 mt-1">Gains ce mois</p></div>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{getCommissionRate(scansCount)}%</p><p className="text-[10px] text-white/40 mt-1">Commission</p></div>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{earnings?.ad_impressions || 0}</p><p className="text-[10px] text-white/40 mt-1">Impressions</p></div>
+                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-gold-400 text-lg leading-none">{earnings?.earned_amount?.toLocaleString() || 0} F</p><p className="text-[10px] text-white/70 mt-1">Gains ce mois</p></div>
+                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{getCommissionRate(scansCount)}%</p><p className="text-[10px] text-white/70 mt-1">Commission</p></div>
+                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{earnings?.ad_impressions || 0}</p><p className="text-[10px] text-white/70 mt-1">Impressions</p></div>
               </div>
               <div className="space-y-2">
                 {[
@@ -177,12 +177,12 @@ export default function DashboardHome() {
                   { field: 'hide_branding', title: 'Masquer le branding Outam', desc: 'Retire « Menu créé avec Outam » du menu public.' },
                 ].map(o => (
                   <div key={o.field} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-white/10 px-3.5 py-3">
-                    <div className="min-w-0"><p className="text-sm font-medium">{o.title}</p><p className="text-[11px] text-white/40 mt-0.5">{o.desc}</p></div>
+                    <div className="min-w-0"><p className="text-sm font-medium">{o.title}</p><p className="text-[11px] text-white/70 mt-0.5">{o.desc}</p></div>
                     <Toggle dark on={!!restaurant?.[o.field]} onChange={() => togglePremiumOption(o.field, restaurant?.[o.field])} label={o.title} />
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-white/30 text-center mt-3">Les gains sont versés le mois suivant (N+1) par transfert mobile.</p>
+              <p className="text-[10px] text-white/70 text-center mt-3">Les gains sont versés le mois suivant (N+1) par transfert mobile.</p>
             </div>
           )}
         </div>
@@ -195,14 +195,14 @@ export default function DashboardHome() {
           <span className="text-sm font-semibold text-ink-800 leading-tight">Ajouter un plat</span>
         </Link>
         <Link href="/dashboard/specials" className="panel p-4 flex items-center gap-3 hover:border-ink-300 transition-colors">
-          <span className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center"><Icon name="flame" size={18} /></span>
-          <span className="text-sm font-semibold text-ink-800 leading-tight">Plats du jour <span className="text-ink-400 font-normal">({dailySpecials.length})</span></span>
+          <span className="w-10 h-10 rounded-xl bg-amber-700 text-white flex items-center justify-center"><Icon name="flame" size={18} /></span>
+          <span className="text-sm font-semibold text-ink-800 leading-tight">Plats du jour <span className="text-ink-500 font-normal">({dailySpecials.length})</span></span>
         </Link>
       </div>
 
       {/* Aide */}
       <div className="panel p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-        <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center"><Icon name="help" size={18} /></span><div><p className="text-sm font-semibold text-ink-800">Besoin d&apos;aide ?</p><p className="text-xs text-ink-400">Notre équipe vous répond rapidement.</p></div></div>
+        <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center"><Icon name="help" size={18} /></span><div><p className="text-sm font-semibold text-ink-800">Besoin d&apos;aide ?</p><p className="text-xs text-ink-500">Notre équipe vous répond rapidement.</p></div></div>
         <div className="flex gap-2">
           <a href="mailto:senecop95@gmail.com" className="btn-ghost flex-1 sm:flex-none"><Icon name="mail" size={16} /> Email</a>
           <a href="https://wa.me/221766196090" target="_blank" rel="noreferrer" className="btn-ghost flex-1 sm:flex-none !text-emerald-700"><Icon name="message" size={16} /> WhatsApp</a>

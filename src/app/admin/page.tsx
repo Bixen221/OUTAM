@@ -74,7 +74,7 @@ export default function AdminDashboard() {
 
       <div className="sticky top-14 lg:top-0 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-2 bg-[#FAF9F6]/95 backdrop-blur flex flex-col sm:flex-row gap-2 mb-3">
         <div className="relative flex-1">
-          <Icon name="search" size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" />
+          <Icon name="search" size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" />
           <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Nom, adresse, téléphone…" className="input-field !pl-11 !py-2.5" />
         </div>
         <div className="flex gap-2">
@@ -98,12 +98,12 @@ export default function AdminDashboard() {
                       <h3 className="font-semibold text-ink-900">{r.name}</h3>
                       {isPrem && <span className="badge bg-gold-100 text-gold-700"><Icon name="crown" size={10} /> Abonné</span>}
                     </div>
-                    <p className="text-xs text-ink-400 truncate">{r.address || 'Pas d\'adresse'}{r.phone ? ' · ' + r.phone : ''}</p>
+                    <p className="text-xs text-ink-500 truncate">{r.address || 'Pas d\'adresse'}{r.phone ? ' · ' + r.phone : ''}</p>
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                       <span className="badge bg-ink-100 text-ink-600">{stats.dishCount[r.id] || 0} plats</span>
                       <span className="badge bg-emerald-50 text-emerald-700">{stats.scanCount[r.id] || 0} scans</span>
                       {rToday > 0 && <span className="badge bg-amber-50 text-amber-700">+{rToday} aujourd&apos;hui</span>}
-                      <span className="text-[10px] text-ink-300">/{r.slug} · {new Date(r.created_at).toLocaleDateString('fr-FR')}</span>
+                      <span className="text-[10px] text-ink-500">/{r.slug} · {new Date(r.created_at).toLocaleDateString('fr-FR')}</span>
                     </div>
                   </div>
                 </div>
@@ -113,7 +113,7 @@ export default function AdminDashboard() {
                     <Icon name="crown" size={14} /> {isPrem ? 'Retirer l\'abonnement' : 'Activer l\'abonnement'}
                   </button>
                   <Link href={'/menu/' + r.slug} target="_blank" className="btn-icon border border-ink-200" aria-label="Voir le menu"><Icon name="external" size={16} /></Link>
-                  <button onClick={() => deleteRestaurant(r.id, r.name)} disabled={busy === r.id} className="btn-icon border border-ink-200 hover:!text-red-600 hover:!bg-red-50 hover:!border-red-200" aria-label="Supprimer"><Icon name="trash" size={16} /></button>
+                  <button onClick={() => deleteRestaurant(r.id, r.name)} disabled={busy === r.id} className="btn-icon border border-ink-200 hover:!text-red-700 hover:!bg-red-50 hover:!border-red-200" aria-label="Supprimer"><Icon name="trash" size={16} /></button>
                 </div>
               </div>
             );

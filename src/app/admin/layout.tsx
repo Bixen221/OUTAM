@@ -29,11 +29,11 @@ function Shell({ children }: { children: ReactNode }) {
     <AppShell
       root="/admin"
       nav={NAV}
-      tag={<span className="badge bg-red-500 text-white !text-[9px] tracking-wider ml-1">ADMIN</span>}
+      tag={<span className="badge bg-red-700 text-white !text-[9px] tracking-wider ml-1">ADMIN</span>}
       sidebarFooter={
         <div className="space-y-1">
           <Link href="/dashboard" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5"><Icon name="home" size={18} /> Mon restaurant</Link>
-          <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/50 hover:text-red-300 hover:bg-white/5"><Icon name="logout" size={18} /> Se déconnecter</button>
+          <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-red-300 hover:bg-white/5"><Icon name="logout" size={18} /> Se déconnecter</button>
         </div>
       }
       topActions={

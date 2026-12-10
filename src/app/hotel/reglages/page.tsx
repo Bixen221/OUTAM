@@ -110,13 +110,13 @@ export default function HotelSettings() {
           {sub ? L('Formule ', 'Plan ') + PLAN_LABEL[hotel.plan] + ' · ' + L("valable jusqu'au ", 'valid until ') + fmt(hotel.subscription_expires_at)
             : L("Essai gratuit jusqu'au ", 'Free trial until ') + fmt(hotel.trial_ends_at)}
         </p>
-        <p className="text-xs text-ink-400 mt-2">{rooms.length} {L('chambre(s)', 'room(s)')} · Essentiel 25 000 FCFA / {L('an', 'year')} ({L("jusqu'à 15 chambres", 'up to 15 rooms')}) · Standard 60 000 FCFA / {L('an', 'year')} (16-40) · {L('Grand hôtel sur devis', 'Large hotel on quote')}</p>
+        <p className="text-xs text-ink-500 mt-2">{rooms.length} {L('chambre(s)', 'room(s)')} · Essentiel 25 000 FCFA / {L('an', 'year')} ({L("jusqu'à 15 chambres", 'up to 15 rooms')}) · Standard 60 000 FCFA / {L('an', 'year')} (16-40) · {L('Grand hôtel sur devis', 'Large hotel on quote')}</p>
         {payPlan ? (
           <div className="flex flex-wrap items-center gap-3 mt-4">
             <button type="button" onClick={pay} disabled={paying} className="btn-primary">
               {paying ? '…' : (sub ? L("Prolonger d'un an", 'Extend one year') : L("S'abonner", 'Subscribe')) + ' · ' + payPlan.price + ' FCFA'}
             </button>
-            <span className="text-xs text-ink-400">{L('Formule', 'Plan')} {payPlan.label} · Wave, Orange Money {L('ou carte', 'or card')}</span>
+            <span className="text-xs text-ink-500">{L('Formule', 'Plan')} {payPlan.label} · Wave, Orange Money {L('ou carte', 'or card')}</span>
           </div>
         ) : <p className="text-xs text-ink-500 mt-3">{L('Plus de 40 chambres : contactez OUTAM pour un devis.', 'More than 40 rooms: contact OUTAM for a quote.')}</p>}
       </div>
@@ -130,10 +130,10 @@ export default function HotelSettings() {
               <Icon name="upload" size={16} /> {logoBusy ? '…' : hotel.logo_url ? L('Changer le logo', 'Change logo') : L('Ajouter le logo', 'Add logo')}
               <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={uploadLogo} />
             </label>
-            {hotel.logo_url && <button type="button" onClick={removeLogo} className="btn-ghost !text-red-600">{L('Retirer', 'Remove')}</button>}
+            {hotel.logo_url && <button type="button" onClick={removeLogo} className="btn-ghost !text-red-700">{L('Retirer', 'Remove')}</button>}
           </div>
         </div>
-        <p className="text-xs text-ink-400 -mt-2">{L('Affiché sur la page de vos clients. PNG, JPG ou WebP, 2 Mo maximum, de préférence carré.', 'Shown on your guest page. PNG, JPG or WebP, 2 MB max, ideally square.')}</p>
+        <p className="text-xs text-ink-500 -mt-2">{L('Affiché sur la page de vos clients. PNG, JPG ou WebP, 2 Mo maximum, de préférence carré.', 'Shown on your guest page. PNG, JPG or WebP, 2 MB max, ideally square.')}</p>
         <div><label className="field-label">{L("Nom de l'hôtel", 'Hotel name')}</label><input className="input-field" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} maxLength={120} required /></div>
         <div className="grid sm:grid-cols-2 gap-3">
           <div><label className="field-label">{L('Ville', 'City')}</label><input className="input-field" value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} maxLength={80} /></div>
@@ -143,7 +143,7 @@ export default function HotelSettings() {
         <div>
           <label className="field-label">{L('Langue proposée par défaut aux clients', 'Default language for guests')}</label>
           <div className="flex gap-2">{(['fr', 'en'] as const).map(l => <button type="button" key={l} onClick={() => setForm({ ...form, lang: l })} className={'chip ' + (form.lang === l ? 'chip-on' : 'chip-off')}>{l === 'fr' ? 'Français' : 'English'}</button>)}</div>
-          <p className="text-xs text-ink-400 mt-1.5">{L('Le client peut toujours changer de langue sur sa page.', 'Guests can always switch language on their page.')}</p>
+          <p className="text-xs text-ink-500 mt-1.5">{L('Le client peut toujours changer de langue sur sa page.', 'Guests can always switch language on their page.')}</p>
         </div>
         <button type="submit" disabled={busy} className="btn-primary">{L('Enregistrer', 'Save')}</button>
       </form>
@@ -151,7 +151,7 @@ export default function HotelSettings() {
       <form onSubmit={changePassword} className="panel p-5 space-y-4">
         <div>
           <h2 className="font-semibold flex items-center gap-2"><Icon name="lock" size={16} /> {L('Mot de passe du compte', 'Account password')}</h2>
-          <p className="text-sm text-ink-400 mt-1">{L("Le compte est partagé par la réception. Changez le mot de passe quand quelqu'un quitte l'hôtel : tous les autres appareils seront déconnectés.", 'The account is shared by reception. Change the password when someone leaves the hotel: all other devices will be logged out.')}</p>
+          <p className="text-sm text-ink-500 mt-1">{L("Le compte est partagé par la réception. Changez le mot de passe quand quelqu'un quitte l'hôtel : tous les autres appareils seront déconnectés.", 'The account is shared by reception. Change the password when someone leaves the hotel: all other devices will be logged out.')}</p>
         </div>
         <input className="input-field" type="password" autoComplete="current-password" value={current} onChange={e => setCurrent(e.target.value)} placeholder={L('Mot de passe actuel', 'Current password')} />
         <div className="grid sm:grid-cols-2 gap-3">

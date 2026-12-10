@@ -106,12 +106,12 @@ export default function HotelMenu() {
           </button>
         ))}
       </div>
-      <p className="text-sm text-ink-400 mb-4">{lang === 'en' ? info.hintEn : info.hintFr}</p>
+      <p className="text-sm text-ink-500 mb-4">{lang === 'en' ? info.hintEn : info.hintFr}</p>
       {FREE_KINDS.includes(kind) && (
         <label className="panel flex items-start gap-3 p-4 mb-4">
           <Toggle on={(hotel.free_kinds || []).includes(kind)} onChange={toggleFree} label={L('Demande libre', 'Free request')} />
           <span className="text-sm"><strong>{L('Le client peut écrire ce qu’il veut', 'Guests can write what they want')}</strong><br />
-            <span className="text-ink-400">{L('Ajoute un bouton « Autre chose ? Écrivez votre demande » sur la page client, même si la liste ci-dessous est vide.', 'Adds a “Something else? Write your request” button on the guest page, even if the list below is empty.')}</span></span>
+            <span className="text-ink-500">{L('Ajoute un bouton « Autre chose ? Écrivez votre demande » sur la page client, même si la liste ci-dessous est vide.', 'Adds a “Something else? Write your request” button on the guest page, even if the list below is empty.')}</span></span>
         </label>
       )}
 
@@ -127,7 +127,7 @@ export default function HotelMenu() {
               {it.image_url && <img src={it.image_url} alt="" className="w-12 h-12 rounded-lg object-cover flex-shrink-0 bg-ink-50" />}
               <button onClick={() => openEdit(it)} className="flex-1 min-w-0 text-left">
                 <p className="font-semibold text-ink-900 truncate">{lang === 'en' && it.name_en ? it.name_en : it.name}</p>
-                <p className="text-xs text-ink-400 flex flex-wrap gap-x-2">
+                <p className="text-xs text-ink-500 flex flex-wrap gap-x-2">
                   {it.price != null && <span>{fcfa(it.price)}</span>}
                   {it.category && <span>{it.category}</span>}
                   {it.needs_consent && <span className="text-violet-700">{L('Signature requise', 'Signature required')}</span>}
@@ -143,7 +143,7 @@ export default function HotelMenu() {
 
       <Sheet open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? L('Modifier', 'Edit') : L('Ajouter', 'Add') + ' · ' + info[lang]}
         footer={<div className="flex gap-2">
-          {edit?.id && <button onClick={remove} className="btn-ghost !text-red-600"><Icon name="trash" size={16} /></button>}
+          {edit?.id && <button onClick={remove} className="btn-ghost !text-red-700"><Icon name="trash" size={16} /></button>}
           <button form="item-form" type="submit" disabled={busy} className="btn-primary flex-1">{L('Enregistrer', 'Save')}</button>
         </div>}>
         <form id="item-form" onSubmit={save} className="space-y-4">
@@ -155,13 +155,13 @@ export default function HotelMenu() {
             <div className="flex items-center gap-3">
               {form.image_url
                 ? <img src={form.image_url} alt="" className="w-20 h-20 rounded-xl object-cover bg-ink-50" />
-                : <span className="w-20 h-20 rounded-xl bg-ink-50 border border-dashed border-ink-200 flex items-center justify-center text-ink-300"><Icon name="image" size={24} /></span>}
+                : <span className="w-20 h-20 rounded-xl bg-ink-50 border border-dashed border-ink-200 flex items-center justify-center text-ink-500"><Icon name="image" size={24} /></span>}
               <div className="flex flex-wrap gap-2">
                 <label className={'btn-ghost cursor-pointer ' + (imgBusy ? 'opacity-50 pointer-events-none' : '')}>
                   <Icon name="upload" size={16} /> {imgBusy ? '…' : form.image_url ? L('Changer la photo', 'Change photo') : L('Ajouter une photo', 'Add a photo')}
                   <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={uploadImage} />
                 </label>
-                {form.image_url && <button type="button" onClick={() => setForm({ ...form, image_url: '' })} className="btn-ghost !text-red-600">{L('Retirer', 'Remove')}</button>}
+                {form.image_url && <button type="button" onClick={() => setForm({ ...form, image_url: '' })} className="btn-ghost !text-red-700">{L('Retirer', 'Remove')}</button>}
               </div>
             </div>
           )}
@@ -178,7 +178,7 @@ export default function HotelMenu() {
           <label className="flex items-start gap-3 p-3 rounded-xl border border-ink-100">
             <Toggle on={form.needs_consent} onChange={() => setForm({ ...form, needs_consent: !form.needs_consent })} label={L('Accord explicite', 'Explicit consent')} />
             <span className="text-sm"><strong>{L('Accord explicite requis', 'Explicit consent required')}</strong><br />
-              <span className="text-ink-400">{L('Le client confirme avec son nom, son prénom et un paraphe avant l’envoi.', 'The guest confirms with their full name and a signature before sending.')}</span></span>
+              <span className="text-ink-500">{L('Le client confirme avec son nom, son prénom et un paraphe avant l’envoi.', 'The guest confirms with their full name and a signature before sending.')}</span></span>
           </label>
           <label className="flex items-center gap-3 p-3 rounded-xl border border-ink-100">
             <Toggle on={form.active} onChange={() => setForm({ ...form, active: !form.active })} label={L('Disponible', 'Available')} />

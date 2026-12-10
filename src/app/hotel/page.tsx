@@ -75,7 +75,7 @@ export default function HotelRequests() {
 
       <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <div className="relative sm:w-64">
-          <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+          <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
           <input className="input-field !pl-9" value={q} onChange={e => setQ(e.target.value)} placeholder={L('Chambre ou demande…', 'Room or request…')} aria-label={L('Rechercher', 'Search')} inputMode="search" />
         </div>
         <div className="flex gap-2 overflow-x-auto no-scrollbar items-center">
@@ -104,7 +104,7 @@ export default function HotelRequests() {
             <button key={r.id} onClick={() => setOpenId(r.id)} className="panel p-4 text-left hover:border-ink-300 transition-colors">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-ink-400">{L('Chambre', 'Room')} <span className="text-ink-900 text-sm">{r.room_number}</span> · {ago(r.created_at, lang)}</p>
+                  <p className="text-xs font-semibold text-ink-500">{L('Chambre', 'Room')} <span className="text-ink-900 text-sm">{r.room_number}</span> · {ago(r.created_at, lang)}</p>
                   <p className="font-semibold text-ink-900 mt-1 truncate">{r.title}</p>
                 </div>
                 <span className={'badge border ' + STATUS[r.status].tone}>{STATUS[r.status][lang]}</span>
@@ -214,7 +214,7 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
           {r.status === 'envoyee'
             ? <button onClick={() => setStatus('prise_en_charge')} disabled={busy} className="btn-primary w-full !py-3.5">{L('Prendre en charge', 'Take in charge')}</button>
             : <button onClick={() => setConfirmDone(true)} disabled={busy} className="btn-primary w-full !py-3.5 !bg-[#3A53BF] hover:!bg-[#31469f] !text-white !border-[#3A53BF]"><Icon name="check" size={16} /> {L('Marquer terminée…', 'Mark as done…')}</button>}
-          <button onClick={() => setRefusing(true)} className="block mx-auto text-sm font-medium text-red-600 underline underline-offset-2">{L('Refuser cette demande', 'Decline this request')}</button>
+          <button onClick={() => setRefusing(true)} className="block mx-auto text-sm font-medium text-red-700 underline underline-offset-2">{L('Refuser cette demande', 'Decline this request')}</button>
         </div>
       )}
     >
@@ -235,7 +235,7 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
             ))}
             {r.kind === 'order' && r.total > 0 && <li className="flex justify-between px-3 py-2.5 text-sm font-semibold"><span>{L('Total', 'Total')}</span><span>{fcfa(r.total)}</span></li>}
           </ul>}
-          <p className="text-xs text-ink-400 mt-2">{L('Langue du client', 'Guest language')} : {r.lang === 'en' ? 'English' : 'Français'}</p>
+          <p className="text-xs text-ink-500 mt-2">{L('Langue du client', 'Guest language')} : {r.lang === 'en' ? 'English' : 'Français'}</p>
         </section>
 
         {r.signed_at && (
@@ -243,27 +243,27 @@ function RequestSheet({ r, onClose, onChanged }: { r: any; onClose: () => void; 
             <p className="text-sm font-semibold text-violet-900 flex items-center gap-2"><Icon name="pen" size={15} /> {L('Accord signé par', 'Signed by')} {r.signer_name}</p>
             {signature?.consent_text && <p className="text-xs text-ink-600 mt-1">« {signature.consent_text} »</p>}
             {signature?.signature && <img src={signature.signature} alt={L('Paraphe du client', 'Guest signature')} className="mt-2 h-24 bg-white rounded-lg border border-ink-100" />}
-            <p className="text-[11px] text-ink-400 mt-2 break-all">{new Date(r.signed_at).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR')} · {L('Empreinte', 'Fingerprint')} {signature?.proof_hash?.slice(0, 16)}…</p>
+            <p className="text-[11px] text-ink-500 mt-2 break-all">{new Date(r.signed_at).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR')} · {L('Empreinte', 'Fingerprint')} {signature?.proof_hash?.slice(0, 16)}…</p>
           </section>
         )}
 
         <section>
           <h3 className="text-sm font-semibold text-ink-900 mb-2">{L('Suivi', 'Timeline')}</h3>
           <ol className="space-y-1.5 text-sm">
-            {timeline.map(t => <li key={t.label} className="flex justify-between gap-3"><span className="text-ink-600">{t.label}</span><span className="text-ink-400">{new Date(t.at).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' })}</span></li>)}
+            {timeline.map(t => <li key={t.label} className="flex justify-between gap-3"><span className="text-ink-600">{t.label}</span><span className="text-ink-500">{new Date(t.at).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' })}</span></li>)}
           </ol>
           {r.refuse_reason && <p className="mt-2 text-sm text-red-700">{L('Motif', 'Reason')} : {r.refuse_reason}</p>}
-          {r.rating && <p className="mt-2 text-sm"><Icon name="star" size={13} className="inline text-gold-500" /> {r.rating}/5 {r.rating_comment && <>· « {r.rating_comment} »</>}</p>}
-          {r.notify_channel !== 'none' && <p className="mt-2 text-xs text-ink-400">{L('Le client sera prévenu par', 'The guest will be alerted by')} {r.notify_channel === 'whatsapp' ? 'WhatsApp' : 'email'} {L("s'il ne voit pas la réponse en 30 min.", "if they don't see the reply within 30 min.")}</p>}
+          {r.rating && <p className="mt-2 text-sm"><Icon name="star" size={13} className="inline text-gold-700" /> {r.rating}/5 {r.rating_comment && <>· « {r.rating_comment} »</>}</p>}
+          {r.notify_channel !== 'none' && <p className="mt-2 text-xs text-ink-500">{L('Le client sera prévenu par', 'The guest will be alerted by')} {r.notify_channel === 'whatsapp' ? 'WhatsApp' : 'email'} {L("s'il ne voit pas la réponse en 30 min.", "if they don't see the reply within 30 min.")}</p>}
         </section>
 
         <section>
           <h3 className="text-sm font-semibold text-ink-900 mb-2">{L('Messages au client', 'Messages to the guest')}</h3>
-          {messages.length === 0 && <p className="text-sm text-ink-400">{L('Aucun message pour le moment.', 'No messages yet.')}</p>}
+          {messages.length === 0 && <p className="text-sm text-ink-500">{L('Aucun message pour le moment.', 'No messages yet.')}</p>}
           <div className="space-y-2">
             {messages.map(m => (
               <div key={m.id} className="ml-auto max-w-[85%] bg-ink-900 text-white rounded-2xl rounded-br-md px-3 py-2 text-sm">
-                {m.body}<div className="text-[10px] text-white/50 mt-0.5 text-right">{ago(m.created_at, lang)}</div>
+                {m.body}<div className="text-[10px] text-white/70 mt-0.5 text-right">{ago(m.created_at, lang)}</div>
               </div>
             ))}
           </div>

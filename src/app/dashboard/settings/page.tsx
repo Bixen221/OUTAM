@@ -63,7 +63,7 @@ export default function Settings() {
               : <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-bold" style={{ background: form.theme_color + '18', color: form.theme_color }}>{form.name?.[0]?.toUpperCase() || '?'}</div>}
             <div>
               <label className="btn-ghost cursor-pointer"><Icon name="upload" size={16} /> Changer le logo<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleLogo} /></label>
-              <p className="text-xs text-ink-400 mt-1.5">JPG, PNG ou WebP · 2 Mo max</p>
+              <p className="text-xs text-ink-500 mt-1.5">JPG, PNG ou WebP · 2 Mo max</p>
             </div>
           </div>
         </div>
@@ -72,7 +72,7 @@ export default function Settings() {
           <div><label className="field-label">Nom du restaurant *</label><input type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="input-field" /></div>
           <div>
             <label className="field-label">Adresse</label>
-            <div className="relative"><Icon name="mapPin" size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" /><input type="text" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} className="input-field !pl-10" placeholder="ex : Rue 10, Médina, Dakar" /></div>
+            <div className="relative"><Icon name="mapPin" size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" /><input type="text" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} className="input-field !pl-10" placeholder="ex : Rue 10, Médina, Dakar" /></div>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
@@ -81,7 +81,7 @@ export default function Settings() {
             </div>
             <div>
               <label className="field-label">Email</label>
-              <div className="relative"><Icon name="mail" size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" /><input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="input-field !pl-10" placeholder="contact@monresto.sn" /></div>
+              <div className="relative"><Icon name="mail" size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" /><input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="input-field !pl-10" placeholder="contact@monresto.sn" /></div>
             </div>
           </div>
           <div><label className="field-label">Description</label><textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="input-field" rows={3} placeholder="Décrivez votre restaurant…" /></div>
@@ -93,13 +93,13 @@ export default function Settings() {
 
         <div className="panel p-5 lg:hidden">
           <p className="font-semibold text-ink-900 mb-1">Besoin d&apos;aide ?</p>
-          <p className="text-sm text-ink-400 mb-3">senecop95@gmail.com · WhatsApp +221 76 619 60 90</p>
+          <p className="text-sm text-ink-500 mb-3">senecop95@gmail.com · WhatsApp +221 76 619 60 90</p>
           <div className="flex gap-2">
             <a href="mailto:senecop95@gmail.com" className="btn-ghost flex-1"><Icon name="mail" size={16} /> Email</a>
             <a href="https://wa.me/221766196090" target="_blank" rel="noreferrer" className="btn-ghost flex-1 !text-emerald-700"><Icon name="message" size={16} /> WhatsApp</a>
           </div>
         </div>
-        <button type="button" onClick={logout} className="btn-ghost w-full lg:hidden !text-red-600 !border-red-200"><Icon name="logout" size={16} /> Se déconnecter</button>
+        <button type="button" onClick={logout} className="btn-ghost w-full lg:hidden !text-red-700 !border-red-200"><Icon name="logout" size={16} /> Se déconnecter</button>
       </div>
     </form>
   );
