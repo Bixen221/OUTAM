@@ -124,14 +124,14 @@ export default function HotelSignUp() {
     <AuthLayout
       home="/hotels" homeLabel={L('Accueil hôtels', 'Hotels home')} space={L('Hôtels', 'Hotels')}
       title={L('Créez votre espace hôtel', 'Create your hotel space')}
-      subtitle={L("1 mois d'essai gratuit, sans engagement.", '1-month free trial, no commitment.')}
+      subtitle={L("1 an d'essai gratuit, sans engagement.", '1-year free trial, no commitment.')}
       headline={<>{L('Vos clients demandent, ', 'Your guests ask, ')}<span className="text-gold-400">{L('vous répondez.', 'you reply.')}</span></>}
       benefits={[
         { icon: 'qr', title: L('Un QR code par chambre', 'One QR code per room'), text: L('Demandes, room service et livret d’accueil sur le téléphone du client.', 'Requests, room service and welcome guide on the guest’s phone.') },
         { icon: 'bell', title: L('Tout arrive dans OUTAM', 'Everything lands in OUTAM'), text: L('Une alerte, un statut, une réponse. Sans WhatsApp personnel.', 'An alert, a status, a reply. No personal WhatsApp.') },
         { icon: 'star', title: L('Un avis après chaque demande', 'A rating after each request'), text: L('Suivez vos délais et la satisfaction de vos clients.', 'Track response times and guest satisfaction.') },
       ]}
-      tagline="Essentiel 25 000 FCFA / an · Standard 60 000 FCFA / an · Alertes WhatsApp et email incluses"
+      tagline="1 an d’essai gratuit · Essentiel 25 000 FCFA / an · Standard 60 000 FCFA / an · Alertes WhatsApp et email incluses"
       footer={<div className="space-y-2">
         <p>{L('Déjà un compte ?', 'Already have an account?')} <Link href="/hotel/connexion" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">{L('Se connecter', 'Log in')}</Link></p>
         <button type="button" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-xs text-ink-500 inline-flex items-center gap-1"><Icon name="globe" size={13} /> {lang === 'fr' ? 'English' : 'Français'}</button>
@@ -157,7 +157,7 @@ export default function HotelSignUp() {
             </div>
           </div>
           {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
-          <button type="submit" className="btn-primary w-full !py-3.5">{L('Continuer', 'Continue')} <Icon name="arrowRight" size={16} /></button>
+          <button type="submit" className="btn-primary w-full !py-3.5">{L('Continuer', 'Continue')}</button>
         </form>
       ) : (
         <form onSubmit={create} className="space-y-4 animate-fade-up">
@@ -174,7 +174,7 @@ export default function HotelSignUp() {
           {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
           {existing && <Link href="/hotel/connexion" className="btn-ghost w-full">{L('Me connecter avec mon compte existant', 'Log in with my existing account')}</Link>}
           <div className="flex gap-2">
-            <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4" aria-label={L('Retour', 'Back')}><Icon name="arrowLeft" size={16} /></button>
+            <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4" >{L('Retour', 'Back')}</button>
             <button type="submit" disabled={loading} className="btn-primary flex-1 !py-3.5">{loading ? '…' : L('Créer mon espace hôtel', 'Create my hotel space')}</button>
           </div>
         </form>

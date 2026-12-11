@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState, useRef, useCallback, type CSSProperties 
 import { supabase } from '@/lib/supabase';
 import { useParams } from 'next/navigation';
 import { renderListImage, downloadCanvas } from '@/lib/share-image';
+import { hasFullAccess } from '@/lib/plans';
 
 // Clés du panier : 'd<id>' pour un plat de la carte, 's<id>' pour un plat du jour
 // qui n'existe pas dans la carte (évite les collisions d'id entre les deux tables).
@@ -140,8 +141,8 @@ export default function MenuPage() {
   const showSpecials = dailySpecials.length > 0 && !q;
   const showPromos = promoDishes.length > 0 && !q;
   const sections: { id: string; label: string }[] = [
-    ...(showSpecials ? [{ id: 'sec-jour', label: '⭐ Menu du jour' }] : []),
-    ...(showPromos ? [{ id: 'sec-promos', label: '🔥 Promos' }] : []),
+    ...(showSpecials ? [{ id: 'sec-jour', label: 'Menu du jour' }] : []),
+    ...(showPromos ? [{ id: 'sec-promos', label: 'Promos' }] : []),
     ...shownCats.map(c => ({ id: 'sec-' + c.id, label: c.name })),
   ];
   const secKey = sections.map(s => s.id).join('|');
@@ -185,7 +186,7 @@ export default function MenuPage() {
   // Couleurs : noir et blanc uniquement, pour un contraste maximal (pas de couleur choisie par le restaurant).
   const G = dark ? '#FFFFFF' : '#111111';
   const GText = dark ? '#000000' : '#FFFFFF';
-  const isPremium = restaurant?.plan === 'premium' && restaurant?.premium_expires_at && new Date(restaurant.premium_expires_at) > new Date();
+  const isPremium = hasFullAccess(restaurant); // abonné ou en essai gratuit
   const BG = dark ? '#000000' : '#FAFAF8';
   const TX = dark ? '#FFFFFF' : '#111111';
   const TX2 = dark ? 'rgba(255,255,255,0.78)' : '#4B5563';
@@ -327,7 +328,9 @@ export default function MenuPage() {
             {grid ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
               : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>}
           </button>
-          <button aria-label={dark ? 'Mode clair' : 'Mode sombre'} onClick={() => setDark(!dark)} style={{ ...iconBtn, fontSize: 17 }}>{dark ? '☀️' : '🌙'}</button>
+          <button aria-label={dark ? 'Mode clair' : 'Mode sombre'} onClick={() => setDark(!dark)} style={iconBtn}>{dark
+            ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>}</button>
         </div>
 
         <div style={{ marginTop: 14, background: INPUTBG, border: '1px solid ' + INPUTB, borderRadius: 14, display: 'flex', alignItems: 'center', paddingLeft: 12 }}>

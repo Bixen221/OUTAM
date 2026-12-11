@@ -34,6 +34,7 @@ const FAQ = [
   { q: 'Mes clients doivent-ils installer une application ?', a: 'Non. Ils scannent le QR code avec l’appareil photo de leur téléphone, et le menu s’ouvre dans le navigateur. Rien à télécharger.' },
   { q: 'Et si la connexion est lente ?', a: 'Le menu est pensé pour le téléphone et reste léger : pas de vidéo, pas d’application, juste vos plats et vos prix.' },
   { q: 'Je ne suis pas à l’aise avec l’informatique. C’est compliqué ?', a: 'Si vous savez envoyer une photo sur WhatsApp, vous savez ajouter un plat sur OUTAM. Et si vous préférez, on vient vous montrer : demandez une démo.' },
+  { q: 'Comment marche l’essai gratuit ?', a: `Pendant 1 an après votre inscription, vous avez toutes les options de l’abonnement, sans payer. Ensuite, abonnez-vous ou restez sur le plan gratuit.` },
   { q: 'Le gratuit, c’est vraiment gratuit ?', a: `Oui, sans limite de durée. Tous vos plats et toutes vos catégories sont affichés. La seule limite : ${FREE_LIMITS.specials} plats du jour à la fois.` },
   { q: 'Comment je paie l’abonnement ?', a: `Écrivez-nous sur WhatsApp : on active votre abonnement à ${SUBSCRIPTION_PRICE_LABEL} pour un an et on vous remet vos ${QR_KITS_OFFERED} kits QR code.` },
   { q: 'Je peux changer mes prix quand je veux ?', a: 'Autant de fois que vous voulez, sans frais. Le changement est visible dès que le client recharge le menu.' },
@@ -123,7 +124,7 @@ export default function Home() {
               <Link href="/auth/signup" className="btn-gold !text-base !py-4 !px-7 !rounded-2xl">Créer mon menu gratuit</Link>
               <DemoRequest className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 text-white font-semibold px-7 py-4 text-base hover:bg-white/5 hover:border-white/30 transition-colors" />
             </div>
-            <p className="text-sm text-white/40 mt-5">Gratuit pour commencer. Aucune application à installer, ni pour vous ni pour vos clients.</p>
+            <p className="text-sm text-white/40 mt-5">1 an d’essai gratuit avec toutes les options. Aucune application à installer, ni pour vous ni pour vos clients.</p>
           </div>
 
           <div className="flex justify-center pb-10 sm:pb-6">
@@ -217,7 +218,8 @@ export default function Home() {
       {/* Tarifs */}
       <section id="tarifs" data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28 scroll-mt-16">
         <div className="max-w-2xl md:mx-auto md:text-center">
-          <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Commencez gratuitement. Passez à l’abonnement quand vous voulez.</h2>
+          <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">1 an d’essai gratuit, avec toutes les options. Ensuite, à vous de choisir.</h2>
+          <p className="text-ink-500 text-lg mt-3">Pendant 1 an, vous avez tout ce qu’offre l’abonnement. Après, restez gratuit ou abonnez-vous.</p>
         </div>
         <div className="mt-12 grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
           <div data-reveal-item className="card-lift rounded-3xl border border-ink-200 bg-white p-7 sm:p-8 flex flex-col">
@@ -240,7 +242,7 @@ export default function Home() {
             <ul className="relative mt-7 space-y-3.5 flex-1">
               {['Tout le plan gratuit', 'Plats du jour illimités', `${QR_KITS_OFFERED} kits QR code imprimés, offerts`, 'Numéro de table dans « Ma commande »', 'Menu sans la mention OUTAM, si vous voulez'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
             </ul>
-            <Link href="/auth/signup" className="btn-gold !py-3.5 mt-8 relative">Commencer, puis m’abonner</Link>
+            <Link href="/auth/signup" className="btn-gold !py-3.5 mt-8 relative">Essayer 1 an gratuitement</Link>
           </div>
         </div>
       </section>
@@ -250,8 +252,8 @@ export default function Home() {
         <div className="max-w-5xl mx-auto rounded-3xl bg-gold-400 text-ink-950 p-6 sm:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-7 lg:gap-12 items-start">
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Vous dirigez un hôtel&nbsp;?</h2>
-            <p className="mt-3 text-ink-800 leading-relaxed">Découvrez OUTAM Hôtels&nbsp;: un QR code dans chaque chambre pour le livret d’accueil, les demandes des clients et le room service, suivis depuis un seul tableau de bord. Un mois d’essai gratuit.</p>
-            <Link href="/hotels" className="btn-primary !rounded-full mt-5 inline-flex">Découvrir OUTAM Hôtels <Icon name="arrowRight" size={16} /></Link>
+            <p className="mt-3 text-ink-800 leading-relaxed">Découvrez OUTAM Hôtels&nbsp;: un QR code dans chaque chambre pour le livret d’accueil, les demandes des clients et le room service, suivis depuis un seul tableau de bord. Un an d’essai gratuit.</p>
+            <Link href="/hotels" className="btn-primary !rounded-full mt-5 inline-flex">Découvrir OUTAM Hôtels</Link>
             <p className="mt-5 text-ink-800 leading-relaxed">Ou laissez vos coordonnées, nous vous appelons pour vous le présenter.</p>
           </div>
           <HotelLeadForm />
