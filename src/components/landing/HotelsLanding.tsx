@@ -168,14 +168,14 @@ export default function HotelsLanding() {
               <h3 className={'font-display font-bold text-xl ' + (p.dark ? 'text-gold-400' : '')}>{p.name}</h3>
               <p className={p.dark ? 'text-white/60' : 'text-ink-500'}>{p.rooms}</p>
               <p className="font-display font-extrabold text-4xl">{p.price} <span className="text-base font-semibold">FCFA / {L('an', 'year')}</span></p>
-              <Link href={signup} className={(p.dark ? 'btn-gold' : 'btn-ghost border border-ink-900') + ' !rounded-full !py-3.5 mt-auto justify-center'}>{L('Commencer l’essai', 'Start the trial')}</Link>
+              <Link href={signup} className={(p.dark ? 'btn-gold hover:!bg-white' : 'btn-ghost border !border-ink-900 hover:!bg-ink-950 hover:!text-white') + ' !rounded-full !py-3.5 mt-auto justify-center'}>{L('Commencer l’essai', 'Start the trial')}</Link>
             </div>
           ))}
           <div data-reveal-item className="card-lift rounded-3xl p-8 flex flex-col gap-3 bg-white border border-ink-100 hover:border-ink-300">
             <h3 className="font-display font-bold text-xl">{L('Grand hôtel', 'Large hotel')}</h3>
             <p className="text-ink-500">{L('Plus de 40 chambres', 'More than 40 rooms')}</p>
             <p className="font-display font-extrabold text-4xl">{L('Sur devis', 'On quote')}</p>
-            <a href="#contact" className="btn-ghost border border-ink-900 !rounded-full !py-3.5 mt-auto justify-center">{L('Nous contacter', 'Contact us')}</a>
+            <a href="#contact" className="btn-ghost border !border-ink-900 hover:!bg-gold-400 hover:!border-gold-400 hover:!text-ink-950 !rounded-full !py-3.5 mt-auto justify-center">{L('Nous contacter', 'Contact us')}</a>
           </div>
         </div>
       </section>
