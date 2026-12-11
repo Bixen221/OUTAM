@@ -72,7 +72,11 @@ export default function SignUp() {
     <AuthLayout
       title="Créez votre menu digital"
       subtitle="Gratuit, prêt en 2 minutes."
-      footer={<>Déjà un compte ? <Link href="/auth/login?espace=restaurant" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Se connecter</Link></>}
+      home="/" homeLabel="Accueil restaurants" space="Restaurants"
+      footer={<div className="space-y-3">
+        <p>Déjà un compte ? <Link href="/auth/login" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Se connecter</Link></p>
+        <p className="text-ink-600">Vous gérez un hôtel ? <Link href="/hotels" className="font-medium text-ink-700 underline underline-offset-4 hover:text-ink-900">Découvrir OUTAM Hôtels</Link></p>
+      </div>}
     >
       {/* Étapes */}
       <div className="flex items-center gap-3 mb-6">

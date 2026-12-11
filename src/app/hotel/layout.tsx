@@ -11,8 +11,8 @@ import { HotelProvider, useHotel } from '@/lib/hotel-context';
 
 export default function HotelLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  // L'inscription se fait avant d'avoir un hôtel : pas de coquille ni de chargement
-  if (pathname?.startsWith('/hotel/inscription')) return <>{children}</>;
+  // L'inscription et la connexion se font avant d'avoir un hôtel : pas de coquille ni de chargement
+  if (pathname?.startsWith('/hotel/inscription') || pathname?.startsWith('/hotel/connexion')) return <>{children}</>;
   return (
     <HotelProvider>
       <Shell>{children}</Shell>

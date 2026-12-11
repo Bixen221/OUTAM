@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Icon from '@/components/Icon';
+import AudienceSwitch from '@/components/AudienceSwitch';
 import DemoRequest from '@/components/landing/DemoRequest';
 import LiveDemo from '@/components/landing/LiveDemo';
 import TableTent from '@/components/landing/TableTent';
@@ -84,14 +85,18 @@ export default function Home() {
       {/* En-tête */}
       <header className="sticky top-0 z-50 bg-ink-950/90 backdrop-blur-md border-b border-white/5">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
-          <Link href="/" aria-label="OUTAM, accueil"><Logo light /></Link>
-          <nav className="hidden md:flex items-center gap-7 text-sm text-white/60">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link href="/" aria-label="OUTAM, accueil" className="hidden sm:block"><Logo light /></Link>
+            <Link href="/" aria-label="OUTAM, accueil" className="sm:hidden flex-shrink-0"><img src="/icon.png" alt="" className="w-9 h-9 object-contain" /></Link>
+            <AudienceSwitch current="restaurant" />
+          </div>
+          <nav className="hidden lg:flex items-center gap-7 text-sm text-white/60">
             <a href="#essayer" className="hover:text-white transition-colors">Essayer</a>
             <a href="#tarifs" className="hover:text-white transition-colors">Tarifs</a>
             <a href="#questions" className="hover:text-white transition-colors">Questions</a>
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/auth/login" className="text-sm text-white/80 hover:text-white px-3 py-2">Connexion</Link>
+            <Link href="/auth/login" className="text-sm text-white/80 hover:text-white px-2 sm:px-3 py-2">Connexion</Link>
             <Link href="/auth/signup" className="hidden sm:inline-flex btn-gold !py-2.5">Créer mon menu</Link>
           </div>
         </div>

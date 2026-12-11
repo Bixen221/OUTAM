@@ -12,8 +12,10 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
-  const [home, setHome] = useState('/dashboard');
-  useEffect(() => { if (new URLSearchParams(window.location.search).get('espace') === 'hotel') setHome('/hotel'); }, []);
+  const [isHotel, setIsHotel] = useState(false);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('espace') === 'hotel') setIsHotel(true); }, []);
+  const home = isHotel ? '/hotel' : '/dashboard';
+  const space = isHotel ? { home: '/hotels', homeLabel: 'Accueil hôtels', space: 'Hôtels' } : { home: '/', homeLabel: 'Accueil restaurants', space: 'Restaurants' };
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +34,7 @@ export default function ResetPassword() {
 
   if (success) {
     return (
-      <AuthLayout title="Mot de passe modifié" subtitle="Vous pouvez retourner à votre tableau de bord.">
+      <AuthLayout {...space} title="Mot de passe modifié" subtitle="Vous pouvez retourner à votre tableau de bord.">
         <div className="text-center py-2">
           <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-4"><Icon name="check" size={28} strokeWidth={2.5} /></div>
           <p className="text-ink-500 text-sm mb-6">Votre mot de passe a été réinitialisé avec succès.</p>
@@ -43,7 +45,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <AuthLayout title="Nouveau mot de passe" subtitle="Choisissez un nouveau mot de passe pour votre compte.">
+    <AuthLayout {...space} title="Nouveau mot de passe" subtitle="Choisissez un nouveau mot de passe pour votre compte.">
       <form onSubmit={handleReset} className="space-y-4">
         <div>
           <label className="field-label">Nouveau mot de passe *</label>
