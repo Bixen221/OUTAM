@@ -4,6 +4,7 @@ import DemoRequest from '@/components/landing/DemoRequest';
 import LiveDemo from '@/components/landing/LiveDemo';
 import TableTent from '@/components/landing/TableTent';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
+import ScrollReveal from '@/components/landing/ScrollReveal';
 import { SUBSCRIPTION_PRICE, SUBSCRIPTION_PRICE_LABEL, QR_KITS_OFFERED, FREE_LIMITS, SUBSCRIBE_WHATSAPP } from '@/lib/plans';
 
 const PER_DAY = Math.ceil(SUBSCRIPTION_PRICE / 365);
@@ -130,7 +131,7 @@ export default function Home() {
       </section>
 
       {/* Papier vs OUTAM */}
-      <section className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
+      <section data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
         <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-2xl md:mx-auto md:text-center">
           Le menu papier vous coûte plus cher que vous ne pensez.
         </h2>
@@ -140,7 +141,7 @@ export default function Home() {
             <span>Avec le menu papier</span><span>Avec OUTAM</span>
           </div>
           {PAPER_VS_OUTAM.map((r, i) => (
-            <div key={i} className="grid md:grid-cols-2 gap-3 md:gap-10 py-6 border-b border-ink-200">
+            <div key={i} data-reveal-item className="grid md:grid-cols-2 gap-3 md:gap-10 py-6 border-b border-ink-200">
               <p className="text-ink-500 flex gap-3"><span className="text-ink-300 mt-0.5"><Icon name="x" size={18} /></span>{r.before}</p>
               <p className="font-medium text-ink-900 flex gap-3"><Check />{r.after}</p>
             </div>
@@ -150,7 +151,7 @@ export default function Home() {
 
       {/* Démo interactive */}
       <section id="essayer" className="bg-ink-50 border-y border-ink-100 scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
+        <div data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
           <div className="max-w-2xl mb-10 lg:mb-14 md:mx-auto md:text-center">
             <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Essayez, vous êtes le patron.</h2>
             <p className="text-ink-500 text-lg mt-4">Changez le plat du jour, un prix ou une promo&nbsp;: regardez le menu de votre client changer en même temps.</p>
@@ -160,13 +161,13 @@ export default function Home() {
       </section>
 
       {/* Fonctionnalités */}
-      <section className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
+      <section data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
         <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 max-w-5xl mx-auto">
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Ce que vos clients voient</h2>
             <div className="mt-8 space-y-7">
               {CLIENT_FEATURES.map(f => (
-                <div key={f.title} className="flex gap-4">
+                <div key={f.title} data-reveal-item className="flex gap-4">
                   <span className="w-11 h-11 rounded-2xl bg-gold-400 text-ink-950 flex items-center justify-center flex-shrink-0"><Icon name={f.icon} size={20} /></span>
                   <div><h3 className="font-semibold text-lg">{f.title}</h3><p className="text-ink-500 mt-1 leading-relaxed">{f.text}</p></div>
                 </div>
@@ -177,7 +178,7 @@ export default function Home() {
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Ce que vous gagnez</h2>
             <div className="mt-8 space-y-7">
               {OWNER_FEATURES.map(f => (
-                <div key={f.title} className="flex gap-4">
+                <div key={f.title} data-reveal-item className="flex gap-4">
                   <span className="w-11 h-11 rounded-2xl bg-ink-950 text-gold-400 flex items-center justify-center flex-shrink-0"><Icon name={f.icon} size={20} /></span>
                   <div><h3 className="font-semibold text-lg">{f.title}</h3><p className="text-ink-500 mt-1 leading-relaxed">{f.text}</p></div>
                 </div>
@@ -189,7 +190,7 @@ export default function Home() {
 
       {/* Mise en route */}
       <section className="bg-ink-950 text-white">
-        <div className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
+        <div data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
           <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-2xl md:mx-auto md:text-center">Votre menu en ligne ce soir.</h2>
           <p className="text-white/55 text-lg mt-4 max-w-xl md:mx-auto md:text-center">Trois étapes, et votre première table peut scanner.</p>
           <ol className="mt-12 grid md:grid-cols-3 gap-10 md:gap-8 max-w-5xl mx-auto">
@@ -198,7 +199,7 @@ export default function Home() {
               { t: 'Ajoutez vos plats', d: 'Par catégories : plats, boissons, desserts. Un prix, une photo si vous voulez.' },
               { t: 'Posez le QR code', d: 'Imprimez-le et collez-le sur les tables. Vos clients scannent, c’est tout.' },
             ].map((s, i) => (
-              <li key={s.t} className="border-t-2 border-gold-400 pt-5">
+              <li key={s.t} data-reveal-item className="border-t-2 border-gold-400 pt-5">
                 <span className="font-display font-extrabold text-5xl text-gold-400 leading-none">{i + 1}</span>
                 <h3 className="font-semibold text-xl mt-4">{s.t}</h3>
                 <p className="text-white/55 mt-2 leading-relaxed">{s.d}</p>
@@ -209,12 +210,12 @@ export default function Home() {
       </section>
 
       {/* Tarifs */}
-      <section id="tarifs" className="max-w-6xl mx-auto px-5 py-20 lg:py-28 scroll-mt-16">
+      <section id="tarifs" data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28 scroll-mt-16">
         <div className="max-w-2xl md:mx-auto md:text-center">
           <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Commencez gratuitement. Passez à l’abonnement quand vous voulez.</h2>
         </div>
         <div className="mt-12 grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
-          <div className="rounded-3xl border border-ink-200 bg-white p-7 sm:p-8 flex flex-col">
+          <div data-reveal-item className="card-lift rounded-3xl border border-ink-200 bg-white p-7 sm:p-8 flex flex-col">
             <h3 className="font-semibold text-lg">Gratuit</h3>
             <p className="font-display font-extrabold text-5xl mt-3">0 F</p>
             <p className="text-ink-500 mt-2">Sans limite de durée.</p>
@@ -223,7 +224,7 @@ export default function Home() {
             </ul>
             <Link href="/auth/signup" className="btn-primary !py-3.5 mt-8">Créer mon menu gratuit</Link>
           </div>
-          <div className="rounded-3xl bg-ink-950 text-white p-7 sm:p-8 flex flex-col relative overflow-hidden">
+          <div data-reveal-item className="card-lift rounded-3xl bg-ink-950 text-white p-7 sm:p-8 flex flex-col relative overflow-hidden">
             <div aria-hidden className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-gold-400/10" />
             <div className="relative flex items-center justify-between gap-3">
               <h3 className="font-semibold text-lg">Abonnement</h3>
@@ -240,7 +241,7 @@ export default function Home() {
       </section>
 
       {/* Hôtels */}
-      <section id="hotels" className="max-w-6xl mx-auto px-5 pb-20 lg:pb-28 scroll-mt-16">
+      <section id="hotels" data-reveal className="max-w-6xl mx-auto px-5 pb-20 lg:pb-28 scroll-mt-16">
         <div className="max-w-5xl mx-auto rounded-3xl bg-gold-400 text-ink-950 p-6 sm:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-7 lg:gap-12 items-start">
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">Vous dirigez un hôtel&nbsp;?</h2>
@@ -254,11 +255,11 @@ export default function Home() {
 
       {/* Questions */}
       <section id="questions" className="bg-white border-y border-ink-100 scroll-mt-16">
-        <div className="max-w-3xl mx-auto px-5 py-20 lg:py-28">
+        <div data-reveal className="max-w-3xl mx-auto px-5 py-20 lg:py-28">
           <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em] md:text-center">Vos questions</h2>
           <div className="mt-10 border-t border-ink-200">
             {FAQ.map(f => (
-              <details key={f.q} className="group border-b border-ink-200">
+              <details key={f.q} data-reveal-item className="group border-b border-ink-200">
                 <summary className="flex items-center justify-between gap-4 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-semibold text-[17px]">
                   {f.q}
                   <span className="w-8 h-8 rounded-full border border-ink-200 flex items-center justify-center flex-shrink-0 transition-transform group-open:rotate-45"><Icon name="plus" size={16} /></span>
@@ -272,7 +273,7 @@ export default function Home() {
 
       {/* Appel final */}
       <section className="bg-ink-950 text-white">
-        <div className="max-w-6xl mx-auto px-5 py-20 lg:py-28 text-center">
+        <div data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28 text-center">
           <img src="/icon.png" alt="" className="w-16 h-16 mx-auto object-contain" />
           <h2 className="font-display font-extrabold text-3xl sm:text-5xl leading-[1.08] tracking-[-0.02em] mt-6 max-w-3xl mx-auto">Vos clients ont déjà le téléphone en main.</h2>
           <p className="text-white/55 text-lg mt-5 max-w-xl mx-auto">Mettez-y votre menu. C’est gratuit, et ça prend moins de temps qu’un service du midi.</p>
@@ -292,6 +293,7 @@ export default function Home() {
           </div>
         </footer>
       </section>
+      <ScrollReveal />
     </div>
   );
 }

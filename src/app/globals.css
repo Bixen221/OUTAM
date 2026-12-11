@@ -79,3 +79,29 @@ body {
 .toast-info { background: #1E3A5F; color: #fff; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(16px); } }
+
+/* Pages vitrines : apparition au défilement (voir components/landing/ScrollReveal.tsx).
+   Seules opacity et transform sont animées : fluide même sur un petit téléphone. */
+.reveal-pending { opacity: 0; transform: translateY(28px); }
+[data-reveal-item].reveal-pending { transform: translateY(20px) scale(.98); }
+.reveal-in { transition: opacity .7s ease-out, transform .7s cubic-bezier(.2,.8,.2,1); }
+[data-reveal-item].reveal-in {
+  transition: opacity .55s ease-out, transform .55s cubic-bezier(.2,.8,.2,1);
+  transition-delay: calc(var(--reveal-i, 0) * 90ms);
+}
+
+/* Cards des pages vitrines : léger soulèvement au survol (souris uniquement) */
+.card-lift { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+@media (hover: hover) {
+  .card-lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(18, 17, 15, .28); }
+  .card-lift:hover .card-lift-icon { transform: scale(1.08) rotate(-4deg); }
+}
+.card-lift-icon { transition: transform .25s ease; }
+/* Au doigt : petit retour visuel quand on appuie */
+.card-lift:active { transform: scale(.99); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending { opacity: 1; transform: none; }
+  .card-lift, .card-lift-icon, .reveal-in { transition: none; }
+  .card-lift:hover, .card-lift:active, .card-lift:hover .card-lift-icon { transform: none; }
+}

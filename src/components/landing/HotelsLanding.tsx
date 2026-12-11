@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import Icon from '@/components/Icon';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
+import ScrollReveal from '@/components/landing/ScrollReveal';
 import { useStoredLang } from '@/lib/hotel';
 
 /** Landing page OUTAM Hôtels (/hotels), en français ou en anglais au choix du visiteur. */
@@ -113,11 +114,11 @@ export default function HotelsLanding() {
       </section>
 
       {/* Problèmes */}
-      <section className="max-w-6xl mx-auto px-5 pt-20 lg:pt-28 pb-10">
+      <section data-reveal className="max-w-6xl mx-auto px-5 pt-20 lg:pt-28 pb-10">
         <h2 className="font-display font-extrabold text-3xl sm:text-[2.4rem] leading-[1.12] max-w-2xl">{L('Ce qui fatigue votre réception aujourd’hui', 'What wears out your front desk today')}</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
           {PAINS.map(p => (
-            <div key={p.t} className="bg-white border border-ink-100 rounded-2xl p-6">
+            <div key={p.t} data-reveal-item className="card-lift bg-white border border-ink-100 rounded-2xl p-6 hover:border-ink-300">
               <h3 className="font-display font-bold text-lg">{p.t}</h3>
               <p className="text-ink-500 leading-relaxed mt-2">{p.d}</p>
             </div>
@@ -126,11 +127,11 @@ export default function HotelsLanding() {
       </section>
 
       {/* Comment ça marche */}
-      <section className="max-w-6xl mx-auto px-5 py-10">
+      <section data-reveal className="max-w-6xl mx-auto px-5 py-10">
         <h2 className="font-display font-extrabold text-3xl sm:text-[2.4rem]">{L('Comment ça marche', 'How it works')}</h2>
         <ol className="grid md:grid-cols-3 gap-8 mt-10">
           {STEPS.map((s, i) => (
-            <li key={s.t}>
+            <li key={s.t} data-reveal-item>
               <span className="w-12 h-12 rounded-full bg-ink-950 text-gold-400 flex items-center justify-center font-display font-extrabold text-xl">{i + 1}</span>
               <h3 className="font-display font-bold text-xl mt-4">{s.t}</h3>
               <p className="text-ink-500 leading-relaxed mt-2">{s.d}</p>
@@ -140,12 +141,12 @@ export default function HotelsLanding() {
       </section>
 
       {/* Fonctions */}
-      <section id="fonctions" className="max-w-6xl mx-auto px-5 py-10 scroll-mt-16">
+      <section id="fonctions" data-reveal className="max-w-6xl mx-auto px-5 py-10 scroll-mt-16">
         <h2 className="font-display font-extrabold text-3xl sm:text-[2.4rem]">{L('Tout ce dont votre réception a besoin', 'Everything your front desk needs')}</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
           {FEATURES.map(f => (
-            <div key={f.t} className={'rounded-2xl p-7 ' + (f.dark ? 'bg-ink-950 text-white' : 'bg-white border border-ink-100')}>
-              <span className={'w-10 h-10 rounded-xl flex items-center justify-center ' + (f.dark ? 'bg-gold-400 text-ink-950' : 'bg-ink-950 text-gold-400')}><Icon name={f.icon} size={19} /></span>
+            <div key={f.t} data-reveal-item className={'card-lift rounded-2xl p-7 ' + (f.dark ? 'bg-ink-950 text-white' : 'bg-white border border-ink-100 hover:border-ink-300')}>
+              <span className={'card-lift-icon w-10 h-10 rounded-xl flex items-center justify-center ' + (f.dark ? 'bg-gold-400 text-ink-950' : 'bg-ink-950 text-gold-400')}><Icon name={f.icon} size={19} /></span>
               <h3 className={'font-display font-bold text-lg mt-4 ' + (f.dark ? 'text-gold-400' : '')}>{f.t}</h3>
               <p className={'leading-relaxed mt-2 ' + (f.dark ? 'text-white/70' : 'text-ink-500')}>{f.d}</p>
             </div>
@@ -155,19 +156,19 @@ export default function HotelsLanding() {
       </section>
 
       {/* Prix */}
-      <section id="prix" className="max-w-6xl mx-auto px-5 py-20 lg:py-24 scroll-mt-16">
+      <section id="prix" data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-24 scroll-mt-16">
         <h2 className="font-display font-extrabold text-3xl sm:text-[2.4rem]">{L('Un prix simple, selon votre taille', 'Simple pricing, based on your size')}</h2>
         <p className="text-ink-500 text-lg mt-3">{L('Abonnement annuel, premier mois gratuit. Toutes les formules incluent toutes les fonctions.', 'Annual subscription, first month free. Every plan includes every feature.')}</p>
         <div className="grid md:grid-cols-3 gap-4 mt-10">
           {PLANS.map(p => (
-            <div key={p.name} className={'rounded-3xl p-8 flex flex-col gap-3 ' + (p.dark ? 'bg-ink-950 text-white' : 'bg-white border border-ink-100')}>
+            <div key={p.name} data-reveal-item className={'card-lift rounded-3xl p-8 flex flex-col gap-3 ' + (p.dark ? 'bg-ink-950 text-white' : 'bg-white border border-ink-100 hover:border-ink-300')}>
               <h3 className={'font-display font-bold text-xl ' + (p.dark ? 'text-gold-400' : '')}>{p.name}</h3>
               <p className={p.dark ? 'text-white/60' : 'text-ink-500'}>{p.rooms}</p>
               <p className="font-display font-extrabold text-4xl">{p.price} <span className="text-base font-semibold">FCFA / {L('an', 'year')}</span></p>
               <Link href={signup} className={(p.dark ? 'btn-gold' : 'btn-ghost border border-ink-900') + ' !rounded-full !py-3.5 mt-auto justify-center'}>{L('Commencer l’essai', 'Start the trial')}</Link>
             </div>
           ))}
-          <div className="rounded-3xl p-8 flex flex-col gap-3 bg-white border border-ink-100">
+          <div data-reveal-item className="card-lift rounded-3xl p-8 flex flex-col gap-3 bg-white border border-ink-100 hover:border-ink-300">
             <h3 className="font-display font-bold text-xl">{L('Grand hôtel', 'Large hotel')}</h3>
             <p className="text-ink-500">{L('Plus de 40 chambres', 'More than 40 rooms')}</p>
             <p className="font-display font-extrabold text-4xl">{L('Sur devis', 'On quote')}</p>
@@ -177,7 +178,7 @@ export default function HotelsLanding() {
       </section>
 
       {/* Contact */}
-      <section id="contact" className="max-w-6xl mx-auto px-5 pb-20 scroll-mt-16">
+      <section id="contact" data-reveal className="max-w-6xl mx-auto px-5 pb-20 scroll-mt-16">
         <div className="max-w-5xl mx-auto rounded-3xl bg-gold-400 text-ink-950 p-6 sm:p-10 grid lg:grid-cols-[1fr_1.1fr] gap-7 lg:gap-12 items-start">
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">{L('Vous préférez qu’on vous appelle ?', 'Would you rather we call you?')}</h2>
@@ -189,11 +190,11 @@ export default function HotelsLanding() {
 
       {/* FAQ */}
       <section id="faq" className="bg-white border-y border-ink-100 scroll-mt-16">
-        <div className="max-w-3xl mx-auto px-5 py-20 lg:py-24">
+        <div data-reveal className="max-w-3xl mx-auto px-5 py-20 lg:py-24">
           <h2 className="font-display font-extrabold text-3xl sm:text-[2.4rem] md:text-center">{L('Questions fréquentes', 'Frequently asked questions')}</h2>
           <div className="mt-10 border-t border-ink-200">
             {FAQ.map(f => (
-              <details key={f.q} className="group border-b border-ink-200">
+              <details key={f.q} data-reveal-item className="group border-b border-ink-200">
                 <summary className="flex items-center justify-between gap-4 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-semibold text-[17px]">
                   {f.q}
                   <span className="w-8 h-8 rounded-full border border-ink-200 flex items-center justify-center flex-shrink-0 transition-transform group-open:rotate-45"><Icon name="plus" size={16} /></span>
@@ -207,7 +208,7 @@ export default function HotelsLanding() {
 
       {/* Appel final */}
       <section className="bg-ink-950 text-white">
-        <div className="max-w-4xl mx-auto px-5 py-20 lg:py-28 text-center">
+        <div data-reveal className="max-w-4xl mx-auto px-5 py-20 lg:py-28 text-center">
           <img src="/icon.png" alt="" className="w-16 h-16 mx-auto object-contain" />
           <h2 className="font-display font-extrabold text-3xl sm:text-5xl leading-[1.1] mt-6">{L('Votre réception mérite mieux qu’un téléphone qui sonne.', 'Your front desk deserves better than a ringing phone.')}</h2>
           <p className="text-white/55 text-lg mt-5">{L('Créez votre compte hôtel et testez OUTAM gratuitement pendant un mois.', 'Create your hotel account and try OUTAM free for one month.')}</p>
@@ -223,6 +224,7 @@ export default function HotelsLanding() {
           </div>
         </footer>
       </section>
+      <ScrollReveal watch={lang} />
     </div>
   );
 }
