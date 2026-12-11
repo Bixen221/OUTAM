@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
+import AudienceSwitch from '@/components/AudienceSwitch';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
 import { useStoredLang } from '@/lib/hotel';
@@ -53,12 +54,14 @@ export default function HotelsLanding() {
     <div className="bg-[#FAF9F6] text-ink-900 overflow-x-hidden" lang={lang}>
       <header className="sticky top-0 z-50 bg-ink-950/90 backdrop-blur-md border-b border-white/5">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-3">
-          <Link href="/" aria-label={L('OUTAM, accueil', 'OUTAM, home')} className="flex items-center gap-2.5">
-            <img src="/icon.png" alt="" className="w-9 h-9 object-contain" />
-            <span className="font-display font-extrabold tracking-[0.22em] text-[15px] text-white">OUT<span className="text-gold-400">AM</span></span>
-            <span className="text-[11px] font-semibold bg-gold-400 text-ink-950 rounded-full px-2 py-0.5">{L('Hôtels', 'Hotels')}</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-7 text-sm text-white/60">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link href="/hotels" aria-label={L('OUTAM Hôtels, accueil', 'OUTAM Hotels, home')} className="flex items-center gap-2.5 flex-shrink-0">
+              <img src="/icon.png" alt="" className="w-9 h-9 object-contain" />
+              <span className="hidden sm:inline font-display font-extrabold tracking-[0.22em] text-[15px] text-white">OUT<span className="text-gold-400">AM</span></span>
+            </Link>
+            <AudienceSwitch current="hotel" lang={lang} />
+          </div>
+          <nav className="hidden lg:flex items-center gap-7 text-sm text-white/60">
             <a href="#fonctions" className="hover:text-white">{L('Fonctions', 'Features')}</a>
             <a href="#prix" className="hover:text-white">{L('Prix', 'Pricing')}</a>
             <a href="#faq" className="hover:text-white">{L('Questions', 'FAQ')}</a>
@@ -67,7 +70,7 @@ export default function HotelsLanding() {
             <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-sm text-white/70 hover:text-white px-2 py-2 inline-flex items-center gap-1" aria-label={L('Switch to English', 'Passer en français')}>
               <Icon name="globe" size={15} />{lang === 'fr' ? 'EN' : 'FR'}
             </button>
-            <Link href="/auth/login?espace=hotel" className="text-sm text-white/80 hover:text-white px-2 sm:px-3 py-2">{L('Connexion', 'Log in')}</Link>
+            <Link href="/hotel/connexion" className="text-sm text-white/80 hover:text-white px-2 sm:px-3 py-2">{L('Connexion', 'Log in')}</Link>
             <Link href={signup} className="hidden sm:inline-flex btn-gold !py-2.5">{L('Créer mon compte', 'Create my account')}</Link>
           </div>
         </div>
@@ -218,7 +221,7 @@ export default function HotelsLanding() {
           <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
             <Link href="/" className="hover:text-white">{L('OUTAM pour les restaurants', 'OUTAM for restaurants')}</Link>
             <div className="flex items-center gap-5">
-              <Link href="/auth/login?espace=hotel" className="hover:text-white">{L('Connexion', 'Log in')}</Link>
+              <Link href="/hotel/connexion" className="hover:text-white">{L('Connexion', 'Log in')}</Link>
               <span>Dakar, {new Date().getFullYear()}</span>
             </div>
           </div>

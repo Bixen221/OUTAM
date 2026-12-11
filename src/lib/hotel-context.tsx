@@ -59,7 +59,7 @@ export function HotelProvider({ children }: { children: ReactNode }) {
     let h = hotelRef.current;
     if (!h) {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { router.replace('/auth/login?espace=hotel'); return; }
+      if (!user) { router.replace('/hotel/connexion'); return; }
       const { data } = await supabase.from('hotels').select('*').eq('owner_id', user.id).maybeSingle();
       if (!data) { router.replace('/hotel/inscription'); return; }
       h = data;
@@ -106,13 +106,13 @@ export function HotelProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT' && !leaving.current) router.replace('/auth/login?espace=hotel');
+      if (event === 'SIGNED_OUT' && !leaving.current) router.replace('/hotel/connexion');
     });
     return () => sub.subscription.unsubscribe();
   }, [router]);
 
   const setHotelSafe = useCallback((h: any) => { hotelRef.current = h; setHotel(h); }, []);
-  async function logout() { leaving.current = true; await supabase.auth.signOut(); router.push('/'); }
+  async function logout() { leaving.current = true; await supabase.auth.signOut(); router.push('/hotels'); }
 
   const pending = requests.filter(r => r.status === 'envoyee').length;
 
