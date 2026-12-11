@@ -51,7 +51,7 @@ export default function HotelsLanding() {
   const signup = '/hotel/inscription';
 
   return (
-    <div className="bg-[#FAF9F6] text-ink-900 overflow-x-hidden" lang={lang}>
+    <div className="bg-[#FAF9F6] text-ink-900 overflow-x-clip" lang={lang}>
       <header className="sticky top-0 z-50 bg-ink-950/90 backdrop-blur-md border-b border-white/5">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

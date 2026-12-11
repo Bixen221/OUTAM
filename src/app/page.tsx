@@ -82,7 +82,7 @@ function HeroPhone() {
 
 export default function Home() {
   return (
-    <div className="bg-[#FAF9F6] text-ink-900 overflow-x-hidden">
+    <div className="bg-[#FAF9F6] text-ink-900 overflow-x-clip">
       {/* En-tête */}
       <header className="sticky top-0 z-50 bg-ink-950/90 backdrop-blur-md border-b border-white/5">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
