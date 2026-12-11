@@ -38,8 +38,8 @@ export default function HotelGuide() {
       <PageHeader title={L("Livret d'accueil", 'Welcome guide')}
         subtitle={L('Affiché au client à sa première visite, puis toujours accessible. Une section vide n’apparaît pas.', 'Shown to guests on their first visit, then always available. Empty sections are hidden.')}
         actions={<>
-          <button onClick={() => setPreview('en')} className="btn-ghost">🇬🇧 {L('Aperçu en anglais', 'English preview')}</button>
-          <button onClick={() => setPreview('fr')} className="btn-ghost">🇫🇷 {L('Aperçu en français', 'French preview')}</button>
+          <button onClick={() => setPreview('en')} className="btn-ghost">{L('Aperçu en anglais', 'English preview')}</button>
+          <button onClick={() => setPreview('fr')} className="btn-ghost">{L('Aperçu en français', 'French preview')}</button>
           <button onClick={save} disabled={busy} className="btn-primary"><Icon name="check" size={16} /> {L('Enregistrer', 'Save')}</button>
         </>} />
 

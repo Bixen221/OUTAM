@@ -97,7 +97,7 @@ export default function SpaceLogin({ space }: { space: Space }) {
             <div><label className="field-label">Email</label><IconInput icon="mail" type="email" autoComplete="email" value={resetEmail} onChange={e => setResetEmail(e.target.value)} placeholder={hotel ? 'reception@hotel.sn' : 'votre@email.com'} required /></div>
             {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
             <button type="submit" disabled={resetLoading} className="btn-primary w-full !py-3.5">{resetLoading ? L('Envoi…', 'Sending…') : L('Envoyer le lien', 'Send the link')}</button>
-            <button type="button" onClick={() => { setResetMode(false); setError(''); }} className="w-full text-sm font-medium text-ink-600 hover:text-ink-900 flex items-center justify-center gap-1.5"><Icon name="arrowLeft" size={15} /> {L('Retour à la connexion', 'Back to log in')}</button>
+            <button type="button" onClick={() => { setResetMode(false); setError(''); }} className="w-full text-sm font-medium text-ink-600 hover:text-ink-900 flex items-center justify-center gap-1.5">{L('Retour à la connexion', 'Back to log in')}</button>
           </form>
         )}
       </AuthLayout>
@@ -126,7 +126,7 @@ export default function SpaceLogin({ space }: { space: Space }) {
       {otherSpace ? (
         <div className="space-y-4 text-center">
           <p className="text-sm text-ink-700">Ce compte est un <b>compte hôtel</b>. Il n’a pas de restaurant.</p>
-          <Link href="/hotel" className="btn-primary w-full !py-3.5">Ouvrir mon espace hôtel <Icon name="arrowRight" size={16} /></Link>
+          <Link href="/hotel" className="btn-primary w-full !py-3.5">Ouvrir mon espace hôtel</Link>
           <Link href="/auth/signup" className="btn-ghost w-full">Créer un restaurant sur ce compte</Link>
         </div>
       ) : (
@@ -141,7 +141,7 @@ export default function SpaceLogin({ space }: { space: Space }) {
               right={<button type="button" onClick={() => setShowPwd(!showPwd)} className="btn-icon" aria-label={showPwd ? L('Masquer le mot de passe', 'Hide password') : L('Afficher le mot de passe', 'Show password')}><Icon name={showPwd ? 'eyeOff' : 'eye'} size={18} /></button>} />
           </div>
           {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
-          <button type="submit" disabled={loading} className="btn-primary w-full !py-3.5">{loading ? L('Connexion…', 'Logging in…') : <>{L('Se connecter', 'Log in')} <Icon name="arrowRight" size={16} /></>}</button>
+          <button type="submit" disabled={loading} className="btn-primary w-full !py-3.5">{loading ? L('Connexion…', 'Logging in…') : L('Se connecter', 'Log in')}</button>
         </form>
       )}
     </AuthLayout>

@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { FREE_LIMITS, UNLIMITED, isSubscribed } from '@/lib/plans';
+import { FREE_LIMITS, UNLIMITED, hasFullAccess, inTrial } from '@/lib/plans';
 
 /**
  * Données du restaurant chargées UNE seule fois pour tout l'espace restaurateur.
@@ -26,7 +26,10 @@ type DashboardData = {
   loading: boolean;
   reload: () => Promise<void>;
   logout: () => Promise<void>;
+  /** Toutes les options de l'abonnement (abonné ou en essai). */
   isPremium: boolean;
+  /** En essai gratuit, pas encore abonné. */
+  isTrial: boolean;
   maxDishes: number;
   maxCategories: number;
   maxSpecials: number;
@@ -134,12 +137,13 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   async function logout() { leaving.current = true; await supabase.auth.signOut(); router.push('/'); }
 
-  const isPremium = isSubscribed(restaurant);
+  const isPremium = hasFullAccess(restaurant);
+  const isTrial = inTrial(restaurant);
 
   return (
     <Ctx.Provider value={{
       restaurant, setRestaurant: setRestaurantSafe, categories, dishes, trashedCats, trashedDishes, dailySpecials,
-      scansCount, scansToday, earnings, qrUrl, isAdmin, loading, reload, logout, isPremium,
+      scansCount, scansToday, earnings, qrUrl, isAdmin, loading, reload, logout, isPremium, isTrial,
       maxDishes: isPremium ? UNLIMITED : FREE_LIMITS.dishes,
       maxCategories: isPremium ? UNLIMITED : FREE_LIMITS.categories,
       maxSpecials: isPremium ? UNLIMITED : FREE_LIMITS.specials,

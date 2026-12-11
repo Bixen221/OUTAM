@@ -71,7 +71,7 @@ export default function SignUp() {
   return (
     <AuthLayout
       title="Créez votre menu digital"
-      subtitle="Gratuit, prêt en 2 minutes."
+      subtitle="1 an d’essai gratuit, prêt en 2 minutes."
       home="/" homeLabel="Accueil restaurants" space="Restaurants"
       footer={<div className="space-y-3">
         <p>Déjà un compte ? <Link href="/auth/login" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Se connecter</Link></p>
@@ -101,7 +101,7 @@ export default function SignUp() {
               right={<button type="button" onClick={getLocation} disabled={locating} className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200 disabled:opacity-50" aria-label="Me localiser"><Icon name="locate" size={14} /> <span className="hidden sm:inline">{locating ? '…' : 'Localiser'}</span></button>} />
           </div>
           {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
-          <button type="submit" className="btn-primary w-full !py-3.5">Continuer <Icon name="arrowRight" size={16} /></button>
+          <button type="submit" className="btn-primary w-full !py-3.5">Continuer</button>
         </form>
       ) : (
         <form onSubmit={handleSignUp} className="space-y-4 animate-fade-up">
@@ -131,10 +131,10 @@ export default function SignUp() {
           </div>
           {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
           <div className="flex gap-2">
-            <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4" aria-label="Retour"><Icon name="arrowLeft" size={16} /></button>
+            <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4">Retour</button>
             <button type="submit" disabled={loading || mismatch} className="btn-primary flex-1 !py-3.5">{loading ? 'Création en cours…' : 'Créer mon restaurant'}</button>
           </div>
-          <p className="text-[11px] text-ink-500 text-center">Gratuit : menu complet et 2 plats du jour. Abonnement à 5 000 F / an : plats du jour illimités et 5 kits QR code offerts.</p>
+          <p className="text-[11px] text-ink-500 text-center">1 an d’essai gratuit avec toutes les options. Ensuite : gratuit (menu complet, 2 plats du jour) ou abonnement à 5 000 F / an (plats du jour illimités, 5 kits QR code offerts).</p>
         </form>
       )}
     </AuthLayout>

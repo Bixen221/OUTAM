@@ -16,7 +16,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  const { restaurant, loading, logout, isPremium, dailySpecials, isAdmin } = useDashboard();
+  const { restaurant, loading, logout, isPremium, isTrial, dailySpecials, isAdmin } = useDashboard();
 
   const nav = [
     { href: '/dashboard', label: 'Accueil', icon: 'home' },
@@ -38,7 +38,7 @@ function Shell({ children }: { children: ReactNode }) {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold truncate">{restaurant.name}</p>
             <p className="text-[11px] text-white/70 flex items-center gap-1">
-              {isPremium ? <><Icon name="crown" size={11} className="text-gold-400" /> <span className="text-gold-400">Abonné</span></> : 'Plan gratuit'}
+              {isTrial ? <span className="text-gold-400">Essai gratuit</span> : isPremium ? <><Icon name="crown" size={11} className="text-gold-400" /> <span className="text-gold-400">Abonné</span></> : 'Plan gratuit'}
             </p>
           </div>
         </div>

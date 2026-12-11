@@ -92,7 +92,7 @@ export default function HotelsLanding() {
                 'A QR code in every room. Guests make requests, order room service and rate your service. You follow everything from a single dashboard.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 mt-8">
-              <Link href={signup} className="btn-gold !text-base !py-4 !px-7 !rounded-2xl">{L('Essayer gratuitement 1 mois', 'Try it free for 1 month')}</Link>
+              <Link href={signup} className="btn-gold !text-base !py-4 !px-7 !rounded-2xl">{L('Essayer gratuitement 1 an', 'Try it free for 1 year')}</Link>
               <a href="#fonctions" className="inline-flex items-center justify-center rounded-2xl border border-white/15 text-white font-semibold px-7 py-4 text-base hover:bg-white/5">{L('Voir les fonctions', 'See the features')}</a>
             </div>
             <p className="text-sm text-white/40 mt-5">{L('Sans application à installer · Sans WhatsApp personnel · Français et anglais', 'No app to install · No personal WhatsApp · French and English')}</p>
@@ -161,7 +161,7 @@ export default function HotelsLanding() {
       {/* Prix */}
       <section id="prix" data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-24 scroll-mt-16">
         <h2 className="font-display font-extrabold text-3xl sm:text-[2.4rem]">{L('Un prix simple, selon votre taille', 'Simple pricing, based on your size')}</h2>
-        <p className="text-ink-500 text-lg mt-3">{L('Abonnement annuel, premier mois gratuit. Toutes les formules incluent toutes les fonctions.', 'Annual subscription, first month free. Every plan includes every feature.')}</p>
+        <p className="text-ink-500 text-lg mt-3">{L('Abonnement annuel, première année gratuite. Toutes les formules incluent toutes les fonctions.', 'Annual subscription, first year free. Every plan includes every feature.')}</p>
         <div className="grid md:grid-cols-3 gap-4 mt-10">
           {PLANS.map(p => (
             <div key={p.name} data-reveal-item className={'card-lift rounded-3xl p-8 flex flex-col gap-3 ' + (p.dark ? 'bg-ink-950 text-white' : 'bg-white border border-ink-100 hover:border-ink-300')}>
@@ -214,7 +214,7 @@ export default function HotelsLanding() {
         <div data-reveal className="max-w-4xl mx-auto px-5 py-20 lg:py-28 text-center">
           <img src="/icon.png" alt="" className="w-16 h-16 mx-auto object-contain" />
           <h2 className="font-display font-extrabold text-3xl sm:text-5xl leading-[1.1] mt-6">{L('Votre réception mérite mieux qu’un téléphone qui sonne.', 'Your front desk deserves better than a ringing phone.')}</h2>
-          <p className="text-white/55 text-lg mt-5">{L('Créez votre compte hôtel et testez OUTAM gratuitement pendant un mois.', 'Create your hotel account and try OUTAM free for one month.')}</p>
+          <p className="text-white/55 text-lg mt-5">{L('Créez votre compte hôtel et testez OUTAM gratuitement pendant un an.', 'Create your hotel account and try OUTAM free for one year.')}</p>
           <Link href={signup} className="btn-gold !text-base !py-4 !px-8 !rounded-2xl mt-9 inline-flex">{L('Créer mon compte hôtel', 'Create my hotel account')}</Link>
         </div>
         <footer className="border-t border-white/10">

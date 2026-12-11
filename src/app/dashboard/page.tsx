@@ -18,7 +18,7 @@ function getCommissionRate(scans: number) {
 }
 
 export default function DashboardHome() {
-  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, earnings, qrUrl, isPremium, maxSpecials } = useDashboard();
+  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, earnings, qrUrl, isPremium, isTrial, maxSpecials } = useDashboard();
   const [paying, setPaying] = useState(false);
 
   // Paiement en ligne Bictorys. Tant que le paiement n'est pas ouvert à tous (mode test), on passe par WhatsApp.
@@ -162,27 +162,29 @@ export default function DashboardHome() {
           ) : (
             <div className="rounded-2xl p-5 bg-ink-950 text-white h-full">
               <div className="flex items-center justify-between gap-2 mb-4">
-                <div className="flex items-center gap-2"><Icon name="crown" size={18} className="text-gold-400" /><h2 className="font-bold text-gold-400">Abonnement Outam</h2></div>
-                {restaurant?.premium_expires_at && <span className="text-[11px] text-white/70 text-right">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : "Prolonger d'un an"}</button></span>}
+                <div className="flex items-center gap-2"><Icon name="crown" size={18} className="text-gold-400" /><h2 className="font-bold text-gold-400">{isTrial ? 'Essai gratuit' : 'Abonnement Outam'}</h2></div>
+                {isTrial && <span className="text-[11px] text-white/70 text-right">Jusqu&apos;au {new Date(restaurant.trial_ends_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : `M'abonner (${SUBSCRIPTION_PRICE_LABEL} / an)`}</button></span>}
+                {!isTrial && restaurant?.premium_expires_at && <span className="text-[11px] text-white/70 text-right">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : "Prolonger d'un an"}</button></span>}
               </div>
-              <div className="grid grid-cols-3 gap-2 mb-4">
+              {isTrial && <p className="text-sm text-white/60 leading-relaxed mb-4">Pendant votre essai, vous avez toutes les options de l&apos;abonnement : plats du jour illimités, numéro de table, menu sans la mention Outam. Abonnez-vous avant la fin pour les garder et recevoir vos {QR_KITS_OFFERED} kits QR code.</p>}
+              {!isTrial && <div className="grid grid-cols-3 gap-2 mb-4">
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-gold-400 text-lg leading-none">{earnings?.earned_amount?.toLocaleString() || 0} F</p><p className="text-[10px] text-white/70 mt-1">Gains ce mois</p></div>
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{getCommissionRate(scansCount)}%</p><p className="text-[10px] text-white/70 mt-1">Commission</p></div>
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{earnings?.ad_impressions || 0}</p><p className="text-[10px] text-white/70 mt-1">Impressions</p></div>
-              </div>
+              </div>}
               <div className="space-y-2">
                 {[
                   { field: 'show_ads', title: 'Afficher les publicités', desc: 'Gagnez ' + getCommissionRate(scansCount) + '% sur chaque pub affichée. Versement à N+1.' },
                   { field: 'show_table_number', title: 'Numéro de table', desc: 'Les clients choisissent leur table dans la commande PDF.' },
                   { field: 'hide_branding', title: 'Masquer le branding Outam', desc: 'Retire « Menu créé avec Outam » du menu public.' },
-                ].map(o => (
+                ].filter(o => !isTrial || o.field !== 'show_ads').map(o => (
                   <div key={o.field} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-white/10 px-3.5 py-3">
                     <div className="min-w-0"><p className="text-sm font-medium">{o.title}</p><p className="text-[11px] text-white/70 mt-0.5">{o.desc}</p></div>
                     <Toggle dark on={!!restaurant?.[o.field]} onChange={() => togglePremiumOption(o.field, restaurant?.[o.field])} label={o.title} />
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-white/70 text-center mt-3">Les gains sont versés le mois suivant (N+1) par transfert mobile.</p>
+              {!isTrial && <p className="text-[10px] text-white/70 text-center mt-3">Les gains sont versés le mois suivant (N+1) par transfert mobile.</p>}
             </div>
           )}
         </div>

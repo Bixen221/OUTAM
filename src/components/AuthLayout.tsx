@@ -41,7 +41,7 @@ export default function AuthLayout({ title, subtitle, children, footer, headline
             ))}
           </div>
         </div>
-        <p className="relative text-xs text-white/70">{tagline || 'Menu gratuit · Abonnement 5 000 FCFA / an + 5 kits QR offerts'}</p>
+        <p className="relative text-xs text-white/70">{tagline || '1 an d’essai gratuit · Abonnement 5 000 FCFA / an + 5 kits QR offerts'}</p>
       </aside>
 
       {/* Formulaire */}
@@ -55,7 +55,7 @@ export default function AuthLayout({ title, subtitle, children, footer, headline
               <span className="font-display font-extrabold tracking-[0.18em]">OUT<span className="text-gold-400">AM</span></span>
               {badge}
             </Link>
-            <Link href={home} className="text-xs text-white/80 flex items-center gap-1"><Icon name="arrowLeft" size={14} /> {homeLabel}</Link>
+            <Link href={home} className="text-xs text-white/80 flex items-center gap-1">{homeLabel}</Link>
           </div>
           <h1 className="relative font-display text-2xl font-bold mt-7">{title}</h1>
           {subtitle && <p className="relative text-sm text-white/70 mt-1">{subtitle}</p>}
@@ -64,7 +64,7 @@ export default function AuthLayout({ title, subtitle, children, footer, headline
         <div className="relative z-10 flex-1 flex flex-col justify-start lg:justify-center px-4 sm:px-8 lg:px-16 -mt-10 lg:mt-0 pb-10 lg:py-12">
           <div className="w-full max-w-md mx-auto">
             <div className="hidden lg:flex justify-end mb-10">
-              <Link href={home} className="text-sm text-ink-500 hover:text-ink-900 flex items-center gap-1.5"><Icon name="arrowLeft" size={15} /> {homeLabel}</Link>
+              <Link href={home} className="text-sm text-ink-500 hover:text-ink-900 flex items-center gap-1.5">{homeLabel}</Link>
             </div>
             <div className="hidden lg:block mb-8">
               <h1 className="font-display text-3xl font-bold text-ink-900">{title}</h1>
