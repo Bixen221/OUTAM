@@ -53,6 +53,16 @@ export default function DashboardHome() {
     catch { showToast('Copie impossible, sélectionnez le lien', 'error'); }
   }
 
+  function printQR() {
+    if (!qrUrl) return;
+    const w = window.open('', '_blank');
+    if (!w) { showToast('Autorisez les fenêtres pour imprimer, ou téléchargez le QR', 'error'); return; }
+    w.document.write('<!doctype html><html><head><title>QR code ' + (restaurant?.name || '').replace(/[<>&]/g, '') + '</title>'
+      + '<style>@page{margin:12mm}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{max-width:100%;max-height:100vh}</style>'
+      + '</head><body><img src="' + qrUrl + '" onload="setTimeout(function(){window.print()},150)"></body></html>');
+    w.document.close();
+  }
+
   async function share() {
     if (navigator.share) {
       try { await navigator.share({ title: restaurant?.name, text: 'Découvrez notre menu', url: menuUrl }); } catch { /* annulé */ }
@@ -124,11 +134,12 @@ export default function DashboardHome() {
                   <button onClick={copyLink} className="btn-primary !px-3.5 !py-2.5" aria-label="Copier le lien"><Icon name="copy" size={16} /></button>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <a href={qrUrl || undefined} download={'qr-' + restaurant?.slug + '.png'} className={'btn-ghost ' + (!qrUrl ? 'pointer-events-none opacity-50' : '')}><Icon name="download" size={16} /> Télécharger le QR</a>
-                <button onClick={share} className="btn-ghost"><Icon name="share" size={16} /> Partager</button>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <a href={qrUrl || undefined} download={'qr-' + restaurant?.slug + '.png'} className={'btn-ghost ' + (!qrUrl ? 'pointer-events-none opacity-50' : '')}><Icon name="download" size={16} /> Télécharger</a>
+                <button onClick={printQR} disabled={!qrUrl} className="btn-ghost disabled:opacity-50"><Icon name="printer" size={16} /> Imprimer</button>
+                <button onClick={share} className="btn-ghost col-span-2 sm:col-span-1"><Icon name="share" size={16} /> Partager</button>
               </div>
-              <p className="text-xs text-ink-500">Imprimez le QR code et posez-le sur vos tables : vos clients voient le menu sur leur téléphone.</p>
+              <p className="text-xs text-ink-500">Votre QR code est prêt à l&apos;emploi aux couleurs OUTAM, avec votre logo et votre nom. Gardez-le pour réimprimer si un support s&apos;abîme.</p>
             </div>
           </div>
         </div>

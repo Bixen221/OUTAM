@@ -125,7 +125,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (restaurant?.slug) generateQR(restaurant).then(setQrUrl).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restaurant?.slug, restaurant?.name, restaurant?.address, restaurant?.phone, restaurant?.theme_color]);
+  }, [restaurant?.slug, restaurant?.name, restaurant?.logo_url]);
 
   const setRestaurantSafe = useCallback((fn: any) => {
     setRestaurant((prev: any) => {
@@ -153,70 +153,120 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Affiche du QR code (même rendu qu'avant). */
+/**
+ * Affiche du QR code : un seul modèle OUTAM (noir et doré), identique pour tous les restaurants.
+ * Seuls le logo et le nom du restaurant changent. Le restaurant ne choisit ni couleur ni mise en page :
+ * le rendu reste celui des kits imprimés fournis par OUTAM.
+ */
+const QR_INK = '#0A0A0A';
+const QR_GOLD = '#E0CD57';
+
+function loadImage(src: string, cors = false): Promise<HTMLImageElement | null> {
+  return new Promise(resolve => {
+    const img = new Image();
+    if (cors) img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+/** Coupe le nom en 2 lignes au plus, en réduisant la taille si besoin. */
+function fitName(ctx: CanvasRenderingContext2D, name: string, maxW: number): { lines: string[]; size: number } {
+  for (const size of [34, 30, 26, 22]) {
+    ctx.font = 'bold ' + size + 'px Arial, sans-serif';
+    if (ctx.measureText(name).width <= maxW) return { lines: [name], size };
+    const words = name.split(/\s+/);
+    const lines: string[] = [];
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(test).width <= maxW || !cur) cur = test;
+      else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length <= 2 && lines.every(l => ctx.measureText(l).width <= maxW)) return { lines, size };
+  }
+  ctx.font = 'bold 22px Arial, sans-serif';
+  let cut = name;
+  while (cut.length > 1 && ctx.measureText(cut + '…').width > maxW) cut = cut.slice(0, -1);
+  return { lines: [cut + '…'], size: 22 };
+}
+
 async function generateQR(resto: any): Promise<string> {
   const QRCode = (await import('qrcode')).default;
   const menuUrl = window.location.origin + '/menu/' + resto.slug;
-  const qrData = await QRCode.toDataURL(menuUrl, { width: 400, margin: 1, color: { dark: '#1A1917', light: '#FFFFFF' } });
+  const qrData = await QRCode.toDataURL(menuUrl, { width: 640, margin: 0, errorCorrectionLevel: 'H', color: { dark: QR_INK, light: '#FFFFFF' } });
+
+  // Hauteur ajustée à la longueur du nom (1 ou 2 lignes)
+  const W = 600;
+  const measure = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+  const { lines, size } = fitName(measure, resto?.name || 'Restaurant', W - 100);
+  const qS = 420, qX = (W - qS) / 2;
+  const qY = 180 + lines.length * (size + 6) + 24;
+  const H = qY + qS + 110;
   const canvas = document.createElement('canvas');
-  const W = 560, H = 680;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-  const clr = resto?.theme_color || '#E0CD57';
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, '#FFFFFF'); grad.addColorStop(1, '#F8F7F4');
-  ctx.fillStyle = grad;
-  ctx.beginPath(); ctx.roundRect(0, 0, W, H, 24); ctx.fill();
-  ctx.strokeStyle = clr; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.roundRect(6, 6, W - 12, H - 12, 20); ctx.stroke();
-  ctx.strokeStyle = clr + '25'; ctx.lineWidth = 0.5;
-  ctx.beginPath(); ctx.roundRect(14, 14, W - 28, H - 28, 16); ctx.stroke();
-  const cL = 30, cO = 20;
-  ctx.strokeStyle = clr; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(cO, cO + cL); ctx.lineTo(cO, cO); ctx.lineTo(cO + cL, cO); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W - cO - cL, cO); ctx.lineTo(W - cO, cO); ctx.lineTo(W - cO, cO + cL); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cO, H - cO - cL); ctx.lineTo(cO, H - cO); ctx.lineTo(cO + cL, H - cO); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W - cO - cL, H - cO); ctx.lineTo(W - cO, H - cO); ctx.lineTo(W - cO, H - cO - cL); ctx.stroke();
-  ctx.fillStyle = clr;
-  ctx.beginPath(); ctx.roundRect(W / 2 - 40, 6, 80, 4, 2); ctx.fill();
-  ctx.fillStyle = '#1A1917'; ctx.textAlign = 'center';
-  const rName = resto?.name || 'Restaurant';
-  ctx.font = 'bold 28px Arial, sans-serif';
-  const nameWidth = ctx.measureText(rName).width;
-  if (nameWidth > W - 60) {
-    const initials = rName.split(' ').map((w: string) => w[0]).join('').toUpperCase();
-    ctx.font = 'bold 32px Arial, sans-serif';
-    ctx.fillText(initials, W / 2, 58);
+  ctx.textAlign = 'center';
+
+  // Fond noir, filet doré
+  ctx.fillStyle = QR_INK;
+  ctx.beginPath(); ctx.roundRect(0, 0, W, H, 28); ctx.fill();
+  ctx.strokeStyle = QR_GOLD; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(14, 14, W - 28, H - 28, 20); ctx.stroke();
+
+  // Logo du restaurant (ou initiale) en haut
+  const restoLogo = resto?.logo_url ? await loadImage(resto.logo_url, true) : null;
+  const cx = W / 2, lR = 44, lCy = 92;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(cx, lCy, lR + 4, 0, Math.PI * 2); ctx.fill();
+  if (restoLogo) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, lCy, lR, 0, Math.PI * 2); ctx.clip();
+    const s = Math.max((lR * 2) / restoLogo.width, (lR * 2) / restoLogo.height);
+    const w = restoLogo.width * s, h = restoLogo.height * s;
+    ctx.drawImage(restoLogo, cx - w / 2, lCy - h / 2, w, h);
+    ctx.restore();
   } else {
-    ctx.fillText(rName, W / 2, 58);
+    ctx.fillStyle = QR_INK; ctx.font = 'bold 40px Arial, sans-serif'; ctx.textBaseline = 'middle';
+    ctx.fillText((resto?.name || 'R').trim()[0]?.toUpperCase() || 'R', cx, lCy + 2);
+    ctx.textBaseline = 'alphabetic';
   }
-  ctx.fillStyle = '#1A1917'; ctx.font = '500 13px Arial, sans-serif';
-  ctx.fillText('SCANNEZ POUR VOIR LE MENU', W / 2, 80);
-  ctx.strokeStyle = clr + '50'; ctx.lineWidth = 0.8;
-  ctx.beginPath(); ctx.moveTo(W / 2 - 72, 94); ctx.lineTo(W / 2 - 8, 94); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W / 2 + 8, 94); ctx.lineTo(W / 2 + 72, 94); ctx.stroke();
-  ctx.fillStyle = clr;
-  ctx.beginPath(); ctx.moveTo(W / 2, 89); ctx.lineTo(W / 2 + 5, 94); ctx.lineTo(W / 2, 99); ctx.lineTo(W / 2 - 5, 94); ctx.fill();
-  ctx.beginPath(); ctx.arc(W / 2 - 76, 94, 2, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(W / 2 + 76, 94, 2, 0, Math.PI * 2); ctx.fill();
-  const qS = 370, qX = (W - qS) / 2, qY = 114;
-  ctx.fillStyle = 'rgba(0,0,0,0.03)';
-  ctx.beginPath(); ctx.roundRect(qX + 4, qY + 4, qS, qS, 14); ctx.fill();
+
+  // Nom du restaurant
+  ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold ' + size + 'px Arial, sans-serif';
+  let y = 180;
+  for (const l of lines) { ctx.fillText(l, cx, y); y += size + 6; }
+
+  // Consigne
+  ctx.fillStyle = QR_GOLD; ctx.font = 'bold 15px Arial, sans-serif';
+  ctx.fillText('SCANNEZ POUR VOIR LE MENU', cx, y + 10);
+
+  // Carte blanche du QR
   ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath(); ctx.roundRect(qX, qY, qS, qS, 14); ctx.fill();
-  const qrImg = new Image(); qrImg.src = qrData;
-  await new Promise(r => { qrImg.onload = r; });
-  ctx.drawImage(qrImg, qX + 15, qY + 15, qS - 30, qS - 30);
-  const logo = new Image(); logo.src = '/logo.png';
-  await new Promise(r => { logo.onload = r; logo.onerror = r; });
-  const lS = 90, lX = (W - lS) / 2, lY = qY + (qS - lS) / 2;
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath(); ctx.arc(W / 2, lY + lS / 2, lS / 2 + 8, 0, Math.PI * 2); ctx.fill();
-  ctx.drawImage(logo, lX, lY, lS, lS);
-  ctx.fillStyle = '#1A1917'; ctx.font = '12px Arial, sans-serif'; ctx.textAlign = 'center';
-  if (resto?.address) ctx.fillText(resto.address, W / 2, qY + qS + 28);
-  if (resto?.phone) ctx.fillText(resto.phone, W / 2, qY + qS + 46);
-  ctx.fillStyle = '#1A1917'; ctx.font = 'bold 11px Arial, sans-serif';
-  ctx.fillText('Propulse par Outam', W / 2, H - 30);
-  return canvas.toDataURL('image/png');
+  ctx.beginPath(); ctx.roundRect(qX, qY, qS, qS, 18); ctx.fill();
+  const qrImg = await loadImage(qrData);
+  if (qrImg) ctx.drawImage(qrImg, qX + 24, qY + 24, qS - 48, qS - 48);
+
+  // Logo OUTAM au centre du QR (niveau de correction H)
+  const outam = await loadImage('/logo.png');
+  if (outam) {
+    const oS = 78;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(cx, qY + qS / 2, oS / 2 + 8, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(outam, cx - oS / 2, qY + qS / 2 - oS / 2, oS, oS);
+  }
+
+  // Pied : marque OUTAM
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '14px Arial, sans-serif';
+  ctx.fillText('Menu propulsé par', cx, H - 64);
+  ctx.fillStyle = QR_GOLD; ctx.font = 'bold 20px Arial, sans-serif';
+  ctx.fillText('OUTAM', cx, H - 40);
+
+  try { return canvas.toDataURL('image/png'); }
+  catch {
+    // Logo du restaurant refusé par le navigateur (CORS) : on refait l'affiche sans lui
+    return generateQR({ ...resto, logo_url: null });
+  }
 }
