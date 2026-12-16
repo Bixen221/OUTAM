@@ -9,16 +9,8 @@ import { StatCard, Toggle } from '@/components/ui';
 import { QR_KITS_OFFERED, SUBSCRIPTION_PRICE_LABEL, subscribeLink } from '@/lib/plans';
 import { startCheckout } from '@/lib/pay';
 
-function getCommissionRate(scans: number) {
-  if (scans >= 5000) return 15;
-  if (scans >= 1000) return 12;
-  if (scans >= 500) return 10;
-  if (scans >= 100) return 8;
-  return 5;
-}
-
 export default function DashboardHome() {
-  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, earnings, qrUrl, isPremium, isTrial, maxSpecials } = useDashboard();
+  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, qrUrl, isSubscribed } = useDashboard();
   const [paying, setPaying] = useState(false);
 
   // Paiement en ligne Bictorys. Tant que le paiement n'est pas ouvert à tous (mode test), on passe par WhatsApp.
@@ -31,6 +23,13 @@ export default function DashboardHome() {
     showToast('Le paiement n\'a pas pu démarrer (' + err + ')', 'error');
   }
 
+  async function toggleBranding() {
+    const v = !restaurant?.hide_branding;
+    await supabase.from('restaurants').update({ hide_branding: v }).eq('id', restaurant.id);
+    setRestaurant((prev: any) => ({ ...prev, hide_branding: v }));
+    showToast(v ? 'Mention OUTAM masquée' : 'Mention OUTAM affichée');
+  }
+
   const menuUrl = (typeof window !== 'undefined' ? window.location.origin : '') + '/menu/' + restaurant?.slug;
 
   const steps = [
@@ -41,12 +40,6 @@ export default function DashboardHome() {
   ];
   const doneCount = steps.filter(s => s.done).length;
   const showOnboarding = categories.length === 0 || dishes.length === 0 || !restaurant?.logo_url;
-
-  async function togglePremiumOption(field: string, value: boolean) {
-    await supabase.from('restaurants').update({ [field]: !value }).eq('id', restaurant.id);
-    setRestaurant((prev: any) => ({ ...prev, [field]: !value }));
-    showToast(!value ? 'Activé' : 'Désactivé');
-  }
 
   async function copyLink() {
     try { await navigator.clipboard.writeText(menuUrl); showToast('Lien copié'); }
@@ -144,25 +137,19 @@ export default function DashboardHome() {
           </div>
         </div>
 
-        {/* Premium */}
+        {/* Offre : tout est gratuit, financé par la pub. Abonnement pour retirer la pub. */}
         <div className="lg:col-span-2">
-          {!isPremium ? (
+          {!isSubscribed ? (
             <div className="rounded-2xl p-5 bg-ink-950 text-white relative overflow-hidden h-full">
               <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold-400/10" />
               <div className="relative">
-                <div className="flex items-center gap-2 mb-2"><Icon name="crown" size={18} className="text-gold-400" /><h3 className="font-bold text-gold-400">Passez à l&apos;abonnement</h3></div>
-                <p className="text-sm text-white/60 leading-relaxed">Plats du jour illimités (2 en gratuit), sans branding Outam.</p>
-                <p className="text-sm text-gold-300 font-semibold mt-2 flex items-center gap-1.5"><Icon name="qr" size={15} /> {QR_KITS_OFFERED} kits QR code offerts</p>
-                <div className="mt-4 space-y-2">
-                  {[
-                    { label: 'Plats du jour aujourd\'hui', n: dailySpecials.length, max: maxSpecials },
-                  ].map(l => (
-                    <div key={l.label}>
-                      <div className="flex justify-between text-[11px] text-white/70 mb-1"><span>{l.label}</span><span className={l.n >= l.max ? 'text-red-300 font-semibold' : ''}>{l.n}/{l.max}</span></div>
-                      <div className="h-1 rounded-full bg-white/10 overflow-hidden"><div className={'h-full rounded-full ' + (l.n >= l.max ? 'bg-red-400' : 'bg-gold-400')} style={{ width: Math.min(100, (l.n / l.max) * 100) + '%' }} /></div>
-                    </div>
+                <div className="flex items-center gap-2 mb-2"><Icon name="crown" size={18} className="text-gold-400" /><h3 className="font-bold text-gold-400">Retirez la pub de votre menu</h3></div>
+                <p className="text-sm text-white/70 leading-relaxed">Votre menu est gratuit et sans limite. En échange, des publicités s&apos;affichent en bas du menu. Avec l&apos;abonnement, vos clients ne voient plus que vos plats.</p>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  {['Menu sans publicité', 'Mention OUTAM masquable', `${QR_KITS_OFFERED} autocollants QR offerts`].map(f => (
+                    <li key={f} className="flex items-center gap-2"><Icon name="check" size={15} className="text-gold-400 shrink-0" />{f}</li>
                   ))}
-                </div>
+                </ul>
                 <div className="flex items-center justify-between gap-3 mt-5">
                   <p className="font-display font-bold text-gold-400 text-lg">{SUBSCRIPTION_PRICE_LABEL}<span className="text-xs text-white/70 font-sans font-normal"> / an</span></p>
                   <button type="button" onClick={pay} disabled={paying} className="btn-gold">{paying ? '…' : 'Payer'}</button>
@@ -172,29 +159,15 @@ export default function DashboardHome() {
             </div>
           ) : (
             <div className="rounded-2xl p-5 bg-ink-950 text-white h-full">
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <div className="flex items-center gap-2"><Icon name="crown" size={18} className="text-gold-400" /><h2 className="font-bold text-gold-400">{isTrial ? 'Essai gratuit' : 'Abonnement Outam'}</h2></div>
-                {isTrial && <span className="text-[11px] text-white/70 text-right">Jusqu&apos;au {new Date(restaurant.trial_ends_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : `M'abonner (${SUBSCRIPTION_PRICE_LABEL} / an)`}</button></span>}
-                {!isTrial && restaurant?.premium_expires_at && <span className="text-[11px] text-white/70 text-right">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : "Prolonger d'un an"}</button></span>}
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2"><Icon name="crown" size={18} className="text-gold-400" /><h2 className="font-bold text-gold-400">Menu sans pub</h2></div>
+                {restaurant?.premium_expires_at && <span className="text-[11px] text-white/70 text-right">Jusqu&apos;au {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : "Prolonger d'un an"}</button></span>}
               </div>
-              {isTrial && <p className="text-sm text-white/60 leading-relaxed mb-4">Pendant votre essai, vous avez toutes les options de l&apos;abonnement : plats du jour illimités, menu sans la mention Outam. Abonnez-vous avant la fin pour les garder et recevoir vos {QR_KITS_OFFERED} kits QR code.</p>}
-              {!isTrial && <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-gold-400 text-lg leading-none">{earnings?.earned_amount?.toLocaleString() || 0} F</p><p className="text-[10px] text-white/70 mt-1">Gains ce mois</p></div>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{getCommissionRate(scansCount)}%</p><p className="text-[10px] text-white/70 mt-1">Commission</p></div>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{earnings?.ad_impressions || 0}</p><p className="text-[10px] text-white/70 mt-1">Impressions</p></div>
-              </div>}
-              <div className="space-y-2">
-                {[
-                  { field: 'show_ads', title: 'Afficher les publicités', desc: 'Gagnez ' + getCommissionRate(scansCount) + '% sur chaque pub affichée. Versement à N+1.' },
-                  { field: 'hide_branding', title: 'Masquer le branding Outam', desc: 'Retire « Menu créé avec Outam » du menu public.' },
-                ].filter(o => !isTrial || o.field !== 'show_ads').map(o => (
-                  <div key={o.field} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-white/10 px-3.5 py-3">
-                    <div className="min-w-0"><p className="text-sm font-medium">{o.title}</p><p className="text-[11px] text-white/70 mt-0.5">{o.desc}</p></div>
-                    <Toggle dark on={!!restaurant?.[o.field]} onChange={() => togglePremiumOption(o.field, restaurant?.[o.field])} label={o.title} />
-                  </div>
-                ))}
+              <p className="text-sm text-white/70 leading-relaxed mb-4">Aucune publicité ne s&apos;affiche sur votre menu.</p>
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-white/10 px-3.5 py-3">
+                <div className="min-w-0"><p className="text-sm font-medium">Masquer la mention OUTAM</p><p className="text-[11px] text-white/70 mt-0.5">Retire « Menu créé avec Outam » du menu public.</p></div>
+                <Toggle dark on={!!restaurant?.hide_branding} onChange={toggleBranding} label="Masquer la mention OUTAM" />
               </div>
-              {!isTrial && <p className="text-[10px] text-white/70 text-center mt-3">Les gains sont versés le mois suivant (N+1) par transfert mobile.</p>}
             </div>
           )}
         </div>

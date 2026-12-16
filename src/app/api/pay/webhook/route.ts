@@ -66,7 +66,7 @@ async function notifyAdmin(db: any, pay: any, periodEnd?: string) {
   const { data: u } = await db.auth.admin.getUserById(pay.payer_id);
   const who = t?.name || pay.target_id;
   const end = periodEnd ? new Date(periodEnd).toLocaleDateString('fr-FR') : '';
-  const kits = pay.kind === 'restaurant' ? 'Pensez à envoyer les 5 kits QR offerts.' : '';
+  const kits = pay.kind === 'restaurant' ? 'Abonnement sans pub : pensez à poser les 5 autocollants QR offerts.' : '';
   const lines = [
     `${pay.kind === 'restaurant' ? 'Restaurant' : 'Hôtel'} : ${who}${t?.city ? ' (' + t.city + ')' : ''}`,
     `Formule : ${pay.plan} · ${pay.amount.toLocaleString('fr-FR')} FCFA${pay.mode === 'test' ? ' (MODE TEST)' : ''}`,
