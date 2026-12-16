@@ -257,7 +257,7 @@ export default function MenuPage() {
             {trashCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">{trashCount}</span>}
           </button>
           <button onClick={() => setShowCats(true)} className="btn-ghost"><Icon name="folder" size={16} /> Catégories</button>
-          {categories.length > 0 && <button onClick={openCatalog} className="btn-ghost"><Icon name="book" size={16} /> Importer</button>}
+          {categories.length > 0 && <button onClick={openCatalog} className="btn-ghost"><Icon name="book" size={16} /> Importer menu</button>}
           {categories.length > 0 && <button onClick={openNewDish} className="btn-primary hidden lg:inline-flex"><Icon name="plus" size={16} /> Plat</button>}
         </>}
       />
@@ -285,7 +285,7 @@ export default function MenuPage() {
 
           {dishes.length === 0 ? (
             <EmptyState icon="utensils" title="Aucun plat pour l'instant" text="Ajoutez vos plats un par un, ou importez-les depuis notre catalogue de plats sénégalais."
-              action={<div className="flex gap-2 flex-wrap justify-center"><button onClick={openNewDish} className="btn-primary"><Icon name="plus" size={16} /> Ajouter un plat</button><button onClick={openCatalog} className="btn-ghost"><Icon name="book" size={16} /> Importer</button></div>} />
+              action={<div className="flex gap-2 flex-wrap justify-center"><button onClick={openNewDish} className="btn-primary"><Icon name="plus" size={16} /> Ajouter un plat</button><button onClick={openCatalog} className="btn-ghost"><Icon name="book" size={16} /> Importer menu</button></div>} />
           ) : filteredDishes.length === 0 ? (
             <EmptyState icon="search" title="Aucun plat trouvé" text="Essayez un autre mot ou une autre catégorie." />
           ) : (
