@@ -24,13 +24,13 @@ drop policy if exists "supports: les admins gèrent les modèles" on public.supp
 create policy "supports: les admins gèrent les modèles" on public.support_models for all to authenticated
   using (public.is_outam_admin()) with check (public.is_outam_admin());
 
--- Exemples de départ, prix provisoires à corriger dans Admin > Supports.
-insert into public.support_models (name, description, price, provisional, sort)
+-- Supports de départ (prix et photos fournis par Babacar le 2026-12-16), modifiables dans Admin > Supports.
+insert into public.support_models (name, description, price, image_url, provisional, sort)
 select * from (values
-  ('Autocollant QR', 'Autocollant résistant à poser sur la table, le comptoir ou la vitrine. Format 10 x 10 cm.', 1000, true, 1),
-  ('Chevalet de table', 'Chevalet en carton rigide plastifié, posé debout sur la table. QR code des deux côtés.', 2500, true, 2),
-  ('Support acrylique', 'Support en plexiglas transparent, élégant et facile à nettoyer. Format A6.', 5000, true, 3)
-) as v(name, description, price, provisional, sort)
+  ('Autocollant QR', 'Autocollant résistant à poser sur la table, le comptoir ou la vitrine.', 1000, '/supports/autocollant.jpg', false, 1),
+  ('Chevalet de table', 'Chevalet posé debout sur la table, bien visible par vos clients.', 2000, '/supports/chevalet.jpg', false, 2),
+  ('Support acrylique', 'Support en plexiglas transparent, élégant et facile à nettoyer.', 4500, '/supports/acrylique.jpg', false, 3)
+) as v(name, description, price, image_url, provisional, sort)
 where not exists (select 1 from public.support_models);
 
 create table if not exists public.support_orders (

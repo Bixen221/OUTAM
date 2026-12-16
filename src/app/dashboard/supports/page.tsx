@@ -141,7 +141,10 @@ export default function SupportsPage() {
               <div key={m.id} className={'panel overflow-hidden flex flex-col transition-all ' + (q > 0 ? 'ring-2 ring-ink-900' : '')}>
                 <div className="relative aspect-[4/3] bg-ink-100 flex items-center justify-center overflow-hidden">
                   {m.image_url ? (
-                    <img src={m.image_url} alt={m.name} className="w-full h-full object-cover" />
+                    <>
+                      <img src={m.image_url} alt={m.name} className="w-full h-full object-cover" />
+                      <span className="absolute bottom-2 left-2 badge bg-white text-ink-700">Exemple, imprimé avec votre QR code</span>
+                    </>
                   ) : qrUrl ? (
                     <>
                       <img src={qrUrl} alt={'Aperçu de votre QR code sur : ' + m.name} className="h-[88%] w-auto object-contain drop-shadow-lg" />
