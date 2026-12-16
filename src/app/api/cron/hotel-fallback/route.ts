@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { sendBrevoEmail } from '@/lib/brevo';
+import { emailWaitingRequestsToManager, pushMissedRequests } from '@/lib/manager-alerts';
 
 // Relance du client : si la réponse de l'hôtel n'a pas été vue 30 minutes après,
 // on prévient le client par le canal qu'il a choisi (email pour l'instant, WhatsApp à venir).
+// Côté gérant : notification push ratée renvoyée, et email si une demande attend depuis 20 minutes.
 // Appelée toutes les 5 minutes par pg_cron (Supabase), protégée par CRON_SECRET.
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +29,9 @@ export async function GET(req: NextRequest) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY manquante' }, { status: 500 });
   const db = createClient(url, serviceKey, { auth: { persistSession: false } });
+
+  const managerPush = await pushMissedRequests(db).catch(() => 0);
+  const managerEmail = await emailWaitingRequestsToManager(db).catch((e: any) => ({ sent: 0, error: String(e?.message || e) }));
 
   const cutoff = new Date(Date.now() - 30 * 60 * 1000).toISOString();
   const { data: rows, error } = await db
@@ -93,5 +98,5 @@ ${note ? `<p style="margin:0 0 16px;padding:12px;background:#fafaf9;border-left:
     results.push({ id: r.id, ok: sent.ok, error: sent.error });
   }
 
-  return NextResponse.json({ checked: rows?.length || 0, sent: results.filter(r => r.ok).length, results });
+  return NextResponse.json({ checked: rows?.length || 0, sent: results.filter(r => r.ok).length, results, manager: { push: managerPush, email: managerEmail } });
 }

@@ -347,6 +347,8 @@ function ConfirmSheet({ lines, lang, hotel, slug, token, device, roomHint, onClo
     setBusy(false);
     if (err || !data) { setError(err?.message || 'Erreur'); return; }
     if (data.error) { const m = ERRORS[data.error]; setError(m ? m[lang === 'en' ? 1 : 0] : data.error); return; }
+    // Prévient le gérant sur son téléphone (sans attendre : la relance automatique prend le relais en cas d'échec).
+    fetch('/api/hotel/new-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ request_id: data.id }), keepalive: true }).catch(() => {});
     onSent(data.id);
   }
 
