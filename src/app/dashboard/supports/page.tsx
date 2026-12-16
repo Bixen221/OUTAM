@@ -121,7 +121,7 @@ export default function SupportsPage() {
         <p className="text-sm text-white/80 leading-relaxed">
           {subscribed
             ? <>Votre abonnement inclut <strong className="text-gold-400">{QR_KITS_OFFERED} autocollants QR offerts</strong>, remis par OUTAM. Commandez ici si vous en voulez plus ou d&apos;autres supports.</>
-            : <>Avec l&apos;abonnement, <strong className="text-gold-400">{QR_KITS_OFFERED} autocollants QR sont offerts</strong>. Vous pouvez aussi commander des supports dès maintenant.</>}
+            : <>Avec l&apos;abonnement sans pub, <strong className="text-gold-400">{QR_KITS_OFFERED} autocollants QR sont offerts</strong>. Vous pouvez aussi commander des supports dès maintenant.</>}
         </p>
       </div>
 

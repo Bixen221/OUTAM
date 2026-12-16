@@ -41,7 +41,7 @@ export default function AuthLayout({ title, subtitle, children, footer, headline
             ))}
           </div>
         </div>
-        <p className="relative text-xs text-white/70">{tagline || '1 an d’essai gratuit · Abonnement 5 000 FCFA / an + 5 autocollants QR offerts'}</p>
+        <p className="relative text-xs text-white/70">{tagline || 'Gratuit pour tous les restaurants · Sans pub : 5 000 FCFA / an'}</p>
       </aside>
 
       {/* Formulaire */}

@@ -9,7 +9,7 @@ import { EmptyState, PageHeader, Sheet, Toggle } from '@/components/ui';
 const EMPTY_FORM = { name: '', price: '', description: '', category_id: '', image: null as File | null, promo_price: '', promo_expires_at: '' };
 
 export default function MenuPage() {
-  const { restaurant, categories, dishes, trashedCats, trashedDishes, reload, isPremium, maxDishes, maxCategories } = useDashboard();
+  const { restaurant, categories, dishes, trashedCats, trashedDishes, reload } = useDashboard();
 
   const [saving, setSaving] = useState(false);
   const [filterCat, setFilterCat] = useState<any>(null);
@@ -50,7 +50,6 @@ export default function MenuPage() {
   /* ---------- Catégories ---------- */
   async function addCategory() {
     if (!newCatName.trim() || !restaurant) return;
-    if (!isPremium && categories.length >= maxCategories) { showToast('Limite de ' + maxCategories + ' catégories atteinte', 'error'); return; }
     setSaving(true);
     await supabase.from('categories').insert({ restaurant_id: restaurant.id, name: newCatName.trim(), sort_order: categories.length });
     setNewCatName(''); setSaving(false); await reload(); showToast('Catégorie ajoutée');
@@ -100,7 +99,6 @@ export default function MenuPage() {
 
   /* ---------- Plats ---------- */
   function openNewDish() {
-    if (!isPremium && dishes.length >= maxDishes) { showToast('Limite de ' + maxDishes + ' plats atteinte', 'error'); return; }
     setEditDish(null);
     setDishForm({ ...EMPTY_FORM, category_id: (filterCat || categories[0]?.id)?.toString() || '' });
     setImagePreview('');
@@ -115,7 +113,6 @@ export default function MenuPage() {
   function closeDish() { setShowDish(false); setEditDish(null); }
 
   async function saveDish() {
-    if (!editDish && !isPremium && dishes.length >= maxDishes) { showToast('Limite de ' + maxDishes + ' plats atteinte', 'error'); return; }
     if (!dishForm.name.trim() || !dishForm.price || !dishForm.category_id) { showToast('Remplissez le nom, le prix et la catégorie', 'error'); return; }
     setSaving(true);
     let imageUrl = editDish?.image_url || '';
