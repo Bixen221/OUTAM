@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useState, useRef, useCallback, type CSSProperties } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useParams } from 'next/navigation';
-import { hasFullAccess } from '@/lib/plans';
+import { isSubscribed } from '@/lib/plans';
 
 export default function MenuPage() {
   const params = useParams();
@@ -130,7 +130,7 @@ export default function MenuPage() {
   // Couleurs : noir et blanc uniquement, pour un contraste maximal (pas de couleur choisie par le restaurant).
   const G = dark ? '#FFFFFF' : '#111111';
   const GText = dark ? '#000000' : '#FFFFFF';
-  const isPremium = hasFullAccess(restaurant); // abonné ou en essai gratuit
+  const noAds = isSubscribed(restaurant); // abonnement « sans pub »
   const BG = dark ? '#000000' : '#FAFAF8';
   const TX = dark ? '#FFFFFF' : '#111111';
   const TX2 = dark ? 'rgba(255,255,255,0.78)' : '#4B5563';
@@ -334,8 +334,8 @@ export default function MenuPage() {
         })}
       </main>
 
-      {/* Publicités : seulement pour l'offre gratuite */}
-      {(!isPremium || restaurant?.show_ads) && ads.length > 0 && (
+      {/* Publicités : sur tous les menus, sauf restaurants abonnés (OUTAM est gratuit, financé par la pub) */}
+      {!noAds && ads.length > 0 && (
         <div style={{ width: '100%', maxWidth: 500, margin: '28px auto 0', padding: '0 16px', boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', overflowX: 'auto', gap: 10, scrollbarWidth: 'none', scrollSnapType: 'x mandatory', paddingBottom: 4, width: '100%' }}>
           {ads.map(ad => {
@@ -358,7 +358,7 @@ export default function MenuPage() {
         </div>
       )}
 
-      {(!isPremium || !restaurant?.hide_branding) && <div style={{ textAlign: 'center', padding: '28px 0 8px', fontSize: 11, color: TX3 }}>Menu créé avec <a href="/" style={{ color: TX2, fontWeight: 600, textDecoration: 'none' }}>Outam</a></div>}
+      {(!noAds || !restaurant?.hide_branding) && <div style={{ textAlign: 'center', padding: '28px 0 8px', fontSize: 11, color: TX3 }}>Menu créé avec <a href="/" style={{ color: TX2, fontWeight: 600, textDecoration: 'none' }}>Outam</a></div>}
 
       {/* Détail d'un plat */}
       {selectedDish && (

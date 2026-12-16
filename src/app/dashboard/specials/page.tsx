@@ -8,17 +8,15 @@ import Icon from '@/components/Icon';
 import { PageHeader } from '@/components/ui';
 
 export default function SpecialsPage() {
-  const { restaurant, categories, dishes, dailySpecials, reload, isPremium, maxSpecials } = useDashboard();
+  const { restaurant, categories, dishes, dailySpecials, reload } = useDashboard();
   const [specialForm, setSpecialForm] = useState({ name: '', description: '', price: '' });
   const [busy, setBusy] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
   const today = new Date().toISOString().split('T')[0];
-  const atLimit = !isPremium && dailySpecials.length >= maxSpecials;
 
   async function addFromDish(dish: any) {
     if (dailySpecials.some(s => s.name === dish.name)) return;
-    if (atLimit) { showToast('Limite de ' + maxSpecials + ' plats du jour en gratuit. Passez à l\'abonnement pour en ajouter plus !', 'error'); return; }
     setBusy('d' + dish.id);
     await supabase.from('daily_specials').insert({ restaurant_id: restaurant.id, name: dish.name, description: dish.description || '', price: dish.price, image_url: dish.image_url || '', valid_date: today });
     await reload(); setBusy(null); showToast(dish.name + ' ajouté au menu du jour');
@@ -28,7 +26,6 @@ export default function SpecialsPage() {
     e.preventDefault();
     if (!specialForm.name.trim() || !specialForm.price) { showToast('Remplissez le nom et le prix', 'error'); return; }
     if (parseInt(specialForm.price) < 0) { showToast('Le prix ne peut pas être négatif', 'error'); return; }
-    if (atLimit) { showToast('Limite de ' + maxSpecials + ' plats du jour en gratuit. Passez à l\'abonnement pour en ajouter plus !', 'error'); return; }
     setBusy('custom');
     await supabase.from('daily_specials').insert({ restaurant_id: restaurant.id, name: specialForm.name.trim(), description: specialForm.description.trim(), price: Math.max(0, parseInt(specialForm.price)), image_url: '', valid_date: today });
     setSpecialForm({ name: '', description: '', price: '' });
@@ -45,7 +42,7 @@ export default function SpecialsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Plats du jour" subtitle={<span className="capitalize">{dateLabel}</span>} actions={!isPremium ? <span className={'badge ' + (atLimit ? 'bg-red-100 text-red-700' : 'bg-ink-100 text-ink-600')}>{dailySpecials.length}/{maxSpecials} en plan gratuit</span> : undefined} />
+      <PageHeader title="Plats du jour" subtitle={<span className="capitalize">{dateLabel}</span>} />
 
       {/* Plats du jour actuels */}
       <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200">
