@@ -7,6 +7,7 @@ import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
 import { ago, fcfa, KINDS, STATUS } from '@/lib/hotel';
 import { notifyGuest } from '@/lib/push';
+import ManagerAlerts from '@/components/hotel/ManagerAlerts';
 
 type Tab = 'todo' | 'doing' | 'closed';
 
@@ -16,11 +17,9 @@ export default function HotelRequests() {
   const [kindFilter, setKindFilter] = useState<string>('all');
   const [q, setQ] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
-  const [notifPerm, setNotifPerm] = useState<string>('default');
   const [, tick] = useState(0);
 
   useEffect(() => {
-    if ('Notification' in window) setNotifPerm(Notification.permission);
     const t = setInterval(() => tick(x => x + 1), 30000); // rafraîchit « il y a X min »
     return () => clearInterval(t);
   }, []);
@@ -53,10 +52,6 @@ export default function HotelRequests() {
 
   const current = requests.find(r => r.id === openId) || null;
 
-  async function askNotif() {
-    try { const p = await Notification.requestPermission(); setNotifPerm(p); } catch { /* ignore */ }
-  }
-
   const tabs: { key: Tab; label: string; n: number }[] = [
     { key: 'todo', label: L('En attente', 'Waiting'), n: lists.todo.length },
     { key: 'doing', label: L('En cours', 'In progress'), n: lists.doing.length },
@@ -68,10 +63,9 @@ export default function HotelRequests() {
       <PageHeader
         title={L('Demandes des clients', 'Guest requests')}
         subtitle={L('Les demandes arrivent ici en direct, avec un son.', 'Requests arrive here live, with a sound.')}
-        actions={notifPerm === 'default' && (
-          <button onClick={askNotif} className="btn-ghost"><Icon name="bell" size={16} /> {L('Activer les alertes', 'Turn on alerts')}</button>
-        )}
       />
+
+      <ManagerAlerts variant="banner" />
 
       <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <div className="relative sm:w-64">

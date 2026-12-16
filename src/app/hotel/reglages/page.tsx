@@ -1,8 +1,9 @@
 'use client';
 import { FullPhoneInput } from '@/components/PhoneInput';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from '@/components/Icon';
-import { Avatar, PageHeader } from '@/components/ui';
+import { Avatar, PageHeader, Toggle } from '@/components/ui';
+import ManagerAlerts from '@/components/hotel/ManagerAlerts';
 import { supabase } from '@/lib/supabase';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
@@ -20,6 +21,14 @@ export default function HotelSettings() {
   const [pwd2, setPwd2] = useState('');
   const [busy, setBusy] = useState(false);
   const [paying, setPaying] = useState(false);
+  const [accountEmail, setAccountEmail] = useState('');
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setAccountEmail(data.user?.email || '')); }, []);
+
+  async function toggleAlertEmail() {
+    const { data, error } = await supabase.from('hotels').update({ alert_email: hotel.alert_email === false }).eq('id', hotel.id).select().single();
+    if (error) { showToast(error.message, 'error'); return; }
+    setHotel(data);
+  }
   const fmt = (d: string) => new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
   async function saveInfo(e: React.FormEvent) {
@@ -119,6 +128,21 @@ export default function HotelSettings() {
             <span className="text-xs text-ink-500">{L('Formule', 'Plan')} {payPlan.label} · Wave, Orange Money {L('ou carte', 'or card')}</span>
           </div>
         ) : <p className="text-xs text-ink-500 mt-3">{L('Plus de 40 chambres : contactez OUTAM pour un devis.', 'More than 40 rooms: contact OUTAM for a quote.')}</p>}
+      </div>
+
+      <ManagerAlerts variant="settings" />
+
+      <div className="panel p-5 mb-4">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="font-semibold flex items-center gap-2"><Icon name="mail" size={16} /> {L('Relance par email', 'Email reminder')}</h2>
+            <p className="text-sm text-ink-600 mt-1">
+              {L('Si une nouvelle demande n’est pas prise en charge après 20 minutes, OUTAM vous envoie un email', 'If a new request is not taken in charge after 20 minutes, OUTAM sends you an email')}
+              {accountEmail && <> {L('à', 'to')} <strong className="text-ink-900 break-all">{accountEmail}</strong></>}.
+            </p>
+          </div>
+          <Toggle on={hotel.alert_email !== false} onChange={toggleAlertEmail} label={L('Relance par email', 'Email reminder')} />
+        </div>
       </div>
 
       <form onSubmit={saveInfo} className="panel p-5 mb-4 space-y-4">

@@ -92,7 +92,7 @@ export function HotelProvider({ children }: { children: ReactNode }) {
         showToast(msg, 'info');
         try {
           if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
-            new Notification('OUTAM Hôtels', { body: msg, icon: '/icon.png', tag: r.id });
+            new Notification('OUTAM Hôtels', { body: msg, icon: '/icons/hotel-192.png', tag: 'req-' + r.id });
           }
         } catch { /* notifications indisponibles */ }
         reloadRequests();
