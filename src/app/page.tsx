@@ -36,7 +36,7 @@ const FAQ = [
   { q: 'Je ne suis pas à l’aise avec l’informatique. C’est compliqué ?', a: 'Si vous savez envoyer une photo sur WhatsApp, vous savez ajouter un plat sur OUTAM. Et si vous préférez, on vient vous montrer : demandez une démo.' },
   { q: 'Comment marche l’essai gratuit ?', a: `Pendant 1 an après votre inscription, vous avez toutes les options de l’abonnement, sans payer. Ensuite, abonnez-vous ou restez sur le plan gratuit.` },
   { q: 'Le gratuit, c’est vraiment gratuit ?', a: `Oui, sans limite de durée. Tous vos plats et toutes vos catégories sont affichés. La seule limite : ${FREE_LIMITS.specials} plats du jour à la fois.` },
-  { q: 'Comment je paie l’abonnement ?', a: `Écrivez-nous sur WhatsApp : on active votre abonnement à ${SUBSCRIPTION_PRICE_LABEL} pour un an et on vous remet vos ${QR_KITS_OFFERED} kits QR code.` },
+  { q: 'Comment je paie l’abonnement ?', a: `Écrivez-nous sur WhatsApp : on active votre abonnement à ${SUBSCRIPTION_PRICE_LABEL} pour un an et on vous remet vos ${QR_KITS_OFFERED} autocollants QR.` },
   { q: 'Je peux changer mes prix quand je veux ?', a: 'Autant de fois que vous voulez, sans frais. Le changement est visible dès que le client recharge le menu.' },
 ];
 
@@ -235,12 +235,12 @@ export default function Home() {
             <div aria-hidden className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-gold-400/10" />
             <div className="relative flex items-center justify-between gap-3">
               <h3 className="font-semibold text-lg">Abonnement</h3>
-              <span className="text-[13px] font-semibold bg-gold-400 text-ink-950 rounded-full px-3 py-1">{QR_KITS_OFFERED} kits QR offerts</span>
+              <span className="text-[13px] font-semibold bg-gold-400 text-ink-950 rounded-full px-3 py-1">{QR_KITS_OFFERED} autocollants QR offerts</span>
             </div>
             <p className="relative font-display font-extrabold text-5xl mt-3 text-gold-400">{SUBSCRIPTION_PRICE_LABEL}<span className="text-lg font-semibold text-white/50"> / an</span></p>
             <p className="relative text-white/55 mt-2">Moins de {PER_DAY} F par jour.</p>
             <ul className="relative mt-7 space-y-3.5 flex-1">
-              {['Tout le plan gratuit', 'Plats du jour illimités', `${QR_KITS_OFFERED} kits QR code imprimés, offerts`, 'Menu sans la mention OUTAM, si vous voulez'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
+              {['Tout le plan gratuit', 'Plats du jour illimités', `${QR_KITS_OFFERED} autocollants QR offerts`, 'Menu sans la mention OUTAM, si vous voulez'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
             </ul>
             <Link href="/auth/signup" className="btn-gold !py-3.5 mt-8 relative">Essayer 1 an gratuitement</Link>
           </div>

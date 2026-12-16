@@ -140,6 +140,14 @@ export default function DashboardHome() {
                 <button onClick={share} className="btn-ghost col-span-2 sm:col-span-1"><Icon name="share" size={16} /> Partager</button>
               </div>
               <p className="text-xs text-ink-500">Votre QR code est prêt à l&apos;emploi aux couleurs OUTAM, avec votre logo et votre nom. Gardez-le pour réimprimer si un support s&apos;abîme.</p>
+              <Link href="/dashboard/supports" className="flex items-center gap-3 rounded-xl border border-ink-200 bg-ink-50 p-3 hover:border-ink-900 transition-colors">
+                <span className="w-10 h-10 rounded-xl bg-ink-950 text-gold-400 flex items-center justify-center flex-shrink-0"><Icon name="qr" size={20} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-ink-900">Commander des supports imprimés</span>
+                  <span className="block text-xs text-ink-500">Autocollants, chevalets de table, supports acryliques, livrés chez vous.</span>
+                </span>
+                <span className="text-sm font-semibold text-ink-900 underline flex-shrink-0">Voir</span>
+              </Link>
             </div>
           </div>
         </div>
@@ -152,7 +160,7 @@ export default function DashboardHome() {
               <div className="relative">
                 <div className="flex items-center gap-2 mb-2"><Icon name="crown" size={18} className="text-gold-400" /><h3 className="font-bold text-gold-400">Passez à l&apos;abonnement</h3></div>
                 <p className="text-sm text-white/60 leading-relaxed">Plats du jour illimités (2 en gratuit), sans branding Outam.</p>
-                <p className="text-sm text-gold-300 font-semibold mt-2 flex items-center gap-1.5"><Icon name="qr" size={15} /> {QR_KITS_OFFERED} kits QR code offerts</p>
+                <p className="text-sm text-gold-300 font-semibold mt-2 flex items-center gap-1.5"><Icon name="qr" size={15} /> {QR_KITS_OFFERED} autocollants QR offerts</p>
                 <div className="mt-4 space-y-2">
                   {[
                     { label: 'Plats du jour aujourd\'hui', n: dailySpecials.length, max: maxSpecials },
@@ -177,7 +185,7 @@ export default function DashboardHome() {
                 {isTrial && <span className="text-[11px] text-white/70 text-right">Jusqu&apos;au {new Date(restaurant.trial_ends_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : `M'abonner (${SUBSCRIPTION_PRICE_LABEL} / an)`}</button></span>}
                 {!isTrial && restaurant?.premium_expires_at && <span className="text-[11px] text-white/70 text-right">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : "Prolonger d'un an"}</button></span>}
               </div>
-              {isTrial && <p className="text-sm text-white/60 leading-relaxed mb-4">Pendant votre essai, vous avez toutes les options de l&apos;abonnement : plats du jour illimités, menu sans la mention Outam. Abonnez-vous avant la fin pour les garder et recevoir vos {QR_KITS_OFFERED} kits QR code.</p>}
+              {isTrial && <p className="text-sm text-white/60 leading-relaxed mb-4">Pendant votre essai, vous avez toutes les options de l&apos;abonnement : plats du jour illimités, menu sans la mention Outam. Abonnez-vous avant la fin pour les garder et recevoir vos {QR_KITS_OFFERED} autocollants QR.</p>}
               {!isTrial && <div className="grid grid-cols-3 gap-2 mb-4">
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-gold-400 text-lg leading-none">{earnings?.earned_amount?.toLocaleString() || 0} F</p><p className="text-[10px] text-white/70 mt-1">Gains ce mois</p></div>
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{getCommissionRate(scansCount)}%</p><p className="text-[10px] text-white/70 mt-1">Commission</p></div>

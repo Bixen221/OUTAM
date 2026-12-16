@@ -1,7 +1,8 @@
 // Offre OUTAM restaurants : une seule source pour les prix et les limites.
 // Gratuit : menu complet (plats et catégories illimités), mais 2 plats du jour maximum.
-// Abonnement : 5 000 FCFA / an + 5 kits QR code offerts, plats du jour illimités.
-// Essai : 1 an avec toutes les options de l'abonnement (sans les kits QR), restaurants comme hôtels.
+// Abonnement : 5 000 FCFA / an + 5 autocollants QR offerts, plats du jour illimités.
+// Supports en plus (chevalets, acryliques...) : commandés dans le tableau de bord (src/lib/supports.ts).
+// Essai : 1 an avec toutes les options de l'abonnement (sans les autocollants QR), restaurants comme hôtels.
 // La date de fin est posée par la base (restaurants.trial_ends_at, hotels.trial_ends_at).
 export const SUBSCRIPTION_PRICE = 5000;
 export const SUBSCRIPTION_PRICE_LABEL = '5 000 F';
@@ -26,6 +27,6 @@ export function hasFullAccess(restaurant: any): boolean {
 
 export function subscribeLink(restaurant?: any): string {
   return 'https://wa.me/' + SUBSCRIBE_WHATSAPP + '?text=' + encodeURIComponent(
-    "Bonjour, je souhaite souscrire à l'abonnement Outam (" + SUBSCRIPTION_PRICE_LABEL + ' / an + ' + QR_KITS_OFFERED + ' kits QR code offerts)' +
+    "Bonjour, je souhaite souscrire à l'abonnement Outam (" + SUBSCRIPTION_PRICE_LABEL + ' / an + ' + QR_KITS_OFFERED + ' autocollants QR offerts)' +
     (restaurant?.name ? ' pour mon restaurant ' + restaurant.name + '. Slug : ' + (restaurant.slug || '') : '.'));
 }
