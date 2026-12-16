@@ -140,7 +140,7 @@ export default function DashboardHome() {
               <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold-400/10" />
               <div className="relative">
                 <div className="flex items-center gap-2 mb-2"><Icon name="crown" size={18} className="text-gold-400" /><h3 className="font-bold text-gold-400">Passez à l&apos;abonnement</h3></div>
-                <p className="text-sm text-white/60 leading-relaxed">Plats du jour illimités (2 en gratuit), numéro de table, sans branding Outam.</p>
+                <p className="text-sm text-white/60 leading-relaxed">Plats du jour illimités (2 en gratuit), sans branding Outam.</p>
                 <p className="text-sm text-gold-300 font-semibold mt-2 flex items-center gap-1.5"><Icon name="qr" size={15} /> {QR_KITS_OFFERED} kits QR code offerts</p>
                 <div className="mt-4 space-y-2">
                   {[
@@ -166,7 +166,7 @@ export default function DashboardHome() {
                 {isTrial && <span className="text-[11px] text-white/70 text-right">Jusqu&apos;au {new Date(restaurant.trial_ends_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : `M'abonner (${SUBSCRIPTION_PRICE_LABEL} / an)`}</button></span>}
                 {!isTrial && restaurant?.premium_expires_at && <span className="text-[11px] text-white/70 text-right">Expire le {new Date(restaurant.premium_expires_at).toLocaleDateString('fr-FR')}<br /><button type="button" onClick={pay} disabled={paying} className="underline text-gold-400">{paying ? '…' : "Prolonger d'un an"}</button></span>}
               </div>
-              {isTrial && <p className="text-sm text-white/60 leading-relaxed mb-4">Pendant votre essai, vous avez toutes les options de l&apos;abonnement : plats du jour illimités, numéro de table, menu sans la mention Outam. Abonnez-vous avant la fin pour les garder et recevoir vos {QR_KITS_OFFERED} kits QR code.</p>}
+              {isTrial && <p className="text-sm text-white/60 leading-relaxed mb-4">Pendant votre essai, vous avez toutes les options de l&apos;abonnement : plats du jour illimités, menu sans la mention Outam. Abonnez-vous avant la fin pour les garder et recevoir vos {QR_KITS_OFFERED} kits QR code.</p>}
               {!isTrial && <div className="grid grid-cols-3 gap-2 mb-4">
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-gold-400 text-lg leading-none">{earnings?.earned_amount?.toLocaleString() || 0} F</p><p className="text-[10px] text-white/70 mt-1">Gains ce mois</p></div>
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center"><p className="font-bold text-lg leading-none">{getCommissionRate(scansCount)}%</p><p className="text-[10px] text-white/70 mt-1">Commission</p></div>
@@ -175,7 +175,6 @@ export default function DashboardHome() {
               <div className="space-y-2">
                 {[
                   { field: 'show_ads', title: 'Afficher les publicités', desc: 'Gagnez ' + getCommissionRate(scansCount) + '% sur chaque pub affichée. Versement à N+1.' },
-                  { field: 'show_table_number', title: 'Numéro de table', desc: 'Les clients choisissent leur table dans la commande PDF.' },
                   { field: 'hide_branding', title: 'Masquer le branding Outam', desc: 'Retire « Menu créé avec Outam » du menu public.' },
                 ].filter(o => !isTrial || o.field !== 'show_ads').map(o => (
                   <div key={o.field} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-white/10 px-3.5 py-3">

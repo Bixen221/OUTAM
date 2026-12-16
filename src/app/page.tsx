@@ -20,7 +20,7 @@ const PAPER_VS_OUTAM = [
 const CLIENT_FEATURES = [
   { icon: 'flame', title: 'Le plat du jour en premier', text: 'Ce que vous voulez vendre aujourd’hui apparaît en haut, avant tout le reste.' },
   { icon: 'tag', title: 'Des promos qui s’arrêtent seules', text: 'Un prix barré, une date de fin. À l’heure dite, le prix normal revient sans que vous y pensiez.' },
-  { icon: 'utensils', title: '« Ma commande » sur le téléphone', text: 'Le client prépare sa commande et voit le total. Il la montre au serveur : moins d’erreurs, moins d’allers-retours.' },
+  { icon: 'utensils', title: 'Une carte lisible par tous', text: 'Noir et blanc, textes contrastés, mode sombre au choix : la carte se lit facilement, même en plein soleil.' },
   { icon: 'search', title: 'Photos et recherche', text: 'Une photo donne envie, la recherche fait gagner du temps quand la carte est longue.' },
 ];
 
@@ -240,7 +240,7 @@ export default function Home() {
             <p className="relative font-display font-extrabold text-5xl mt-3 text-gold-400">{SUBSCRIPTION_PRICE_LABEL}<span className="text-lg font-semibold text-white/50"> / an</span></p>
             <p className="relative text-white/55 mt-2">Moins de {PER_DAY} F par jour.</p>
             <ul className="relative mt-7 space-y-3.5 flex-1">
-              {['Tout le plan gratuit', 'Plats du jour illimités', `${QR_KITS_OFFERED} kits QR code imprimés, offerts`, 'Numéro de table dans « Ma commande »', 'Menu sans la mention OUTAM, si vous voulez'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
+              {['Tout le plan gratuit', 'Plats du jour illimités', `${QR_KITS_OFFERED} kits QR code imprimés, offerts`, 'Menu sans la mention OUTAM, si vous voulez'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
             </ul>
             <Link href="/auth/signup" className="btn-gold !py-3.5 mt-8 relative">Essayer 1 an gratuitement</Link>
           </div>
