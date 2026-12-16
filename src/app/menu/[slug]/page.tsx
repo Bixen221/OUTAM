@@ -20,6 +20,7 @@ export default function MenuPage() {
   const [ads, setAds] = useState<any[]>([]);
   const [adImages, setAdImages] = useState<any[]>([]);
   const [grid, setGrid] = useState(true);
+  const [promoOnly, setPromoOnly] = useState(false);
   const [activeSec, setActiveSec] = useState<string>('');
   const barRef = useRef<HTMLDivElement>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
@@ -77,16 +78,15 @@ export default function MenuPage() {
   }
   // ----- Sections et onglets collés en haut -----
   const q = search.trim().toLowerCase();
-  const filt = q ? dishes.filter(d => d.name.toLowerCase().includes(q) || (d.description || '').toLowerCase().includes(q)) : dishes;
-  const promoDishes = dishes.filter(isPro).sort((a, b) => pct(b) - pct(a));
+  const promoCount = dishes.filter(isPro).length;
+  // Filtre « En promo » : n'affiche que les plats en promo (plus de section promos à part).
+  const filt = dishes.filter(d => (!promoOnly || isPro(d)) && (!q || d.name.toLowerCase().includes(q) || (d.description || '').toLowerCase().includes(q)));
   const grp: Record<number, any[]> = {};
   filt.forEach(d => { if (!grp[d.category_id]) grp[d.category_id] = []; grp[d.category_id].push(d); });
   const shownCats = categories.filter(c => grp[c.id]?.length);
-  const showSpecials = dailySpecials.length > 0 && !q;
-  const showPromos = promoDishes.length > 0 && !q;
+  const showSpecials = dailySpecials.length > 0 && !q && !promoOnly;
   const sections: { id: string; label: string }[] = [
     ...(showSpecials ? [{ id: 'sec-jour', label: 'Menu du jour' }] : []),
-    ...(showPromos ? [{ id: 'sec-promos', label: 'Promos' }] : []),
     ...shownCats.map(c => ({ id: 'sec-' + c.id, label: c.name })),
   ];
   const secKey = sections.map(s => s.id).join('|');
@@ -226,7 +226,6 @@ export default function MenuPage() {
     <div style={{ minHeight: '100vh', background: BG, color: TX, fontFamily: FONT, transition: 'background 0.3s, color 0.3s', paddingBottom: 32 }}>
       <style>{`
         @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes shine{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(320%) skewX(-20deg)}}
         .noscroll::-webkit-scrollbar{display:none}
         .lc2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
         .lc1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -258,6 +257,15 @@ export default function MenuPage() {
           <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un plat..." style={{ flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none', color: TX, fontSize: 16, padding: '11px 10px', fontFamily: FONT }} />
           {search && <button aria-label="Effacer" onClick={() => setSearch('')} style={{ background: 'transparent', border: 'none', color: TX3, padding: '0 14px', cursor: 'pointer', fontSize: 15 }}>✕</button>}
         </div>
+
+        {promoCount > 0 && (
+          <div style={{ marginTop: 10, display: 'flex' }}>
+            <button aria-pressed={promoOnly} onClick={() => { setPromoOnly(!promoOnly); window.scrollTo({ top: 0 }); }} style={{ padding: '8px 14px', borderRadius: 50, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: FONT, transition: 'all 0.2s',
+              border: '1px solid ' + RED, background: promoOnly ? RED : CARD, color: promoOnly ? REDT : RED }}>
+              En promo ({promoCount})
+            </button>
+          </div>
+        )}
       </header>
 
       {/* Onglets des catégories, collés en haut pendant le défilement */}
@@ -266,12 +274,11 @@ export default function MenuPage() {
           <div ref={chipsRef} className="noscroll" style={{ maxWidth: 500, margin: '0 auto', display: 'flex', gap: 8, overflowX: 'auto', padding: '10px 16px', scrollbarWidth: 'none' as any }}>
             {sections.map(s => {
               const on = activeSec === s.id;
-              const promo = s.id === 'sec-promos';
               return (
                 <button key={s.id} data-sec={s.id} onClick={() => goTo(s.id)} style={{ padding: '8px 16px', borderRadius: 50, fontSize: 14, fontWeight: on ? 700 : 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: FONT, flexShrink: 0, transition: 'all 0.2s',
-                  border: '1px solid ' + (on ? (promo ? RED : G) : CARDB),
-                  background: on ? (promo ? RED : G) : CARD,
-                  color: on ? (promo ? REDT : GText) : (promo ? RED : TX2) }}>{s.label}</button>
+                  border: '1px solid ' + (on ? G : CARDB),
+                  background: on ? G : CARD,
+                  color: on ? GText : TX2 }}>{s.label}</button>
               );
             })}
           </div>
@@ -306,40 +313,9 @@ export default function MenuPage() {
           </section>
         )}
 
-        {/* Promos du moment */}
-        {showPromos && (
-          <section id="sec-promos" style={{ paddingTop: 22 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: 9, background: RED, color: REDT, fontSize: 15, fontWeight: 800 }}>%</span>
-              <h2 style={{ fontFamily: TITLE, fontSize: 19, fontWeight: 800 }}>Promos du moment</h2>
-            </div>
-            <div className="noscroll" style={{ display: 'flex', gap: 12, overflowX: 'auto', margin: '0 -16px', padding: '0 16px 8px', scrollSnapType: 'x mandatory', scrollbarWidth: 'none' as any }}>
-              {promoDishes.map((d: any) => {
-                const left = promoLeft(d);
-                return (
-                  <div key={d.id} onClick={() => setSelectedDish(d)} style={{ flex: promoDishes.length === 1 ? '0 0 100%' : '0 0 74%', scrollSnapAlign: 'start', borderRadius: 18, overflow: 'hidden', cursor: 'pointer', background: CARD, border: '1.5px solid ' + RED }}>
-                    <div style={{ position: 'relative', height: 140, background: IMGBG, overflow: 'hidden' }}>
-                      {d.image_url ? <img src={d.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40, background: dark ? '#1C1C1C' : '#FFF1F3' }}>🔥</div>}
-                      <div style={{ position: 'absolute', top: 0, bottom: 0, width: '30%', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)', animation: 'shine 3.2s ease-in-out infinite' }} />
-                      <div style={{ position: 'absolute', top: 10, left: 10, background: RED, color: REDT, fontWeight: 900, fontSize: 20, padding: '5px 10px', borderRadius: 10, fontFamily: TITLE }}>-{pct(d)}%</div>
-                      {left && <div style={{ position: 'absolute', bottom: 10, left: 10, background: 'rgba(0,0,0,0.7)', color: '#fff', fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 20 }}>⏱ {left}</div>}
-                    </div>
-                    <div style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                      <div style={{ minWidth: 0 }}>
-                        <p className="lc1" style={{ fontWeight: 700, fontSize: 15 }}>{d.name}</p>
-                        <div style={{ marginTop: 2 }}>{Price({ d: d, size: 17 })}</div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
         {/* La carte, catégorie par catégorie */}
         {shownCats.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px 0', color: TX3 }}><div style={{ fontSize: 32, marginBottom: 8 }}>🔍</div><p>Aucun plat trouvé</p></div>
+          <div style={{ textAlign: 'center', padding: '60px 0', color: TX3 }}><div style={{ fontSize: 32, marginBottom: 8 }}>🔍</div><p>{promoOnly && !q ? 'Aucun plat en promo' : 'Aucun plat trouvé'}</p></div>
         ) : shownCats.map(cat => {
           const list = grp[cat.id];
           const withImg = grid ? list.filter(d => d.image_url) : [];
