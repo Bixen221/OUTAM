@@ -142,7 +142,7 @@ export default function Home() {
         <p className="text-ink-500 text-lg mt-4 max-w-xl md:mx-auto md:text-center">Ce qui se passe tous les jours dans une salle, et ce que ça devient avec OUTAM.</p>
         <div className="mt-12 border-t border-ink-200 max-w-5xl mx-auto">
           <div className="hidden md:grid grid-cols-2 gap-10 py-3 text-sm text-ink-400 border-b border-ink-200">
-            <span>Avec le menu papier</span><span>Avec OUTAM</span>
+            <span className="text-red-600 font-semibold">Avec le menu papier</span><span>Avec OUTAM</span>
           </div>
           {PAPER_VS_OUTAM.map((r, i) => (
             <div key={i} data-reveal-item className="grid md:grid-cols-2 gap-3 md:gap-10 py-6 border-b border-ink-200">
