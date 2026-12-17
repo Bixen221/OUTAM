@@ -146,7 +146,7 @@ export default function Home() {
           </div>
           {PAPER_VS_OUTAM.map((r, i) => (
             <div key={i} data-reveal-item className="grid md:grid-cols-2 gap-3 md:gap-10 py-6 border-b border-ink-200">
-              <p className="text-ink-500 flex gap-3"><span className="text-ink-300 mt-0.5"><Icon name="x" size={18} /></span>{r.before}</p>
+              <p className="text-red-600 flex gap-3"><span className="text-red-500 mt-0.5"><Icon name="x" size={18} /></span>{r.before}</p>
               <p className="font-medium text-ink-900 flex gap-3"><Check />{r.after}</p>
             </div>
           ))}
