@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
-import { isSubscribed } from '@/lib/plans';
+import { isSubscribed, subscriptionVisible } from '@/lib/plans';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
@@ -28,6 +28,8 @@ type DashboardData = {
   logout: () => Promise<void>;
   /** Abonnement « sans pub » en cours (tout le reste est gratuit pour tous). */
   isSubscribed: boolean;
+  /** Offre d'abonnement affichée (après la 1re année ou si déjà abonné). */
+  showSubscription: boolean;
 };
 
 const Ctx = createContext<DashboardData | null>(null);
@@ -135,7 +137,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{
       restaurant, setRestaurant: setRestaurantSafe, categories, dishes, trashedCats, trashedDishes, dailySpecials,
-      scansCount, scansToday, earnings, qrUrl, isAdmin, loading, reload, logout, isSubscribed: isSubscribed(restaurant),
+      scansCount, scansToday, earnings, qrUrl, isAdmin, loading, reload, logout, isSubscribed: isSubscribed(restaurant), showSubscription: subscriptionVisible(restaurant),
     }}>
       {children}
     </Ctx.Provider>
