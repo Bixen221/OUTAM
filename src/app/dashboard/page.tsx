@@ -10,7 +10,7 @@ import { QR_KITS_OFFERED, SUBSCRIPTION_PRICE_LABEL, subscribeLink } from '@/lib/
 import { startCheckout } from '@/lib/pay';
 
 export default function DashboardHome() {
-  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, qrUrl, isSubscribed } = useDashboard();
+  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, qrUrl, isSubscribed, showSubscription } = useDashboard();
   const [paying, setPaying] = useState(false);
 
   // Paiement en ligne Bictorys. Tant que le paiement n'est pas ouvert à tous (mode test), on passe par WhatsApp.
@@ -113,7 +113,7 @@ export default function DashboardHome() {
 
       <div className="grid lg:grid-cols-5 gap-5">
         {/* Partage */}
-        <div id="partage" className="panel p-5 lg:col-span-3 scroll-mt-20">
+        <div id="partage" className={'panel p-5 scroll-mt-20 ' + (showSubscription ? 'lg:col-span-3' : 'lg:col-span-5')}>
           <h2 className="font-semibold text-ink-900 mb-4 flex items-center gap-2"><Icon name="qr" size={18} /> Partagez votre menu</h2>
           <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
             <div className="w-40 flex-shrink-0">
@@ -137,8 +137,9 @@ export default function DashboardHome() {
           </div>
         </div>
 
-        {/* Offre : tout est gratuit, financé par la pub. Abonnement pour retirer la pub. */}
-        <div className="lg:col-span-2">
+        {/* Offre : tout est gratuit, financé par la pub. Abonnement pour retirer la pub.
+            Pendant la 1re année (pas de pub), l'offre n'est pas affichée. */}
+        {showSubscription && <div className="lg:col-span-2">
           {!isSubscribed ? (
             <div className="rounded-2xl p-5 bg-ink-950 text-white relative overflow-hidden h-full">
               <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold-400/10" />
@@ -170,7 +171,7 @@ export default function DashboardHome() {
               </div>
             </div>
           )}
-        </div>
+        </div>}
       </div>
 
       {/* Raccourcis */}
