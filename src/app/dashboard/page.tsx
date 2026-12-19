@@ -133,6 +133,14 @@ export default function DashboardHome() {
                 <button onClick={share} className="btn-ghost col-span-2 sm:col-span-1"><Icon name="share" size={16} /> Partager</button>
               </div>
               <p className="text-xs text-ink-500">Votre QR code est prêt à l&apos;emploi aux couleurs OUTAM, avec votre logo et votre nom. Gardez-le pour réimprimer si un support s&apos;abîme.</p>
+              <Link href="/dashboard/supports" className="flex items-center gap-3 rounded-xl border border-ink-200 bg-ink-50 p-3 hover:border-ink-900 transition-colors">
+                <span className="w-10 h-10 rounded-xl bg-ink-950 text-gold-400 flex items-center justify-center flex-shrink-0"><Icon name="qr" size={20} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-ink-900">Commander des supports imprimés</span>
+                  <span className="block text-xs text-ink-500">Autocollants, chevalets de table, supports acryliques, livrés chez vous.</span>
+                </span>
+                <span className="text-sm font-semibold text-ink-900 underline flex-shrink-0">Voir</span>
+              </Link>
             </div>
           </div>
         </div>

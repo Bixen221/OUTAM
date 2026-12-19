@@ -21,6 +21,7 @@ const NAV = [
   { href: '/admin/ads', label: 'Publicités', short: 'Pubs', icon: 'megaphone' },
   { href: '/admin/hotels', label: 'Hôtels', icon: 'bed' },
   { href: '/admin/paiements', label: 'Paiements', short: 'Payés', icon: 'crown' },
+  { href: '/admin/supports', label: 'Supports QR', short: 'Supports', icon: 'qr' },
 ];
 
 function Shell({ children }: { children: ReactNode }) {

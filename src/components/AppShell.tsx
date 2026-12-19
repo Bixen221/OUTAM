@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { ReactNode } from 'react';
 import Icon from './Icon';
 
-export type NavItem = { href: string; label: string; short?: string; icon: string; badge?: number };
+export type NavItem = { href: string; label: string; short?: string; icon: string; badge?: number; /** false : absent de la barre d'onglets mobile (lien ailleurs dans la page). */ mobile?: boolean };
 
 function isActive(pathname: string, href: string, root: string) {
   if (href === root) return pathname === root;
@@ -81,7 +81,7 @@ export default function AppShell({ nav, root, tag, identity, sidebarFooter, topA
       {/* Onglets du bas (mobile et tablette) */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-ink-100 pb-safe">
         <div className="flex items-stretch justify-around max-w-xl mx-auto">
-          {nav.map(item => {
+          {nav.filter(item => item.mobile !== false).map(item => {
             const active = isActive(pathname, item.href, root);
             return (
               <Link aria-current={active ? 'page' : undefined} key={item.href} href={item.href} className={'relative flex-1 flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-medium transition-colors ' + (active ? 'text-ink-950 font-semibold' : 'text-ink-500')}>
