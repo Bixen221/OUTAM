@@ -6,7 +6,7 @@ import LiveDemo from '@/components/landing/LiveDemo';
 import TableTent from '@/components/landing/TableTent';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
-import { SUBSCRIPTION_PRICE_LABEL, QR_KITS_OFFERED, SUBSCRIBE_WHATSAPP } from '@/lib/plans';
+import { SUBSCRIBE_WHATSAPP } from '@/lib/plans';
 
 const PAPER_VS_OUTAM = [
   { before: 'Le prix du poisson a monté : on barre au stylo, ou on perd de l’argent sur chaque assiette.', after: 'Vous changez le prix depuis votre téléphone. C’est en ligne tout de suite.' },
@@ -34,7 +34,6 @@ const FAQ = [
   { q: 'Je ne suis pas à l’aise avec l’informatique. C’est compliqué ?', a: 'Si vous savez envoyer une photo sur WhatsApp, vous savez ajouter un plat sur OUTAM. Et si vous préférez, on vient vous montrer : demandez une démo.' },
   { q: 'C’est vraiment gratuit ?', a: 'Oui, pour toujours. Pas d’essai qui se termine, pas de limite : tous vos plats, toutes vos catégories et autant de plats du jour que vous voulez.' },
   { q: 'Comment OUTAM gagne de l’argent ?', a: 'Grâce à la publicité. La première année, votre menu n’en affiche aucune. Ensuite, quelques annonces de commerces et de marques s’affichent en bas de votre menu, après vos plats. C’est ce qui permet de laisser OUTAM gratuit pour tous les restaurants.' },
-  { q: 'Je peux retirer la publicité ?', a: `La première année, il n’y en a pas. Ensuite, l’abonnement à ${SUBSCRIPTION_PRICE_LABEL} par an retire toute pub de votre menu, avec ${QR_KITS_OFFERED} autocollants QR offerts. L’offre apparaît dans votre tableau de bord au moment où la pub commence, et se paie par Wave, Orange Money ou carte.` },
   { q: 'Mes clients peuvent-ils commander depuis le menu ?', a: 'Non, le menu sert à consulter : vos plats, vos prix, le menu du jour et les promos. Le client commande au serveur, comme d’habitude.' },
   { q: 'Je peux changer mes prix quand je veux ?', a: 'Autant de fois que vous voulez, sans frais. Le changement est visible dès que le client recharge le menu.' },
 ];
@@ -221,30 +220,18 @@ export default function Home() {
       <section id="tarifs" data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28 scroll-mt-16">
         <div className="max-w-2xl md:mx-auto md:text-center">
           <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Gratuit pour tous les restaurants. Pour toujours.</h2>
-          <p className="text-ink-500 text-lg mt-3">Pas d’essai qui se termine, pas de limite. Votre première année est sans publicité. Ensuite, OUTAM est financé par la pub, sauf si vous prenez l’abonnement.</p>
+          <p className="text-ink-500 text-lg mt-3">Pas d’essai qui se termine, pas de limite. Votre première année est sans publicité. Ensuite, OUTAM est financé par la publicité.</p>
         </div>
-        <div className="mt-12 grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
-          <div data-reveal-item className="card-lift rounded-3xl border border-ink-200 bg-white p-7 sm:p-8 flex flex-col">
-            <h3 className="font-semibold text-lg">Gratuit</h3>
-            <p className="font-display font-extrabold text-5xl mt-3">0 F</p>
-            <p className="text-ink-500 mt-2">Sans limite de durée. Sans pub la première année, avec pub ensuite.</p>
-            <ul className="mt-7 space-y-3.5 flex-1">
-              {['Tous vos plats et catégories', 'Plats du jour illimités', 'Photos et promotions', 'Aucune pub la première année', 'QR code à télécharger', 'Nombre de scans du menu'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
-            </ul>
-            <Link href="/auth/signup" className="btn-primary !py-3.5 mt-8">Créer mon menu gratuit</Link>
-          </div>
+        <div className="mt-12 max-w-md mx-auto">
           <div data-reveal-item className="card-lift rounded-3xl bg-ink-950 text-white p-7 sm:p-8 flex flex-col relative overflow-hidden">
             <div aria-hidden className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-gold-400/10" />
-            <div className="relative flex items-center justify-between gap-3">
-              <h3 className="font-semibold text-lg">Sans pub</h3>
-              <span className="text-[13px] font-semibold bg-gold-400 text-ink-950 rounded-full px-3 py-1">{QR_KITS_OFFERED} autocollants QR offerts</span>
-            </div>
-            <p className="relative font-display font-extrabold text-5xl mt-3 text-gold-400">{SUBSCRIPTION_PRICE_LABEL}<span className="text-lg font-semibold text-white/50"> / an</span></p>
-            <p className="relative text-white/55 mt-2">À partir de la 2e année. Vos clients ne voient que vos plats.</p>
+            <h3 className="relative font-semibold text-lg">Gratuit</h3>
+            <p className="relative font-display font-extrabold text-5xl mt-3 text-gold-400">0 F</p>
+            <p className="relative text-white/55 mt-2">Sans limite de durée. Sans pub la première année.</p>
             <ul className="relative mt-7 space-y-3.5 flex-1">
-              {['Tout le plan gratuit', 'Aucune publicité sur votre menu', `${QR_KITS_OFFERED} autocollants QR offerts`, 'Menu sans la mention OUTAM, si vous voulez'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
+              {['Tous vos plats et catégories', 'Plats du jour illimités', 'Photos et promotions', 'Aucune pub la première année', 'QR code à télécharger', 'Nombre de scans du menu'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
             </ul>
-            <Link href="/auth/signup" className="btn-gold !py-3.5 mt-8 relative">Commencer gratuitement</Link>
+            <Link href="/auth/signup" className="btn-gold !py-3.5 mt-8 relative">Créer mon menu gratuit</Link>
           </div>
         </div>
       </section>

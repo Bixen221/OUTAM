@@ -134,7 +134,7 @@ export default function SignUp() {
             <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4">Retour</button>
             <button type="submit" disabled={loading || mismatch} className="btn-primary flex-1 !py-3.5">{loading ? 'Création en cours…' : 'Créer mon restaurant'}</button>
           </div>
-          <p className="text-[11px] text-ink-500 text-center">OUTAM est gratuit pour tous les restaurants, sans limite, avec publicité. Menu sans pub : 5 000 F / an.</p>
+          <p className="text-[11px] text-ink-500 text-center">OUTAM est gratuit pour tous les restaurants, sans limite. Aucune publicité sur votre menu la première année.</p>
         </form>
       )}
     </AuthLayout>
