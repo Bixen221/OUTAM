@@ -3,7 +3,7 @@ import { Metadata, Viewport } from 'next';
 
 export const metadata: Metadata = {
   title: 'OUTAM : le menu digital des restaurants au Sénégal',
-  description: 'Un QR code sur la table, votre menu sur le téléphone de chaque client. Prix, plat du jour, promos : changez tout en quelques secondes. Gratuit pour tous les restaurants, sans limite.',
+  description: 'Un QR code sur la table, votre menu sur le téléphone de chaque client. Prix, plat du jour, promos : changez tout en quelques secondes. Gratuit pour tous les restaurants, sans limite, et sans pub la première année.',
   openGraph: { title: 'OUTAM : votre menu sur le téléphone de chaque client', description: 'Le menu digital des restaurants au Sénégal. Gratuit, sans limite.', locale: 'fr_SN', type: 'website' },
 };
 

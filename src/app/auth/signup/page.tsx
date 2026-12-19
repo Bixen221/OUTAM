@@ -71,7 +71,7 @@ export default function SignUp() {
   return (
     <AuthLayout
       title="Créez votre menu digital"
-      subtitle="Gratuit pour toujours, prêt en 2 minutes."
+      subtitle="Gratuit pour toujours, sans pub la première année. Prêt en 2 minutes."
       home="/" homeLabel="Accueil restaurants" space="Restaurants"
       footer={<div className="space-y-3">
         <p>Déjà un compte ? <Link href="/auth/login" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Se connecter</Link></p>
@@ -134,7 +134,7 @@ export default function SignUp() {
             <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4">Retour</button>
             <button type="submit" disabled={loading || mismatch} className="btn-primary flex-1 !py-3.5">{loading ? 'Création en cours…' : 'Créer mon restaurant'}</button>
           </div>
-          <p className="text-[11px] text-ink-500 text-center">OUTAM est gratuit pour tous les restaurants, sans limite, avec publicité. Menu sans pub : 5 000 F / an.</p>
+          <p className="text-[11px] text-ink-500 text-center">OUTAM est gratuit pour tous les restaurants, sans limite. Aucune publicité sur votre menu la première année.</p>
         </form>
       )}
     </AuthLayout>

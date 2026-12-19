@@ -6,7 +6,7 @@ import LiveDemo from '@/components/landing/LiveDemo';
 import TableTent from '@/components/landing/TableTent';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
-import { SUBSCRIPTION_PRICE_LABEL, QR_KITS_OFFERED, SUBSCRIBE_WHATSAPP } from '@/lib/plans';
+import { SUBSCRIBE_WHATSAPP } from '@/lib/plans';
 
 const PAPER_VS_OUTAM = [
   { before: 'Le prix du poisson a monté : on barre au stylo, ou on perd de l’argent sur chaque assiette.', after: 'Vous changez le prix depuis votre téléphone. C’est en ligne tout de suite.' },
@@ -24,7 +24,7 @@ const CLIENT_FEATURES = [
 
 const OWNER_FEATURES = [
   { icon: 'scan', title: 'Combien de clients regardent votre menu', text: 'Chaque scan est compté : vous savez quels jours et à quelles heures votre salle consulte la carte.' },
-  { icon: 'qr', title: 'Votre QR code, prêt à imprimer', text: 'Téléchargez-le avec le nom de votre restaurant, collez-le sur les tables, la vitrine, le comptoir.' },
+  { icon: 'qr', title: 'Votre QR code, prêt à imprimer', text: 'Un modèle OUTAM avec votre logo et votre nom. Téléchargez-le, imprimez-le ou partagez-le, puis collez-le sur les tables, la vitrine, le comptoir.' },
   { icon: 'phone', title: 'Tout depuis votre téléphone', text: 'Pas besoin d’ordinateur. Ajoutez un plat avec sa photo pendant le service, entre deux clients.' },
 ];
 
@@ -33,8 +33,8 @@ const FAQ = [
   { q: 'Et si la connexion est lente ?', a: 'Le menu est pensé pour le téléphone et reste léger : pas de vidéo, pas d’application, juste vos plats et vos prix.' },
   { q: 'Je ne suis pas à l’aise avec l’informatique. C’est compliqué ?', a: 'Si vous savez envoyer une photo sur WhatsApp, vous savez ajouter un plat sur OUTAM. Et si vous préférez, on vient vous montrer : demandez une démo.' },
   { q: 'C’est vraiment gratuit ?', a: 'Oui, pour toujours. Pas d’essai qui se termine, pas de limite : tous vos plats, toutes vos catégories et autant de plats du jour que vous voulez.' },
-  { q: 'Comment OUTAM gagne de l’argent ?', a: 'Grâce à la publicité. Quelques annonces de commerces et de marques s’affichent en bas de votre menu, après vos plats. C’est ce qui permet de laisser OUTAM gratuit pour tous les restaurants.' },
-  { q: 'Je peux retirer la publicité ?', a: `Oui, avec l’abonnement à ${SUBSCRIPTION_PRICE_LABEL} par an : plus aucune pub sur votre menu, et ${QR_KITS_OFFERED} autocollants QR offerts. Payez depuis votre tableau de bord (Wave, Orange Money ou carte).` },
+  { q: 'Comment OUTAM gagne de l’argent ?', a: 'Grâce à la publicité. La première année, votre menu n’en affiche aucune. Ensuite, quelques annonces de commerces et de marques s’affichent en bas de votre menu, après vos plats. C’est ce qui permet de laisser OUTAM gratuit pour tous les restaurants.' },
+  { q: 'Mes clients peuvent-ils commander depuis le menu ?', a: 'Non, le menu sert à consulter : vos plats, vos prix, le menu du jour et les promos. Le client commande au serveur, comme d’habitude.' },
   { q: 'Je peux changer mes prix quand je veux ?', a: 'Autant de fois que vous voulez, sans frais. Le changement est visible dès que le client recharge le menu.' },
 ];
 
@@ -56,18 +56,21 @@ function HeroPhone() {
   return (
     <div className="rounded-[2.4rem] bg-[#1C1A17] p-2.5 ring-1 ring-white/10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] w-[250px] sm:w-[270px]">
       <div className="rounded-[1.9rem] overflow-hidden bg-white text-ink-950">
-        <div className="bg-gold-400 text-center pt-7 pb-4 px-4">
-          <p className="font-display font-extrabold text-xl leading-none">Chez Fatou</p>
-          <p className="text-xs mt-1.5 text-ink-800">Médina, Dakar</p>
+        <div className="px-3.5 pt-7 pb-1">
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-ink-950 text-white font-display font-extrabold flex items-center justify-center flex-shrink-0">C</span>
+            <p className="font-display font-extrabold text-[17px] leading-none">Chez Fatou</p>
+          </div>
+          <div className="mt-3 rounded-xl border border-ink-200 px-2.5 py-1.5 flex items-center gap-1.5 text-[11.5px] text-ink-400"><Icon name="search" size={13} />Rechercher un plat...</div>
+          <span className="inline-block mt-2 text-[11px] font-bold text-[#BE123C] border border-[#BE123C] rounded-full px-2.5 py-0.5">En promo (1)</span>
         </div>
-        <div className="px-3.5 py-4 text-[12.5px]">
-          <div className="rounded-2xl bg-gold-50 border border-gold-300 p-3 flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-ink-950 text-gold-400 flex items-center justify-center"><Icon name="flame" size={17} /></span>
-            <div className="min-w-0"><p className="text-[11px] text-ink-500">Plat du jour</p><p className="font-semibold truncate">Soupou kandja</p></div>
-            <span className="ml-auto font-semibold whitespace-nowrap">2 500 F</span>
+        <div className="px-3.5 pt-2 pb-4 text-[12.5px]">
+          <div className="rounded-2xl bg-amber-50 border border-amber-300 p-3">
+            <p className="text-[11px] font-bold text-amber-800">Menu du jour</p>
+            <div className="flex items-center justify-between gap-2 mt-1"><p className="font-semibold truncate">Soupou kandja</p><span className="font-semibold whitespace-nowrap">2 500 F</span></div>
           </div>
           <p className="font-display font-bold text-[15px] mt-4 mb-1">Plats</p>
-          <div className="flex justify-between gap-2 py-1.5"><span className="flex items-center gap-1.5 min-w-0"><span className="text-[10px] font-bold text-white bg-red-600 rounded px-1">−20%</span>Thiéboudienne</span><b className="whitespace-nowrap">2 800 F</b></div>
+          <div className="flex justify-between gap-2 py-1.5"><span className="flex items-center gap-1.5 min-w-0"><span className="text-[10px] font-bold text-white bg-[#BE123C] rounded px-1">−20%</span>Thiéboudienne</span><b className="whitespace-nowrap text-[#BE123C]">2 800 F</b></div>
           <div className="flex justify-between py-1.5"><span>Yassa poulet</span><b>3 000 F</b></div>
           <div className="flex justify-between py-1.5"><span>Mafé</span><b>2 500 F</b></div>
           <p className="font-display font-bold text-[15px] mt-3 mb-1">Boissons</p>
@@ -122,7 +125,7 @@ export default function Home() {
               <Link href="/auth/signup" className="btn-gold !text-base !py-4 !px-7 !rounded-2xl">Créer mon menu gratuit</Link>
               <DemoRequest className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 text-white font-semibold px-7 py-4 text-base hover:bg-white/5 hover:border-white/30 transition-colors" />
             </div>
-            <p className="text-sm text-white/40 mt-5">Gratuit pour toujours, sans limite. Aucune application à installer, ni pour vous ni pour vos clients.</p>
+            <p className="text-sm text-white/40 mt-5">Gratuit pour toujours, sans limite, et sans pub la première année. Aucune application à installer, ni pour vous ni pour vos clients.</p>
           </div>
 
           <div className="flex justify-center pb-10 sm:pb-6">
@@ -217,30 +220,18 @@ export default function Home() {
       <section id="tarifs" data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28 scroll-mt-16">
         <div className="max-w-2xl md:mx-auto md:text-center">
           <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">Gratuit pour tous les restaurants. Pour toujours.</h2>
-          <p className="text-ink-500 text-lg mt-3">Pas d’essai qui se termine, pas de limite. OUTAM est financé par la publicité. Vous préférez un menu sans pub&nbsp;? Prenez l’abonnement.</p>
+          <p className="text-ink-500 text-lg mt-3">Pas d’essai qui se termine, pas de limite. Votre première année est sans publicité. Ensuite, OUTAM est financé par la publicité.</p>
         </div>
-        <div className="mt-12 grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
-          <div data-reveal-item className="card-lift rounded-3xl border border-ink-200 bg-white p-7 sm:p-8 flex flex-col">
-            <h3 className="font-semibold text-lg">Gratuit</h3>
-            <p className="font-display font-extrabold text-5xl mt-3">0 F</p>
-            <p className="text-ink-500 mt-2">Sans limite de durée, avec publicité.</p>
-            <ul className="mt-7 space-y-3.5 flex-1">
-              {['Tous vos plats et catégories', 'Plats du jour illimités', 'Photos et promotions', 'QR code à télécharger', 'Nombre de scans du menu'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
-            </ul>
-            <Link href="/auth/signup" className="btn-primary !py-3.5 mt-8">Créer mon menu gratuit</Link>
-          </div>
+        <div className="mt-12 max-w-md mx-auto">
           <div data-reveal-item className="card-lift rounded-3xl bg-ink-950 text-white p-7 sm:p-8 flex flex-col relative overflow-hidden">
             <div aria-hidden className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-gold-400/10" />
-            <div className="relative flex items-center justify-between gap-3">
-              <h3 className="font-semibold text-lg">Sans pub</h3>
-              <span className="text-[13px] font-semibold bg-gold-400 text-ink-950 rounded-full px-3 py-1">{QR_KITS_OFFERED} autocollants QR offerts</span>
-            </div>
-            <p className="relative font-display font-extrabold text-5xl mt-3 text-gold-400">{SUBSCRIPTION_PRICE_LABEL}<span className="text-lg font-semibold text-white/50"> / an</span></p>
-            <p className="relative text-white/55 mt-2">Vos clients ne voient que vos plats.</p>
+            <h3 className="relative font-semibold text-lg">Gratuit</h3>
+            <p className="relative font-display font-extrabold text-5xl mt-3 text-gold-400">0 F</p>
+            <p className="relative text-white/55 mt-2">Sans limite de durée. Sans pub la première année.</p>
             <ul className="relative mt-7 space-y-3.5 flex-1">
-              {['Tout le plan gratuit', 'Aucune publicité sur votre menu', `${QR_KITS_OFFERED} autocollants QR offerts`, 'Menu sans la mention OUTAM, si vous voulez'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
+              {['Tous vos plats et catégories', 'Plats du jour illimités', 'Photos et promotions', 'Aucune pub la première année', 'QR code à télécharger', 'Nombre de scans du menu'].map(f => <li key={f} className="flex gap-3"><Check />{f}</li>)}
             </ul>
-            <Link href="/auth/signup" className="btn-gold !py-3.5 mt-8 relative">Commencer gratuitement</Link>
+            <Link href="/auth/signup" className="btn-gold !py-3.5 mt-8 relative">Créer mon menu gratuit</Link>
           </div>
         </div>
       </section>
