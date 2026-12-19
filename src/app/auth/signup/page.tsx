@@ -71,7 +71,7 @@ export default function SignUp() {
   return (
     <AuthLayout
       title="Créez votre menu digital"
-      subtitle="Gratuit pour toujours, prêt en 2 minutes."
+      subtitle="Gratuit pour toujours, sans pub la première année. Prêt en 2 minutes."
       home="/" homeLabel="Accueil restaurants" space="Restaurants"
       footer={<div className="space-y-3">
         <p>Déjà un compte ? <Link href="/auth/login" className="font-semibold text-ink-900 underline underline-offset-4 decoration-gold-400 decoration-2">Se connecter</Link></p>
