@@ -8,6 +8,7 @@ import TableTent from '@/components/landing/TableTent';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
 import LangToggle from '@/components/landing/LangToggle';
+import PhoneScreens from '@/components/landing/PhoneScreens';
 import { SUBSCRIBE_WHATSAPP } from '@/lib/plans';
 import { Lang, useStoredLang } from '@/lib/hotel';
 
@@ -48,8 +49,9 @@ export default function HomeLanding() {
 
   const SCREENS = [
     { src: '/apercus/inscription.webp', t: L('Vous créez votre menu', 'You create your menu'), d: L('Le nom du restaurant, votre numéro, votre adresse. Deux minutes, depuis votre téléphone.', 'Your restaurant’s name, phone number and address. Two minutes, from your phone.'), alt: L('Inscription d’un restaurant sur OUTAM, sur un iPhone', 'Restaurant sign-up on OUTAM, on an iPhone') },
-    { src: '/apercus/menu-client.webp', t: L('Vos clients scannent et regardent', 'Your guests scan and browse'), d: L('Photos, prix, catégories, recherche et promos : tout le menu dans le navigateur, sans application.', 'Photos, prices, categories, search and offers: the whole menu in the browser, no app.'), alt: L('Menu d’un restaurant ouvert sur un iPhone après le scan du QR code', 'A restaurant menu opened on an iPhone after scanning the QR code') },
-    { src: '/apercus/menu-client-sombre.webp', t: L('Lisible le jour comme le soir', 'Easy to read, day or night'), d: L('Noir et blanc, textes contrastés, et un mode sombre que le client active d’un geste.', 'Black and white, high-contrast text, and a dark mode the guest turns on in one tap.'), alt: L('Le même menu en mode sombre sur un iPhone', 'The same menu in dark mode on an iPhone') },
+    { src: '/apercus/resto-menu.webp', t: L('Vous gérez vos plats', 'You manage your dishes'), d: L('Ajoutez un plat avec sa photo, changez un prix, retirez un plat épuisé d’un geste.', 'Add a dish with its photo, change a price, hide a sold-out dish in one tap.'), alt: L('Tableau de bord OUTAM : la liste des plats du restaurant, avec prix et interrupteurs', 'OUTAM dashboard: the restaurant’s dishes, with prices and switches') },
+    { src: '/apercus/resto-plats-du-jour.webp', t: L('Vous choisissez le plat du jour', 'You pick the daily special'), d: L('Il s’affiche en haut du menu de chaque client, aujourd’hui seulement.', 'It shows at the top of every guest’s menu, for today only.'), alt: L('Tableau de bord OUTAM : choix des plats du jour', 'OUTAM dashboard: choosing the daily specials') },
+    { src: '/apercus/menu-client-sombre.webp', t: L('Vos clients regardent', 'Your guests browse'), d: L('Photos, prix, recherche, promos, et un mode sombre que le client active d’un geste.', 'Photos, prices, search, offers, and a dark mode the guest turns on in one tap.'), alt: L('Le menu d’un restaurant en mode sombre sur un iPhone', 'A restaurant menu in dark mode on an iPhone') },
   ];
 
   const CLIENT_FEATURES = [
@@ -168,26 +170,9 @@ export default function HomeLanding() {
       </section>
 
       {/* Aperçus sur iPhone */}
-      <section id="apercus" className="bg-ink-950 text-white scroll-mt-16 overflow-hidden">
-        <div data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
-          <div className="max-w-2xl md:mx-auto md:text-center">
-            <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">{L('OUTAM, sur un vrai téléphone.', 'OUTAM, on a real phone.')}</h2>
-            <p className="text-white/55 text-lg mt-4">{L('Des captures du site tel qu’il est aujourd’hui, sur un iPhone.', 'Screenshots of the live site, as it is today, on an iPhone.')}</p>
-          </div>
-          <div className="mt-12 lg:mt-16 -mx-5 px-5 flex lg:grid lg:grid-cols-3 gap-6 lg:gap-10 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {SCREENS.map((s, i) => (
-              <figure key={s.src} data-reveal-item className={'snap-center flex-shrink-0 w-[72%] sm:w-[44%] lg:w-auto ' + (i === 1 ? 'lg:-translate-y-6' : 'lg:translate-y-4')}>
-                <img src={s.src} alt={s.alt} width={600} height={1230} loading="lazy" decoding="async"
-                  className="w-full max-w-[290px] mx-auto h-auto drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]" />
-                <figcaption className="mt-6 max-w-[290px] mx-auto">
-                  <p className="flex items-center gap-3"><span className="font-display font-extrabold text-3xl text-gold-400 leading-none">{i + 1}</span><span className="font-semibold text-lg leading-snug">{s.t}</span></p>
-                  <p className="text-white/55 mt-2 leading-relaxed">{s.d}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PhoneScreens id="apercus" screens={SCREENS}
+        title={L('OUTAM, sur un vrai téléphone.', 'OUTAM, on a real phone.')}
+        sub={L('Des captures du site tel qu’il est aujourd’hui : votre espace pour gérer le menu, et ce que voit le client.', 'Screenshots of the site as it is today: your space to manage the menu, and what your guests see.')} />
 
       {/* Démo interactive */}
       <section id="essayer" className="bg-ink-50 border-y border-ink-100 scroll-mt-16">
