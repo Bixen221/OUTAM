@@ -24,35 +24,12 @@ function Check() {
   return <span className="w-5 h-5 rounded-full bg-gold-400 text-ink-950 flex items-center justify-center flex-shrink-0 mt-0.5"><Icon name="check" size={12} strokeWidth={3} /></span>;
 }
 
-/** Téléphone du héros : le menu tel que le client le voit. */
+/** Téléphone du héros : capture réelle du menu client (Fast Food Aicha) dans une maquette iPhone. */
 function HeroPhone({ lang }: { lang: Lang }) {
-  const L = (fr: string, en: string) => (lang === 'en' ? en : fr);
   return (
-    <div className="rounded-[2.4rem] bg-[#1C1A17] p-2.5 ring-1 ring-white/10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] w-[250px] sm:w-[270px]">
-      <div className="rounded-[1.9rem] overflow-hidden bg-white text-ink-950">
-        <div className="px-3.5 pt-7 pb-1">
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-ink-950 text-white font-display font-extrabold flex items-center justify-center flex-shrink-0">C</span>
-            <p className="font-display font-extrabold text-[17px] leading-none">Chez Fatou</p>
-          </div>
-          <div className="mt-3 rounded-xl border border-ink-200 px-2.5 py-1.5 flex items-center gap-1.5 text-[11.5px] text-ink-400"><Icon name="search" size={13} />{L('Rechercher un plat...', 'Search for a dish...')}</div>
-          <span className="inline-block mt-2 text-[11px] font-bold text-[#BE123C] border border-[#BE123C] rounded-full px-2.5 py-0.5">{L('En promo (1)', 'On offer (1)')}</span>
-        </div>
-        <div className="px-3.5 pt-2 pb-4 text-[12.5px]">
-          <div className="rounded-2xl bg-amber-50 border border-amber-300 p-3">
-            <p className="text-[11px] font-bold text-amber-800">{L('Menu du jour', 'Today’s special')}</p>
-            <div className="flex items-center justify-between gap-2 mt-1"><p className="font-semibold truncate">Soupou kandja</p><span className="font-semibold whitespace-nowrap">2 500 F</span></div>
-          </div>
-          <p className="font-display font-bold text-[15px] mt-4 mb-1">{L('Plats', 'Dishes')}</p>
-          <div className="flex justify-between gap-2 py-1.5"><span className="flex items-center gap-1.5 min-w-0"><span className="text-[10px] font-bold text-white bg-[#BE123C] rounded px-1">−20%</span>Thiéboudienne</span><b className="whitespace-nowrap text-[#BE123C]">2 800 F</b></div>
-          <div className="flex justify-between py-1.5"><span>Yassa poulet</span><b>3 000 F</b></div>
-          <div className="flex justify-between py-1.5"><span>Mafé</span><b>2 500 F</b></div>
-          <p className="font-display font-bold text-[15px] mt-3 mb-1">{L('Boissons', 'Drinks')}</p>
-          <div className="flex justify-between py-1.5"><span>Bissap</span><b>500 F</b></div>
-          <div className="flex justify-between py-1.5"><span>Bouye</span><b>700 F</b></div>
-        </div>
-      </div>
-    </div>
+    <img src="/apercus/menu-client.webp" width={600} height={1230} fetchPriority="high" decoding="async"
+      alt={lang === 'en' ? 'A restaurant’s OUTAM menu on an iPhone, after scanning the QR code' : 'Le menu OUTAM d’un restaurant sur un iPhone, après le scan du QR code'}
+      className="block w-[250px] sm:w-[290px] lg:w-[310px] h-auto drop-shadow-[0_40px_60px_rgba(0,0,0,0.75)]" />
   );
 }
 
@@ -165,7 +142,7 @@ export default function HomeLanding() {
           <div className="flex justify-center pb-10 sm:pb-6">
             <div className="relative">
               <div className="animate-pop-in"><HeroPhone lang={lang} /></div>
-              <TableTent lang={lang} className="absolute -bottom-10 -right-12 rotate-6 scale-[0.78] origin-bottom-right sm:-right-24 sm:-bottom-4 sm:scale-90 lg:right-auto lg:-left-36 lg:bottom-8 lg:-rotate-6 lg:scale-100 lg:origin-bottom-left" />
+              <TableTent lang={lang} name="Fast Food Aicha" className="absolute -bottom-10 -right-12 rotate-6 scale-[0.78] origin-bottom-right sm:-right-24 sm:-bottom-4 sm:scale-90 lg:right-auto lg:-left-36 lg:bottom-8 lg:-rotate-6 lg:scale-100 lg:origin-bottom-left" />
             </div>
           </div>
         </div>
