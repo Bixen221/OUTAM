@@ -4,6 +4,7 @@ import Icon from '@/components/Icon';
 /**
  * Choix de la cible en haut des pages publiques : « Restaurants » (/) ou « Hôtels » (/hotels).
  * Toujours visible, sur mobile comme sur ordinateur, pour que chacun trouve son parcours.
+ * Sur téléphone, sans icônes : la place reste libre pour le choix de langue et « Connexion ».
  */
 export default function AudienceSwitch({ current, lang = 'fr' }: { current: 'restaurant' | 'hotel'; lang?: 'fr' | 'en' }) {
   const items = [
@@ -17,7 +18,7 @@ export default function AudienceSwitch({ current, lang = 'fr' }: { current: 'res
         return (
           <Link key={i.k} href={i.href} aria-current={on ? 'page' : undefined}
             className={'inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs sm:text-[13px] font-semibold transition-colors ' + (on ? 'bg-gold-400 text-ink-950' : 'text-white/85 hover:text-white hover:bg-white/10')}>
-            <Icon name={i.icon} size={14} />{i.label}
+            <span className="hidden sm:inline-flex"><Icon name={i.icon} size={14} /></span>{i.label}
           </Link>
         );
       })}

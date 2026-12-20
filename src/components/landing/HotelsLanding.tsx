@@ -4,6 +4,7 @@ import Icon from '@/components/Icon';
 import AudienceSwitch from '@/components/AudienceSwitch';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
+import LangToggle from '@/components/landing/LangToggle';
 import { useStoredLang } from '@/lib/hotel';
 
 /** Landing page OUTAM Hôtels (/hotels), en français ou en anglais au choix du visiteur. */
@@ -53,10 +54,10 @@ export default function HotelsLanding() {
   return (
     <div className="bg-[#FAF9F6] text-ink-900 overflow-x-clip" lang={lang}>
       <header className="sticky top-0 z-50 bg-ink-950/90 backdrop-blur-md border-b border-white/5">
-        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-6xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link href="/hotels" aria-label={L('OUTAM Hôtels, accueil', 'OUTAM Hotels, home')} className="flex items-center gap-2.5 flex-shrink-0">
-              <img src="/icon.png" alt="" className="w-9 h-9 object-contain" />
+              <img src="/icon.png" alt="" className="w-8 h-8 sm:w-9 sm:h-9 object-contain" />
               <span className="hidden sm:inline font-display font-extrabold tracking-[0.22em] text-[15px] text-white">OUT<span className="text-gold-400">AM</span></span>
             </Link>
             <AudienceSwitch current="hotel" lang={lang} />
@@ -66,11 +67,9 @@ export default function HotelsLanding() {
             <a href="#prix" className="hover:text-white">{L('Prix', 'Pricing')}</a>
             <a href="#faq" className="hover:text-white">{L('Questions', 'FAQ')}</a>
           </nav>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-sm text-white/70 hover:text-white px-2 py-2 inline-flex items-center gap-1" aria-label={L('Switch to English', 'Passer en français')}>
-              <Icon name="globe" size={15} />{lang === 'fr' ? 'EN' : 'FR'}
-            </button>
-            <Link href="/hotel/connexion" className="text-sm text-white/80 hover:text-white px-2 sm:px-3 py-2">{L('Connexion', 'Log in')}</Link>
+          <div className="flex items-center gap-0.5 sm:gap-2 flex-shrink-0">
+            <LangToggle lang={lang} onChange={setLang} />
+            <Link href="/hotel/connexion" className="text-sm text-white/80 hover:text-white px-1.5 sm:px-3 py-2">{L('Connexion', 'Log in')}</Link>
             <Link href={signup} className="hidden sm:inline-flex btn-gold !py-2.5">{L('Créer mon compte', 'Create my account')}</Link>
           </div>
         </div>
