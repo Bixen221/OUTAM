@@ -8,6 +8,7 @@ import TableTent from '@/components/landing/TableTent';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
 import LangToggle from '@/components/landing/LangToggle';
+import PhoneScreens from '@/components/landing/PhoneScreens';
 import { SUBSCRIBE_WHATSAPP } from '@/lib/plans';
 import { Lang, useStoredLang } from '@/lib/hotel';
 
@@ -24,35 +25,12 @@ function Check() {
   return <span className="w-5 h-5 rounded-full bg-gold-400 text-ink-950 flex items-center justify-center flex-shrink-0 mt-0.5"><Icon name="check" size={12} strokeWidth={3} /></span>;
 }
 
-/** Téléphone du héros : le menu tel que le client le voit. */
+/** Téléphone du héros : capture réelle du menu client (Fast Food Aicha) dans une maquette iPhone. */
 function HeroPhone({ lang }: { lang: Lang }) {
-  const L = (fr: string, en: string) => (lang === 'en' ? en : fr);
   return (
-    <div className="rounded-[2.4rem] bg-[#1C1A17] p-2.5 ring-1 ring-white/10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] w-[250px] sm:w-[270px]">
-      <div className="rounded-[1.9rem] overflow-hidden bg-white text-ink-950">
-        <div className="px-3.5 pt-7 pb-1">
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-ink-950 text-white font-display font-extrabold flex items-center justify-center flex-shrink-0">C</span>
-            <p className="font-display font-extrabold text-[17px] leading-none">Chez Fatou</p>
-          </div>
-          <div className="mt-3 rounded-xl border border-ink-200 px-2.5 py-1.5 flex items-center gap-1.5 text-[11.5px] text-ink-400"><Icon name="search" size={13} />{L('Rechercher un plat...', 'Search for a dish...')}</div>
-          <span className="inline-block mt-2 text-[11px] font-bold text-[#BE123C] border border-[#BE123C] rounded-full px-2.5 py-0.5">{L('En promo (1)', 'On offer (1)')}</span>
-        </div>
-        <div className="px-3.5 pt-2 pb-4 text-[12.5px]">
-          <div className="rounded-2xl bg-amber-50 border border-amber-300 p-3">
-            <p className="text-[11px] font-bold text-amber-800">{L('Menu du jour', 'Today’s special')}</p>
-            <div className="flex items-center justify-between gap-2 mt-1"><p className="font-semibold truncate">Soupou kandja</p><span className="font-semibold whitespace-nowrap">2 500 F</span></div>
-          </div>
-          <p className="font-display font-bold text-[15px] mt-4 mb-1">{L('Plats', 'Dishes')}</p>
-          <div className="flex justify-between gap-2 py-1.5"><span className="flex items-center gap-1.5 min-w-0"><span className="text-[10px] font-bold text-white bg-[#BE123C] rounded px-1">−20%</span>Thiéboudienne</span><b className="whitespace-nowrap text-[#BE123C]">2 800 F</b></div>
-          <div className="flex justify-between py-1.5"><span>Yassa poulet</span><b>3 000 F</b></div>
-          <div className="flex justify-between py-1.5"><span>Mafé</span><b>2 500 F</b></div>
-          <p className="font-display font-bold text-[15px] mt-3 mb-1">{L('Boissons', 'Drinks')}</p>
-          <div className="flex justify-between py-1.5"><span>Bissap</span><b>500 F</b></div>
-          <div className="flex justify-between py-1.5"><span>Bouye</span><b>700 F</b></div>
-        </div>
-      </div>
-    </div>
+    <img src="/apercus/menu-client.webp" width={600} height={1230} fetchPriority="high" decoding="async"
+      alt={lang === 'en' ? 'A restaurant’s OUTAM menu on an iPhone, after scanning the QR code' : 'Le menu OUTAM d’un restaurant sur un iPhone, après le scan du QR code'}
+      className="block w-[250px] sm:w-[290px] lg:w-[310px] h-auto drop-shadow-[0_40px_60px_rgba(0,0,0,0.75)]" />
   );
 }
 
@@ -71,8 +49,9 @@ export default function HomeLanding() {
 
   const SCREENS = [
     { src: '/apercus/inscription.webp', t: L('Vous créez votre menu', 'You create your menu'), d: L('Le nom du restaurant, votre numéro, votre adresse. Deux minutes, depuis votre téléphone.', 'Your restaurant’s name, phone number and address. Two minutes, from your phone.'), alt: L('Inscription d’un restaurant sur OUTAM, sur un iPhone', 'Restaurant sign-up on OUTAM, on an iPhone') },
-    { src: '/apercus/menu-client.webp', t: L('Vos clients scannent et regardent', 'Your guests scan and browse'), d: L('Photos, prix, catégories, recherche et promos : tout le menu dans le navigateur, sans application.', 'Photos, prices, categories, search and offers: the whole menu in the browser, no app.'), alt: L('Menu d’un restaurant ouvert sur un iPhone après le scan du QR code', 'A restaurant menu opened on an iPhone after scanning the QR code') },
-    { src: '/apercus/menu-client-sombre.webp', t: L('Lisible le jour comme le soir', 'Easy to read, day or night'), d: L('Noir et blanc, textes contrastés, et un mode sombre que le client active d’un geste.', 'Black and white, high-contrast text, and a dark mode the guest turns on in one tap.'), alt: L('Le même menu en mode sombre sur un iPhone', 'The same menu in dark mode on an iPhone') },
+    { src: '/apercus/resto-menu.webp', t: L('Vous gérez vos plats', 'You manage your dishes'), d: L('Ajoutez un plat avec sa photo, changez un prix, retirez un plat épuisé d’un geste.', 'Add a dish with its photo, change a price, hide a sold-out dish in one tap.'), alt: L('Tableau de bord OUTAM : la liste des plats du restaurant, avec prix et interrupteurs', 'OUTAM dashboard: the restaurant’s dishes, with prices and switches') },
+    { src: '/apercus/resto-plats-du-jour.webp', t: L('Vous choisissez le plat du jour', 'You pick the daily special'), d: L('Il s’affiche en haut du menu de chaque client, aujourd’hui seulement.', 'It shows at the top of every guest’s menu, for today only.'), alt: L('Tableau de bord OUTAM : choix des plats du jour', 'OUTAM dashboard: choosing the daily specials') },
+    { src: '/apercus/menu-client-sombre.webp', t: L('Vos clients regardent', 'Your guests browse'), d: L('Photos, prix, recherche, promos, et un mode sombre que le client active d’un geste.', 'Photos, prices, search, offers, and a dark mode the guest turns on in one tap.'), alt: L('Le menu d’un restaurant en mode sombre sur un iPhone', 'A restaurant menu in dark mode on an iPhone') },
   ];
 
   const CLIENT_FEATURES = [
@@ -165,7 +144,7 @@ export default function HomeLanding() {
           <div className="flex justify-center pb-10 sm:pb-6">
             <div className="relative">
               <div className="animate-pop-in"><HeroPhone lang={lang} /></div>
-              <TableTent lang={lang} className="absolute -bottom-10 -right-12 rotate-6 scale-[0.78] origin-bottom-right sm:-right-24 sm:-bottom-4 sm:scale-90 lg:right-auto lg:-left-36 lg:bottom-8 lg:-rotate-6 lg:scale-100 lg:origin-bottom-left" />
+              <TableTent lang={lang} name="Fast Food Aicha" className="absolute -bottom-10 -right-12 rotate-6 scale-[0.78] origin-bottom-right sm:-right-24 sm:-bottom-4 sm:scale-90 lg:right-auto lg:-left-36 lg:bottom-8 lg:-rotate-6 lg:scale-100 lg:origin-bottom-left" />
             </div>
           </div>
         </div>
@@ -191,26 +170,9 @@ export default function HomeLanding() {
       </section>
 
       {/* Aperçus sur iPhone */}
-      <section id="apercus" className="bg-ink-950 text-white scroll-mt-16 overflow-hidden">
-        <div data-reveal className="max-w-6xl mx-auto px-5 py-20 lg:py-28">
-          <div className="max-w-2xl md:mx-auto md:text-center">
-            <h2 className="font-display font-extrabold text-3xl sm:text-[2.6rem] leading-[1.1] tracking-[-0.01em]">{L('OUTAM, sur un vrai téléphone.', 'OUTAM, on a real phone.')}</h2>
-            <p className="text-white/55 text-lg mt-4">{L('Des captures du site tel qu’il est aujourd’hui, sur un iPhone.', 'Screenshots of the live site, as it is today, on an iPhone.')}</p>
-          </div>
-          <div className="mt-12 lg:mt-16 -mx-5 px-5 flex lg:grid lg:grid-cols-3 gap-6 lg:gap-10 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {SCREENS.map((s, i) => (
-              <figure key={s.src} data-reveal-item className={'snap-center flex-shrink-0 w-[72%] sm:w-[44%] lg:w-auto ' + (i === 1 ? 'lg:-translate-y-6' : 'lg:translate-y-4')}>
-                <img src={s.src} alt={s.alt} width={600} height={1230} loading="lazy" decoding="async"
-                  className="w-full max-w-[290px] mx-auto h-auto drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]" />
-                <figcaption className="mt-6 max-w-[290px] mx-auto">
-                  <p className="flex items-center gap-3"><span className="font-display font-extrabold text-3xl text-gold-400 leading-none">{i + 1}</span><span className="font-semibold text-lg leading-snug">{s.t}</span></p>
-                  <p className="text-white/55 mt-2 leading-relaxed">{s.d}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PhoneScreens id="apercus" screens={SCREENS}
+        title={L('OUTAM, sur un vrai téléphone.', 'OUTAM, on a real phone.')}
+        sub={L('Des captures du site tel qu’il est aujourd’hui : votre espace pour gérer le menu, et ce que voit le client.', 'Screenshots of the site as it is today: your space to manage the menu, and what your guests see.')} />
 
       {/* Démo interactive */}
       <section id="essayer" className="bg-ink-50 border-y border-ink-100 scroll-mt-16">

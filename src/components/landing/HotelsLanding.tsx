@@ -5,6 +5,7 @@ import AudienceSwitch from '@/components/AudienceSwitch';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
 import LangToggle from '@/components/landing/LangToggle';
+import PhoneScreens from '@/components/landing/PhoneScreens';
 import { useStoredLang } from '@/lib/hotel';
 
 /** Landing page OUTAM Hôtels (/hotels), en français ou en anglais au choix du visiteur. */
@@ -47,6 +48,12 @@ export default function HotelsLanding() {
     { q: L('Combien de temps pour l’installer ?', 'How long does setup take?'), a: L('Vous faites tout seul, en suivant les étapes : compte, chambres, livret, carte. Puis vous imprimez les QR codes en PDF.', 'You do it yourself, step by step: account, rooms, guide, menu. Then you print the QR codes as a PDF.') },
     { q: L('OUTAM remplace-t-il mon logiciel de réservation ?', 'Does OUTAM replace my booking software?'), a: L('Non. OUTAM s’occupe du séjour du client. Réservations et facturation restent dans vos outils.', 'No. OUTAM handles the guest’s stay. Bookings and billing stay in your own tools.') },
     { q: L('Mon hôtel a un restaurant ouvert au public', 'My hotel has a restaurant open to the public'), a: L('Il prend aussi l’offre OUTAM restaurant : un menu QR sur les tables pour vos clients extérieurs.', 'It can also use the OUTAM restaurant offer: a QR menu on the tables for outside diners.') },
+  ];
+
+  const SCREENS = [
+    { src: `/apercus/hotel-client-commander-${lang}.webp`, t: L('Le client commande', 'The guest orders'), d: L('Il scanne le QR code de sa chambre : demandes, plats, boissons et services, en français ou en anglais.', 'They scan their room’s QR code: requests, food, drinks and services, in French or English.'), alt: L('Page client d’un hôtel sur un iPhone : plats et boissons à commander depuis la chambre', 'A hotel’s guest page on an iPhone: food and drinks to order from the room') },
+    { src: `/apercus/hotel-demandes-${lang}.webp`, t: L('Vous suivez les demandes', 'You follow the requests'), d: L('Chaque demande arrive en direct avec la chambre. En attente, en cours, clôturée : rien ne se perd.', 'Each request arrives live with the room number. Waiting, in progress, closed: nothing gets lost.'), alt: L('Tableau de bord OUTAM Hôtels : les demandes des clients par chambre', 'OUTAM Hotels dashboard: guest requests by room') },
+    { src: `/apercus/hotel-carte-${lang}.webp`, t: L('Vous gérez vos services', 'You manage your services'), d: L('Demandes gratuites, nourriture, boissons, services payants : vous activez ce que vous proposez.', 'Free requests, food, drinks, paid services: you switch on what you offer.'), alt: L('Tableau de bord OUTAM Hôtels : la carte et les services de l’hôtel', 'OUTAM Hotels dashboard: the hotel’s menu and services') },
   ];
 
   const signup = '/hotel/inscription';
@@ -141,6 +148,13 @@ export default function HotelsLanding() {
           ))}
         </ol>
       </section>
+
+      {/* Aperçus sur iPhone */}
+      <div className="mt-10">
+        <PhoneScreens id="apercus" screens={SCREENS}
+          title={L('OUTAM Hôtels, sur un vrai téléphone.', 'OUTAM Hotels, on a real phone.')}
+          sub={L('La page du client dans sa chambre, et votre tableau de bord pour répondre et gérer vos services.', 'The guest’s page in their room, and your dashboard to reply and manage your services.')} />
+      </div>
 
       {/* Fonctions */}
       <section id="fonctions" data-reveal className="max-w-6xl mx-auto px-5 py-10 scroll-mt-16">
