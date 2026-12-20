@@ -104,20 +104,10 @@ export default function HotelsLanding() {
             <p className="text-sm text-white/40 mt-5">{L('Sans application à installer · Sans WhatsApp personnel · Français et anglais', 'No app to install · No personal WhatsApp · French and English')}</p>
           </div>
 
-          <div className="flex justify-center">
-            <div className="w-[280px] rounded-[2.4rem] bg-[#1C1A17] p-2.5 ring-1 ring-white/10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)]">
-              <div className="rounded-[1.9rem] bg-[#FAF9F6] text-ink-950 px-4 py-6 space-y-3.5">
-                <p className="text-xs text-ink-500">{L('Votre hôtel · Chambre 104', 'Your hotel · Room 104')}</p>
-                <p className="font-display font-bold text-lg leading-tight">{L('Que pouvons-nous faire pour vous ?', 'What can we do for you?')}</p>
-                <div className="grid grid-cols-2 gap-2 text-[13px] font-medium">
-                  {[L('Serviettes', 'Towels'), L('Ménage', 'Cleaning'), 'Taxi', 'Room service'].map(x => <span key={x} className="bg-white border border-ink-100 rounded-xl px-3 py-2.5">{x}</span>)}
-                </div>
-                <div className="bg-white border border-ink-100 rounded-2xl p-3 space-y-1.5">
-                  <div className="flex justify-between items-center gap-2 text-[13px]"><b>{L('Taxi pour l’aéroport', 'Airport taxi')}</b><span className="bg-gold-400 rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap">{L('Prise en charge', 'In progress')}</span></div>
-                  <p className="text-[12.5px] text-ink-500 leading-snug">{L('Réception : « Votre taxi arrive dans 10 minutes. »', 'Reception: “Your taxi arrives in 10 minutes.”')}</p>
-                </div>
-              </div>
-            </div>
+          <div className="flex justify-center animate-pop-in">
+            <img src={`/apercus/hotel-client-suivi-${lang}.webp`} width={600} height={1230} fetchPriority="high" decoding="async"
+              alt={L('Page client d’un hôtel sur un iPhone : le suivi des demandes et la réponse de la réception', 'A hotel’s guest page on an iPhone: request tracking and the reception’s reply')}
+              className="block w-[250px] sm:w-[290px] lg:w-[310px] h-auto drop-shadow-[0_40px_60px_rgba(0,0,0,0.75)]" />
           </div>
         </div>
       </section>
