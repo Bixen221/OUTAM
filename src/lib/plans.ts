@@ -6,7 +6,8 @@
 export const SUBSCRIPTION_PRICE = 5000;
 export const SUBSCRIPTION_PRICE_LABEL = '5 000 F';
 export const QR_KITS_OFFERED = 5;
-export const SUBSCRIBE_WHATSAPP = '221766196090';
+import { SUPPORT_WHATSAPP } from '@/lib/contact';
+export const SUBSCRIBE_WHATSAPP = SUPPORT_WHATSAPP;
 
 /** Abonnement « sans pub » en cours. */
 export function isSubscribed(restaurant: any): boolean {
