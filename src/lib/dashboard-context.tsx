@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, Re
 import { isSubscribed, subscriptionVisible } from '@/lib/plans';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { createRestaurant, PendingRestaurant } from '@/lib/restaurant-signup';
 
 /**
  * Données du restaurant chargées UNE seule fois pour tout l'espace restaurateur.
@@ -67,15 +68,26 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         supabase.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
       ]);
       setIsAdmin(!!admin);
+      let resto0 = data;
+      // Compte qui vient de confirmer son email : on crée le restaurant saisi à l'inscription
+      const pending = user.user_metadata?.pending_restaurant as PendingRestaurant | undefined;
+      if (!resto0 && pending?.name) {
+        const err = await createRestaurant(user.id, pending);
+        if (!err) {
+          await supabase.auth.updateUser({ data: { pending_restaurant: null } }).catch(() => {});
+          const { data: created } = await supabase.from('restaurants').select('*').eq('owner_id', user.id).single();
+          resto0 = created;
+        }
+      }
       // Un super admin sans restaurant va directement sur son espace
-      if (!data) {
+      if (!resto0) {
         if (admin) { router.replace('/admin'); return; }
         // Compte hôtel (OUTAM Hôtels) : son espace est /hotel
         const { data: hotel } = await supabase.from('hotels').select('id').eq('owner_id', user.id).maybeSingle();
         // Compte créé depuis l'inscription hôtel mais email confirmé ensuite : on termine la création
         router.replace(hotel ? '/hotel' : user.user_metadata?.outam_space === 'hotel' ? '/hotel/inscription' : '/auth/signup'); return;
       }
-      resto = data;
+      resto = resto0;
     } else {
       const { data } = await supabase.from('restaurants').select('*').eq('id', resto.id).single();
       if (data) resto = data;

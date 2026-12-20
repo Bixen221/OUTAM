@@ -1,11 +1,12 @@
 'use client';
 import { FullPhoneInput } from '@/components/PhoneInput';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import AuthLayout, { IconInput } from '@/components/AuthLayout';
 import Icon from '@/components/Icon';
+import { createRestaurant, PendingRestaurant } from '@/lib/restaurant-signup';
 
 
 export default function SignUp() {
@@ -21,7 +22,21 @@ export default function SignUp() {
   const [locating, setLocating] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [userId, setUserId] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState('');
   const router = useRouter();
+
+  // Déjà connecté sans restaurant (ex : compte hôtel qui ajoute son restaurant) :
+  // pas besoin de recréer un compte, on crée seulement le restaurant.
+  useEffect(() => {
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      const { data } = await supabase.from('restaurants').select('id').eq('owner_id', user.id).maybeSingle();
+      if (data || user.user_metadata?.pending_restaurant?.name) { router.replace('/dashboard'); return; }
+      setUserId(user.id);
+      if (user.email) setEmail(user.email);
+    });
+  }, [router]);
 
   const getLocation = () => {
     if (!navigator.geolocation) { setError('La géolocalisation n’est pas supportée sur cet appareil.'); return; }
@@ -48,19 +63,37 @@ export default function SignUp() {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (password !== confirmPassword) { setError('Les mots de passe ne correspondent pas.'); return; }
-    if (password.length < 6) { setError('Le mot de passe doit contenir au moins 6 caractères.'); return; }
+    const info: PendingRestaurant = { name: restaurantName.trim(), address: address.trim(), phone: phone.trim(), theme_color: themeColor };
+    let uid = userId;
+    if (!uid) {
+      if (password !== confirmPassword) { setError('Les mots de passe ne correspondent pas.'); return; }
+      if (password.length < 6) { setError('Le mot de passe doit contenir au moins 6 caractères.'); return; }
+      setLoading(true);
+      // Les infos du restaurant voyagent avec le compte : si Supabase demande de confirmer
+      // l'email, le restaurant sera créé à la première connexion (voir dashboard-context).
+      const { data, error: authError } = await supabase.auth.signUp({
+        email: email.trim(), password,
+        options: { data: { outam_space: 'restaurant', pending_restaurant: info }, emailRedirectTo: window.location.origin + '/dashboard' },
+      });
+      if (authError || !data.user) { setError(authError?.message || 'Erreur lors de la création du compte.'); setLoading(false); return; }
+      if (!data.session && (data.user.identities?.length ?? 0) === 0) {
+        // Email déjà inscrit (ex : compte hôtel) : Supabase ne renvoie ni erreur ni session.
+        // Avec le bon mot de passe, le restaurant s'ajoute à ce compte.
+        const { data: signIn, error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (signInError || !signIn.user) {
+          setError('Cet email a déjà un compte OUTAM. Entrez le mot de passe de ce compte, ou connectez-vous.');
+          setLoading(false); return;
+        }
+        uid = signIn.user.id;
+        const { data: has } = await supabase.from('restaurants').select('id').eq('owner_id', uid).maybeSingle();
+        if (has) { router.push('/dashboard'); return; }
+      } else if (!data.session) { setSentTo(email.trim()); setLoading(false); return; }
+      else uid = data.user.id;
+    }
     setLoading(true);
-
-    const { data: authData, error: authError } = await supabase.auth.signUp({ email: email.trim(), password });
-    if (authError) { setError(authError.message); setLoading(false); return; }
-
-    const slug = restaurantName.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const { error: restoError } = await supabase.from('restaurants').insert({
-      owner_id: authData.user?.id, name: restaurantName.trim(), slug: slug + '-' + Date.now().toString(36).slice(-4),
-      address: address.trim(), phone: phone.trim(), theme_color: themeColor,
-    });
-    if (restoError) { setError(restoError.message); setLoading(false); return; }
+    const err = await createRestaurant(uid, info);
+    if (err) { setError(err); setLoading(false); return; }
+    await supabase.auth.updateUser({ data: { pending_restaurant: null } }).catch(() => {});
     router.push('/dashboard');
   };
 
@@ -91,7 +124,15 @@ export default function SignUp() {
         ))}
       </div>
 
-      {step === 1 ? (
+      {sentTo ? (
+        <div className="space-y-4 animate-fade-up text-center">
+          <div className="w-14 h-14 rounded-2xl bg-gold-100 text-ink-900 flex items-center justify-center mx-auto"><Icon name="mail" size={26} /></div>
+          <h2 className="font-semibold text-lg">Confirmez votre email</h2>
+          <p className="text-sm text-ink-600">Un lien de confirmation a été envoyé à <b>{sentTo}</b>. Cliquez dessus, puis connectez-vous : votre restaurant sera créé automatiquement avec les informations saisies.</p>
+          <p className="text-xs text-ink-500">Pensez à regarder dans les spams.</p>
+          <Link href="/auth/login" className="btn-primary w-full !py-3.5">Se connecter</Link>
+        </div>
+      ) : step === 1 ? (
         <form onSubmit={goStep2} className="space-y-4 animate-fade-up">
           <div><label className="field-label">Nom du restaurant *</label><IconInput icon="store" type="text" value={restaurantName} onChange={e => setRestaurantName(e.target.value)} placeholder="ex : Chez Fatou" autoFocus required /></div>
           <div><label className="field-label">Téléphone</label><FullPhoneInput value={phone} onChange={setPhone} /></div>
@@ -110,6 +151,9 @@ export default function SignUp() {
             <div className="min-w-0 flex-1"><p className="font-semibold text-ink-900 truncate">{restaurantName}</p><p className="text-xs text-ink-500 truncate">{address || phone || 'Restaurant'}</p></div>
             <button type="button" onClick={() => { setStep(1); setError(''); }} className="text-xs font-semibold text-ink-500 hover:text-ink-900">Modifier</button>
           </div>
+          {userId ? (
+            <p className="text-sm text-ink-600">Connecté avec <b>{email}</b>. Votre restaurant sera ajouté à ce compte.</p>
+          ) : (<>
           <div><label className="field-label">Email *</label><IconInput icon="mail" type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="votre@email.com" autoFocus required /></div>
           <div>
             <label className="field-label">Mot de passe *</label>
@@ -129,10 +173,11 @@ export default function SignUp() {
             {mismatch && <p className="text-red-700 text-xs mt-1.5">Les mots de passe ne correspondent pas</p>}
             {match && <p className="text-emerald-700 text-xs mt-1.5 flex items-center gap-1"><Icon name="check" size={12} strokeWidth={3} /> Les mots de passe correspondent</p>}
           </div>
+          </>)}
           {error && <p className="text-red-700 text-sm bg-red-50 border border-red-100 p-3 rounded-xl">{error}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => { setStep(1); setError(''); }} className="btn-ghost !px-4">Retour</button>
-            <button type="submit" disabled={loading || mismatch} className="btn-primary flex-1 !py-3.5">{loading ? 'Création en cours…' : 'Créer mon restaurant'}</button>
+            <button type="submit" disabled={loading || (!userId && mismatch)} className="btn-primary flex-1 !py-3.5">{loading ? 'Création en cours…' : 'Créer mon restaurant'}</button>
           </div>
           <p className="text-[11px] text-ink-500 text-center">OUTAM est gratuit pour tous les restaurants, sans limite. Aucune publicité sur votre menu la première année.</p>
         </form>
