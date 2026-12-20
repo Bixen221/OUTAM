@@ -4,7 +4,7 @@ import Icon from '@/components/Icon';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
 import {
-  canPromptInstall, disableManagerPush, enableManagerPush, isIOS, isMobile, isStandalone,
+  canPromptInstall, enableManagerPush, isIOS, isMobile, isStandalone,
   managerPushState, onInstallChange, promptInstall, PushState, testManagerNotification,
 } from '@/lib/manager-push';
 
@@ -48,9 +48,6 @@ export default function ManagerAlerts({ variant }: { variant: 'banner' | 'settin
     setBusy(false); setState(s);
     if (s === 'on') showToast(L('Notifications activées sur cet appareil', 'Notifications turned on for this device'));
     else if (s === 'denied') showToast(L('Notifications refusées par le navigateur', 'Notifications blocked by the browser'), 'error');
-  }
-  async function disable() {
-    setBusy(true); await disableManagerPush(); setBusy(false); refresh();
   }
   async function install() {
     await promptInstall(); refresh();
@@ -151,7 +148,6 @@ export default function ManagerAlerts({ variant }: { variant: 'banner' | 'settin
         {state === 'on' && variant === 'settings' && (
           <>
             <button onClick={() => testManagerNotification(L('Essai OUTAM Hôtels', 'OUTAM Hotels test'), L('Les nouvelles demandes s’afficheront ainsi.', 'New requests will show up like this.'))} className="btn-ghost">{L('Tester', 'Test')}</button>
-            <button onClick={disable} disabled={busy} className="btn-ghost">{L('Désactiver sur cet appareil', 'Turn off on this device')}</button>
           </>
         )}
       </>
