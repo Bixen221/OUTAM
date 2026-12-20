@@ -9,6 +9,7 @@ import SpaceSwitch from '@/components/SpaceSwitch';
 import FlagSwitch from '@/components/FlagSwitch';
 import { Avatar, PageSkeleton } from '@/components/ui';
 import { HotelProvider, useHotel } from '@/lib/hotel-context';
+import ManagerSetupGate from '@/components/hotel/ManagerSetupGate';
 
 export default function HotelShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -81,6 +82,8 @@ function Shell({ children }: { children: ReactNode }) {
             </div>
           )}
           {children}
+          {/* Installation et notifications obligatoires avant d'utiliser le tableau de bord. */}
+          <ManagerSetupGate />
         </>
       )}
     </AppShell>
