@@ -1,13 +1,12 @@
 'use client';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
-import AudienceSwitch from '@/components/AudienceSwitch';
 import DemoRequest from '@/components/landing/DemoRequest';
 import LiveDemo from '@/components/landing/LiveDemo';
 import TableTent from '@/components/landing/TableTent';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
-import LangToggle from '@/components/landing/LangToggle';
+import SiteHeader from '@/components/landing/SiteHeader';
 import PhoneScreens from '@/components/landing/PhoneScreens';
 import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_LABEL, SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 import { Lang, useStoredLang } from '@/lib/hotel';
@@ -97,26 +96,14 @@ export default function HomeLanding() {
   return (
     <div className="bg-[#FAF9F6] text-ink-900 overflow-x-clip" lang={lang}>
       {/* En-tête */}
-      <header className="sticky top-0 z-50 bg-ink-950/90 backdrop-blur-md border-b border-white/5">
-        <div className="max-w-6xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Link href="/" aria-label={L('OUTAM, accueil', 'OUTAM, home')} className="hidden sm:block"><Logo light /></Link>
-            <Link href="/" aria-label={L('OUTAM, accueil', 'OUTAM, home')} className="sm:hidden flex-shrink-0"><img src="/icon.png" alt="" className="w-8 h-8 object-contain" /></Link>
-            <AudienceSwitch current="restaurant" lang={lang} />
-          </div>
-          <nav className="hidden lg:flex items-center gap-7 text-sm text-white/60">
-            <a href="#apercus" className="hover:text-white transition-colors">{L('Aperçus', 'Screens')}</a>
-            <a href="#essayer" className="hover:text-white transition-colors">{L('Essayer', 'Try it')}</a>
-            <a href="#tarifs" className="hover:text-white transition-colors">{L('Tarifs', 'Pricing')}</a>
-            <a href="#questions" className="hover:text-white transition-colors">{L('Questions', 'FAQ')}</a>
-          </nav>
-          <div className="flex items-center gap-0.5 sm:gap-2 flex-shrink-0">
-            <LangToggle lang={lang} onChange={setLang} />
-            <Link href="/auth/login" className="text-sm text-white/80 hover:text-white px-1.5 sm:px-3 py-2">{L('Connexion', 'Log in')}</Link>
-            <Link href="/auth/signup" className="hidden sm:inline-flex btn-gold !py-2.5">{L('Créer mon menu', 'Create my menu')}</Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader audience="restaurant" lang={lang} setLang={setLang} homeHref="/" loginHref="/auth/login" signupHref="/auth/signup"
+        signupLabel={L('Créer mon menu', 'Create my menu')}
+        links={[
+          { href: '#apercus', label: L('Aperçus', 'Screens') },
+          { href: '#essayer', label: L('Essayer', 'Try it') },
+          { href: '#tarifs', label: L('Tarifs', 'Pricing') },
+          { href: '#questions', label: L('Questions', 'FAQ') },
+        ]} />
 
       {/* Héros */}
       <section className="relative bg-ink-950 text-white overflow-hidden">
