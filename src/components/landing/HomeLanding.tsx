@@ -9,7 +9,7 @@ import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
 import LangToggle from '@/components/landing/LangToggle';
 import PhoneScreens from '@/components/landing/PhoneScreens';
-import { SUBSCRIBE_WHATSAPP } from '@/lib/plans';
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_LABEL, SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 import { Lang, useStoredLang } from '@/lib/hotel';
 
 function Logo({ light = false }: { light?: boolean }) {
@@ -295,9 +295,10 @@ export default function HomeLanding() {
         <footer className="border-t border-white/10">
           <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
             <Logo light />
-            <div className="flex items-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link href="/auth/login" className="hover:text-white">{L('Connexion', 'Log in')}</Link>
-              <a href={'https://wa.me/' + SUBSCRIBE_WHATSAPP} target="_blank" rel="noopener noreferrer" className="hover:text-white">{L('Nous écrire', 'Contact us')}</a>
+              <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white inline-flex items-center gap-1.5"><Icon name="message" size={15} />WhatsApp {SUPPORT_WHATSAPP_LABEL}</a>
+              <a href={'mailto:' + SUPPORT_EMAIL} className="hover:text-white inline-flex items-center gap-1.5"><Icon name="mail" size={15} />{SUPPORT_EMAIL}</a>
               <span>Dakar, {new Date().getFullYear()}</span>
             </div>
           </div>

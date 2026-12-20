@@ -10,6 +10,7 @@ import FlagSwitch from '@/components/FlagSwitch';
 import { Avatar, PageSkeleton } from '@/components/ui';
 import { HotelProvider, useHotel } from '@/lib/hotel-context';
 import ManagerSetupGate from '@/components/hotel/ManagerSetupGate';
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_LABEL, SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 
 export default function HotelShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -61,6 +62,7 @@ function Shell({ children }: { children: ReactNode }) {
           <Link href="/hotel/reglages" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5"><Icon name="user" size={18} /> {L('Réglages et compte', 'Settings and account')}</Link>
           <SpaceSwitch to="restaurant" label={L('Mon espace restaurant', 'My restaurant space')} />
           <Link href={guestHref} target="_blank" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5"><Icon name="external" size={18} /> {L('Voir la page client', 'View guest page')}</Link>
+          <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5"><Icon name="help" size={18} /> {L("Besoin d'aide ?", 'Need help?')}</a>
           <LangSwitchRow />
           <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-red-300 hover:bg-white/5"><Icon name="logout" size={18} /> {L('Se déconnecter', 'Log out')}</button>
         </div>
@@ -79,6 +81,8 @@ function Shell({ children }: { children: ReactNode }) {
             <div className="mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800">
               {L("Votre période d'essai est terminée : vos clients ne peuvent plus envoyer de demandes. Contactez OUTAM pour activer votre abonnement.",
                  'Your free trial has ended: guests can no longer send requests. Contact OUTAM to activate your subscription.')}
+              {' '}<a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">WhatsApp {SUPPORT_WHATSAPP_LABEL}</a>
+              {' · '}<a href={'mailto:' + SUPPORT_EMAIL} className="font-semibold underline underline-offset-2">{SUPPORT_EMAIL}</a>
             </div>
           )}
           {children}

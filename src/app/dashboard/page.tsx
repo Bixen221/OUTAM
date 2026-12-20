@@ -8,6 +8,7 @@ import Icon from '@/components/Icon';
 import { StatCard, Toggle } from '@/components/ui';
 import { QR_KITS_OFFERED, SUBSCRIPTION_PRICE_LABEL, subscribeLink } from '@/lib/plans';
 import { startCheckout } from '@/lib/pay';
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_LABEL, SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 
 export default function DashboardHome() {
   const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, qrUrl, isSubscribed, showSubscription } = useDashboard();
@@ -188,10 +189,10 @@ export default function DashboardHome() {
 
       {/* Aide */}
       <div className="panel p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-        <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center"><Icon name="help" size={18} /></span><div><p className="text-sm font-semibold text-ink-800">Besoin d&apos;aide ?</p><p className="text-xs text-ink-500">Notre équipe vous répond rapidement.</p></div></div>
+        <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center"><Icon name="help" size={18} /></span><div><p className="text-sm font-semibold text-ink-800">Besoin d&apos;aide ?</p><p className="text-xs text-ink-500">WhatsApp {SUPPORT_WHATSAPP_LABEL} · {SUPPORT_EMAIL}</p></div></div>
         <div className="flex gap-2">
-          <a href="mailto:senecop95@gmail.com" className="btn-ghost flex-1 sm:flex-none"><Icon name="mail" size={16} /> Email</a>
-          <a href="https://wa.me/221766196090" target="_blank" rel="noreferrer" className="btn-ghost flex-1 sm:flex-none !text-emerald-700"><Icon name="message" size={16} /> WhatsApp</a>
+          <a href={'mailto:' + SUPPORT_EMAIL} className="btn-ghost flex-1 sm:flex-none"><Icon name="mail" size={16} /> Email</a>
+          <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn-ghost flex-1 sm:flex-none !text-emerald-700"><Icon name="message" size={16} /> WhatsApp</a>
         </div>
       </div>
     </div>

@@ -7,6 +7,7 @@ import ScrollReveal from '@/components/landing/ScrollReveal';
 import LangToggle from '@/components/landing/LangToggle';
 import PhoneScreens from '@/components/landing/PhoneScreens';
 import { useStoredLang } from '@/lib/hotel';
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_LABEL, SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 
 /** Landing page OUTAM Hôtels (/hotels), en français ou en anglais au choix du visiteur. */
 export default function HotelsLanding() {
@@ -189,6 +190,11 @@ export default function HotelsLanding() {
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">{L('Vous préférez qu’on vous appelle ?', 'Would you rather we call you?')}</h2>
             <p className="mt-3 text-ink-800 leading-relaxed">{L('Laissez vos coordonnées : nous vous présentons OUTAM Hôtels et vous aidons à démarrer. Pour plus de 40 chambres, nous préparons votre devis.', 'Leave your details: we will present OUTAM Hotels and help you get started. For more than 40 rooms, we will prepare your quote.')}</p>
+            <div className="mt-5 space-y-2 text-ink-900 font-semibold">
+              <p className="text-sm font-normal text-ink-800">{L('Ou écrivez-nous directement :', 'Or write to us directly:')}</p>
+              <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 underline underline-offset-2"><Icon name="message" size={17} />WhatsApp {SUPPORT_WHATSAPP_LABEL}</a>
+              <a href={'mailto:' + SUPPORT_EMAIL} className="flex items-center gap-2 underline underline-offset-2 break-all"><Icon name="mail" size={17} />{SUPPORT_EMAIL}</a>
+            </div>
           </div>
           <HotelLeadForm lang={lang} />
         </div>
@@ -223,8 +229,10 @@ export default function HotelsLanding() {
         <footer className="border-t border-white/10">
           <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
             <Link href="/" className="hover:text-white">{L('OUTAM pour les restaurants', 'OUTAM for restaurants')}</Link>
-            <div className="flex items-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link href="/hotel/connexion" className="hover:text-white">{L('Connexion', 'Log in')}</Link>
+              <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white inline-flex items-center gap-1.5"><Icon name="message" size={15} />WhatsApp {SUPPORT_WHATSAPP_LABEL}</a>
+              <a href={'mailto:' + SUPPORT_EMAIL} className="hover:text-white inline-flex items-center gap-1.5"><Icon name="mail" size={15} />{SUPPORT_EMAIL}</a>
               <span>Dakar, {new Date().getFullYear()}</span>
             </div>
           </div>
