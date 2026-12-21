@@ -62,7 +62,7 @@ export default function HomeLanding() {
 
   const OWNER_FEATURES = [
     { icon: 'scan', title: L('Combien de clients regardent votre menu', 'How many guests look at your menu'), text: L('Chaque scan est compté : vous savez quels jours et à quelles heures votre salle consulte la carte.', 'Every scan is counted: you know which days and times your guests look at the menu.') },
-    { icon: 'qr', title: L('Votre QR code, prêt à imprimer', 'Your QR code, ready to print'), text: L('Un modèle OUTAM avec votre logo et votre nom. Téléchargez-le, imprimez-le ou partagez-le, puis collez-le sur les tables, la vitrine, le comptoir.', 'An OUTAM design with your logo and name. Download it, print it or share it, then stick it on tables, the window, the counter.') },
+    { icon: 'qr', title: L('Votre QR code, prêt à imprimer', 'Your QR code, ready to print'), text: L('Un modèle OUTAM avec votre nom. Téléchargez-le, imprimez-le ou partagez-le, puis collez-le sur les tables, la vitrine, le comptoir.', 'An OUTAM design with your name. Download it, print it or share it, then stick it on tables, the window, the counter.') },
     { icon: 'phone', title: L('Tout depuis votre téléphone', 'Everything from your phone'), text: L('Pas besoin d’ordinateur. Ajoutez un plat avec sa photo pendant le service, entre deux clients.', 'No computer needed. Add a dish with its photo during service, between two guests.') },
   ];
 
