@@ -133,7 +133,7 @@ export default function DashboardHome() {
                 <button onClick={printQR} disabled={!qrUrl} className="btn-ghost disabled:opacity-50"><Icon name="printer" size={16} /> Imprimer</button>
                 <button onClick={share} className="btn-ghost col-span-2 sm:col-span-1"><Icon name="share" size={16} /> Partager</button>
               </div>
-              <p className="text-xs text-ink-500">Votre QR code est prêt à l&apos;emploi aux couleurs OUTAM, avec votre logo et votre nom. Gardez-le pour réimprimer si un support s&apos;abîme.</p>
+              <p className="text-xs text-ink-500">Votre QR code est prêt à l&apos;emploi aux couleurs OUTAM, avec votre nom. Gardez-le pour réimprimer si un support s&apos;abîme.</p>
             </div>
           </div>
         </div>
