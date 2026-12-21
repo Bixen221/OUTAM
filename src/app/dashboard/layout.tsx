@@ -6,6 +6,7 @@ import Icon from '@/components/Icon';
 import SpaceSwitch from '@/components/SpaceSwitch';
 import { Avatar, PageSkeleton } from '@/components/ui';
 import { DashboardProvider, useDashboard } from '@/lib/dashboard-context';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
@@ -55,7 +56,7 @@ function Shell({ children }: { children: ReactNode }) {
           <Link href={menuHref} target="_blank" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5">
             <Icon name="external" size={18} /> Voir mon menu
           </Link>
-          <a href="https://wa.me/221766196090" target="_blank" rel="noreferrer" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5">
+          <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-white hover:bg-white/5">
             <Icon name="help" size={18} /> Besoin d&apos;aide ?
           </a>
           <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-white/70 hover:text-red-300 hover:bg-white/5">

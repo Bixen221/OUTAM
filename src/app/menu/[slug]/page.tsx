@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useState, useRef, useCallback, type CSSProperties } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useParams } from 'next/navigation';
-import { isSubscribed } from '@/lib/plans';
+import { adsActive, isSubscribed } from '@/lib/plans';
 
 export default function MenuPage() {
   const params = useParams();
@@ -49,7 +49,9 @@ export default function MenuPage() {
       supabase.from('categories').select('*').eq('restaurant_id', r.id).eq('is_active', true).is('deleted_at', null).order('sort_order'),
       supabase.from('dishes').select('*').eq('restaurant_id', r.id).eq('is_available', true).is('deleted_at', null).order('sort_order'),
       supabase.from('daily_specials').select('*').eq('restaurant_id', r.id).eq('valid_date', today).eq('is_active', true),
-      supabase.from('ads').select('*').eq('is_active', true).order('priority', { ascending: false }),
+      adsActive(r)
+        ? supabase.from('ads').select('*').eq('is_active', true).order('priority', { ascending: false })
+        : Promise.resolve({ data: [] as any[] }),
     ]);
     setCategories(catsRes.data || []);
     setDishes(dishRes.data || []);
@@ -130,7 +132,7 @@ export default function MenuPage() {
   // Couleurs : noir et blanc uniquement, pour un contraste maximal (pas de couleur choisie par le restaurant).
   const G = dark ? '#FFFFFF' : '#111111';
   const GText = dark ? '#000000' : '#FFFFFF';
-  const noAds = isSubscribed(restaurant); // abonnement « sans pub »
+  const noAds = !adsActive(restaurant); // 1re année offerte ou abonnement « sans pub »
   const BG = dark ? '#000000' : '#FAFAF8';
   const TX = dark ? '#FFFFFF' : '#111111';
   const TX2 = dark ? 'rgba(255,255,255,0.78)' : '#4B5563';
@@ -334,7 +336,7 @@ export default function MenuPage() {
         })}
       </main>
 
-      {/* Publicités : sur tous les menus, sauf restaurants abonnés (OUTAM est gratuit, financé par la pub) */}
+      {/* Publicités : après la 1re année, sauf restaurants abonnés (OUTAM est gratuit, financé par la pub) */}
       {!noAds && ads.length > 0 && (
         <div style={{ width: '100%', maxWidth: 500, margin: '28px auto 0', padding: '0 16px', boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', overflowX: 'auto', gap: 10, scrollbarWidth: 'none', scrollSnapType: 'x mandatory', paddingBottom: 4, width: '100%' }}>
@@ -358,7 +360,7 @@ export default function MenuPage() {
         </div>
       )}
 
-      {(!noAds || !restaurant?.hide_branding) && <div style={{ textAlign: 'center', padding: '28px 0 8px', fontSize: 11, color: TX3 }}>Menu créé avec <a href="/" style={{ color: TX2, fontWeight: 600, textDecoration: 'none' }}>Outam</a></div>}
+      {(!isSubscribed(restaurant) || !restaurant?.hide_branding) && <div style={{ textAlign: 'center', padding: '28px 0 8px', fontSize: 11, color: TX3 }}>Menu créé avec <a href="/" style={{ color: TX2, fontWeight: 600, textDecoration: 'none' }}>Outam</a></div>}
 
       {/* Détail d'un plat */}
       {selectedDish && (

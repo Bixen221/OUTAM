@@ -1,10 +1,12 @@
 'use client';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
-import AudienceSwitch from '@/components/AudienceSwitch';
 import HotelLeadForm from '@/components/landing/HotelLeadForm';
 import ScrollReveal from '@/components/landing/ScrollReveal';
+import SiteHeader from '@/components/landing/SiteHeader';
+import PhoneScreens from '@/components/landing/PhoneScreens';
 import { useStoredLang } from '@/lib/hotel';
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_LABEL, SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 
 /** Landing page OUTAM Hôtels (/hotels), en français ou en anglais au choix du visiteur. */
 export default function HotelsLanding() {
@@ -48,33 +50,24 @@ export default function HotelsLanding() {
     { q: L('Mon hôtel a un restaurant ouvert au public', 'My hotel has a restaurant open to the public'), a: L('Il prend aussi l’offre OUTAM restaurant : un menu QR sur les tables pour vos clients extérieurs.', 'It can also use the OUTAM restaurant offer: a QR menu on the tables for outside diners.') },
   ];
 
+  const SCREENS = [
+    { src: `/apercus/hotel-client-commander-${lang}.webp`, t: L('Le client commande', 'The guest orders'), d: L('Il scanne le QR code de sa chambre : demandes, plats, boissons et services, en français ou en anglais.', 'They scan their room’s QR code: requests, food, drinks and services, in French or English.'), alt: L('Page client d’un hôtel sur un iPhone : plats et boissons à commander depuis la chambre', 'A hotel’s guest page on an iPhone: food and drinks to order from the room') },
+    { src: `/apercus/hotel-demandes-${lang}.webp`, t: L('Vous suivez les demandes', 'You follow the requests'), d: L('Chaque demande arrive en direct avec la chambre. En attente, en cours, clôturée : rien ne se perd.', 'Each request arrives live with the room number. Waiting, in progress, closed: nothing gets lost.'), alt: L('Tableau de bord OUTAM Hôtels : les demandes des clients par chambre', 'OUTAM Hotels dashboard: guest requests by room') },
+    { src: `/apercus/hotel-carte-${lang}.webp`, t: L('Vous gérez vos services', 'You manage your services'), d: L('Demandes gratuites, nourriture, boissons, services payants : vous activez ce que vous proposez.', 'Free requests, food, drinks, paid services: you switch on what you offer.'), alt: L('Tableau de bord OUTAM Hôtels : la carte et les services de l’hôtel', 'OUTAM Hotels dashboard: the hotel’s menu and services') },
+  ];
+
   const signup = '/hotel/inscription';
 
   return (
     <div className="bg-[#FAF9F6] text-ink-900 overflow-x-clip" lang={lang}>
-      <header className="sticky top-0 z-50 bg-ink-950/90 backdrop-blur-md border-b border-white/5">
-        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link href="/hotels" aria-label={L('OUTAM Hôtels, accueil', 'OUTAM Hotels, home')} className="flex items-center gap-2.5 flex-shrink-0">
-              <img src="/icon.png" alt="" className="w-9 h-9 object-contain" />
-              <span className="hidden sm:inline font-display font-extrabold tracking-[0.22em] text-[15px] text-white">OUT<span className="text-gold-400">AM</span></span>
-            </Link>
-            <AudienceSwitch current="hotel" lang={lang} />
-          </div>
-          <nav className="hidden lg:flex items-center gap-7 text-sm text-white/60">
-            <a href="#fonctions" className="hover:text-white">{L('Fonctions', 'Features')}</a>
-            <a href="#prix" className="hover:text-white">{L('Prix', 'Pricing')}</a>
-            <a href="#faq" className="hover:text-white">{L('Questions', 'FAQ')}</a>
-          </nav>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-sm text-white/70 hover:text-white px-2 py-2 inline-flex items-center gap-1" aria-label={L('Switch to English', 'Passer en français')}>
-              <Icon name="globe" size={15} />{lang === 'fr' ? 'EN' : 'FR'}
-            </button>
-            <Link href="/hotel/connexion" className="text-sm text-white/80 hover:text-white px-2 sm:px-3 py-2">{L('Connexion', 'Log in')}</Link>
-            <Link href={signup} className="hidden sm:inline-flex btn-gold !py-2.5">{L('Créer mon compte', 'Create my account')}</Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader audience="hotel" lang={lang} setLang={setLang} homeHref="/hotels" loginHref="/hotel/connexion" signupHref={signup}
+        signupLabel={L('Créer mon compte', 'Create my account')}
+        links={[
+          { href: '#apercus', label: L('Aperçus', 'Screens') },
+          { href: '#fonctions', label: L('Fonctions', 'Features') },
+          { href: '#prix', label: L('Prix', 'Pricing') },
+          { href: '#faq', label: L('Questions', 'FAQ') },
+        ]} />
 
       {/* Héros */}
       <section className="relative bg-ink-950 text-white overflow-hidden">
@@ -98,20 +91,10 @@ export default function HotelsLanding() {
             <p className="text-sm text-white/40 mt-5">{L('Sans application à installer · Sans WhatsApp personnel · Français et anglais', 'No app to install · No personal WhatsApp · French and English')}</p>
           </div>
 
-          <div className="flex justify-center">
-            <div className="w-[280px] rounded-[2.4rem] bg-[#1C1A17] p-2.5 ring-1 ring-white/10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)]">
-              <div className="rounded-[1.9rem] bg-[#FAF9F6] text-ink-950 px-4 py-6 space-y-3.5">
-                <p className="text-xs text-ink-500">{L('Votre hôtel · Chambre 104', 'Your hotel · Room 104')}</p>
-                <p className="font-display font-bold text-lg leading-tight">{L('Que pouvons-nous faire pour vous ?', 'What can we do for you?')}</p>
-                <div className="grid grid-cols-2 gap-2 text-[13px] font-medium">
-                  {[L('Serviettes', 'Towels'), L('Ménage', 'Cleaning'), 'Taxi', 'Room service'].map(x => <span key={x} className="bg-white border border-ink-100 rounded-xl px-3 py-2.5">{x}</span>)}
-                </div>
-                <div className="bg-white border border-ink-100 rounded-2xl p-3 space-y-1.5">
-                  <div className="flex justify-between items-center gap-2 text-[13px]"><b>{L('Taxi pour l’aéroport', 'Airport taxi')}</b><span className="bg-gold-400 rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap">{L('Prise en charge', 'In progress')}</span></div>
-                  <p className="text-[12.5px] text-ink-500 leading-snug">{L('Réception : « Votre taxi arrive dans 10 minutes. »', 'Reception: “Your taxi arrives in 10 minutes.”')}</p>
-                </div>
-              </div>
-            </div>
+          <div className="flex justify-center animate-pop-in">
+            <img src={`/apercus/hotel-client-suivi-${lang}.webp`} width={600} height={1230} fetchPriority="high" decoding="async"
+              alt={L('Page client d’un hôtel sur un iPhone : le suivi des demandes et la réponse de la réception', 'A hotel’s guest page on an iPhone: request tracking and the reception’s reply')}
+              className="block w-[250px] sm:w-[290px] lg:w-[310px] h-auto drop-shadow-[0_40px_60px_rgba(0,0,0,0.75)]" />
           </div>
         </div>
       </section>
@@ -142,6 +125,13 @@ export default function HotelsLanding() {
           ))}
         </ol>
       </section>
+
+      {/* Aperçus sur iPhone */}
+      <div className="mt-10">
+        <PhoneScreens id="apercus" screens={SCREENS}
+          title={L('OUTAM Hôtels, sur un vrai téléphone.', 'OUTAM Hotels, on a real phone.')}
+          sub={L('La page du client dans sa chambre, et votre tableau de bord pour répondre et gérer vos services.', 'The guest’s page in their room, and your dashboard to reply and manage your services.')} />
+      </div>
 
       {/* Fonctions */}
       <section id="fonctions" data-reveal className="max-w-6xl mx-auto px-5 py-10 scroll-mt-16">
@@ -186,6 +176,11 @@ export default function HotelsLanding() {
           <div>
             <h2 className="font-display font-extrabold text-2xl sm:text-3xl">{L('Vous préférez qu’on vous appelle ?', 'Would you rather we call you?')}</h2>
             <p className="mt-3 text-ink-800 leading-relaxed">{L('Laissez vos coordonnées : nous vous présentons OUTAM Hôtels et vous aidons à démarrer. Pour plus de 40 chambres, nous préparons votre devis.', 'Leave your details: we will present OUTAM Hotels and help you get started. For more than 40 rooms, we will prepare your quote.')}</p>
+            <div className="mt-5 space-y-2 text-ink-900 font-semibold">
+              <p className="text-sm font-normal text-ink-800">{L('Ou écrivez-nous directement :', 'Or write to us directly:')}</p>
+              <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 underline underline-offset-2"><Icon name="message" size={17} />WhatsApp {SUPPORT_WHATSAPP_LABEL}</a>
+              <a href={'mailto:' + SUPPORT_EMAIL} className="flex items-center gap-2 underline underline-offset-2 break-all"><Icon name="mail" size={17} />{SUPPORT_EMAIL}</a>
+            </div>
           </div>
           <HotelLeadForm lang={lang} />
         </div>
@@ -220,8 +215,10 @@ export default function HotelsLanding() {
         <footer className="border-t border-white/10">
           <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
             <Link href="/" className="hover:text-white">{L('OUTAM pour les restaurants', 'OUTAM for restaurants')}</Link>
-            <div className="flex items-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link href="/hotel/connexion" className="hover:text-white">{L('Connexion', 'Log in')}</Link>
+              <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white inline-flex items-center gap-1.5"><Icon name="message" size={15} />WhatsApp {SUPPORT_WHATSAPP_LABEL}</a>
+              <a href={'mailto:' + SUPPORT_EMAIL} className="hover:text-white inline-flex items-center gap-1.5"><Icon name="mail" size={15} />{SUPPORT_EMAIL}</a>
               <span>Dakar, {new Date().getFullYear()}</span>
             </div>
           </div>

@@ -7,7 +7,6 @@ import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
 import { ago, fcfa, KINDS, STATUS } from '@/lib/hotel';
 import { notifyGuest } from '@/lib/push';
-import ManagerAlerts from '@/components/hotel/ManagerAlerts';
 
 type Tab = 'todo' | 'doing' | 'closed';
 
@@ -64,8 +63,6 @@ export default function HotelRequests() {
         title={L('Demandes des clients', 'Guest requests')}
         subtitle={L('Les demandes arrivent ici en direct, avec un son.', 'Requests arrive here live, with a sound.')}
       />
-
-      <ManagerAlerts variant="banner" />
 
       <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <div className="relative sm:w-64">

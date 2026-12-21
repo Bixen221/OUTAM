@@ -8,9 +8,10 @@ import Icon from '@/components/Icon';
 import { StatCard, Toggle } from '@/components/ui';
 import { QR_KITS_OFFERED, SUBSCRIPTION_PRICE_LABEL, subscribeLink } from '@/lib/plans';
 import { startCheckout } from '@/lib/pay';
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_LABEL, SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 
 export default function DashboardHome() {
-  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, qrUrl, isSubscribed } = useDashboard();
+  const { restaurant, setRestaurant, categories, dishes, dailySpecials, scansCount, scansToday, qrUrl, isSubscribed, showSubscription } = useDashboard();
   const [paying, setPaying] = useState(false);
 
   // Paiement en ligne Bictorys. Tant que le paiement n'est pas ouvert à tous (mode test), on passe par WhatsApp.
@@ -51,7 +52,7 @@ export default function DashboardHome() {
     const w = window.open('', '_blank');
     if (!w) { showToast('Autorisez les fenêtres pour imprimer, ou téléchargez le QR', 'error'); return; }
     w.document.write('<!doctype html><html><head><title>QR code ' + (restaurant?.name || '').replace(/[<>&]/g, '') + '</title>'
-      + '<style>@page{margin:12mm}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{max-width:100%;max-height:100vh}</style>'
+      + '<style>@page{margin:12mm}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{max-width:min(100%,600px);max-height:100vh}</style>'
       + '</head><body><img src="' + qrUrl + '" onload="setTimeout(function(){window.print()},150)"></body></html>');
     w.document.close();
   }
@@ -113,7 +114,7 @@ export default function DashboardHome() {
 
       <div className="grid lg:grid-cols-5 gap-5">
         {/* Partage */}
-        <div id="partage" className="panel p-5 lg:col-span-3 scroll-mt-20">
+        <div id="partage" className={'panel p-5 scroll-mt-20 ' + (showSubscription ? 'lg:col-span-3' : 'lg:col-span-5')}>
           <h2 className="font-semibold text-ink-900 mb-4 flex items-center gap-2"><Icon name="qr" size={18} /> Partagez votre menu</h2>
           <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
             <div className="w-40 flex-shrink-0">
@@ -132,7 +133,7 @@ export default function DashboardHome() {
                 <button onClick={printQR} disabled={!qrUrl} className="btn-ghost disabled:opacity-50"><Icon name="printer" size={16} /> Imprimer</button>
                 <button onClick={share} className="btn-ghost col-span-2 sm:col-span-1"><Icon name="share" size={16} /> Partager</button>
               </div>
-              <p className="text-xs text-ink-500">Votre QR code est prêt à l&apos;emploi aux couleurs OUTAM, avec votre logo et votre nom. Gardez-le pour réimprimer si un support s&apos;abîme.</p>
+              <p className="text-xs text-ink-500">Votre QR code est prêt à l&apos;emploi aux couleurs OUTAM, avec votre nom. Gardez-le pour réimprimer si un support s&apos;abîme.</p>
               <Link href="/dashboard/supports" className="flex items-center gap-3 rounded-xl border border-ink-200 bg-ink-50 p-3 hover:border-ink-900 transition-colors">
                 <span className="w-10 h-10 rounded-xl bg-ink-950 text-gold-400 flex items-center justify-center flex-shrink-0"><Icon name="qr" size={20} /></span>
                 <span className="min-w-0 flex-1">
@@ -145,8 +146,9 @@ export default function DashboardHome() {
           </div>
         </div>
 
-        {/* Offre : tout est gratuit, financé par la pub. Abonnement pour retirer la pub. */}
-        <div className="lg:col-span-2">
+        {/* Offre : tout est gratuit, financé par la pub. Abonnement pour retirer la pub.
+            Pendant la 1re année (pas de pub), l'offre n'est pas affichée. */}
+        {showSubscription && <div className="lg:col-span-2">
           {!isSubscribed ? (
             <div className="rounded-2xl p-5 bg-ink-950 text-white relative overflow-hidden h-full">
               <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold-400/10" />
@@ -178,7 +180,7 @@ export default function DashboardHome() {
               </div>
             </div>
           )}
-        </div>
+        </div>}
       </div>
 
       {/* Raccourcis */}
@@ -195,10 +197,10 @@ export default function DashboardHome() {
 
       {/* Aide */}
       <div className="panel p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-        <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center"><Icon name="help" size={18} /></span><div><p className="text-sm font-semibold text-ink-800">Besoin d&apos;aide ?</p><p className="text-xs text-ink-500">Notre équipe vous répond rapidement.</p></div></div>
+        <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-ink-50 text-ink-500 flex items-center justify-center"><Icon name="help" size={18} /></span><div><p className="text-sm font-semibold text-ink-800">Besoin d&apos;aide ?</p><p className="text-xs text-ink-500">WhatsApp {SUPPORT_WHATSAPP_LABEL} · {SUPPORT_EMAIL}</p></div></div>
         <div className="flex gap-2">
-          <a href="mailto:senecop95@gmail.com" className="btn-ghost flex-1 sm:flex-none"><Icon name="mail" size={16} /> Email</a>
-          <a href="https://wa.me/221766196090" target="_blank" rel="noreferrer" className="btn-ghost flex-1 sm:flex-none !text-emerald-700"><Icon name="message" size={16} /> WhatsApp</a>
+          <a href={'mailto:' + SUPPORT_EMAIL} className="btn-ghost flex-1 sm:flex-none"><Icon name="mail" size={16} /> Email</a>
+          <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn-ghost flex-1 sm:flex-none !text-emerald-700"><Icon name="message" size={16} /> WhatsApp</a>
         </div>
       </div>
     </div>

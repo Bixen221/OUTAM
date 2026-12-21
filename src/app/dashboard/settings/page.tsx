@@ -6,6 +6,7 @@ import { useDashboard } from '@/lib/dashboard-context';
 import { showToast } from '@/lib/toast';
 import Icon from '@/components/Icon';
 import { PageHeader } from '@/components/ui';
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_LABEL, SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 
 
 export default function Settings() {
@@ -93,10 +94,10 @@ export default function Settings() {
 
         <div className="panel p-5 lg:hidden">
           <p className="font-semibold text-ink-900 mb-1">Besoin d&apos;aide ?</p>
-          <p className="text-sm text-ink-500 mb-3">senecop95@gmail.com · WhatsApp +221 76 619 60 90</p>
+          <p className="text-sm text-ink-500 mb-3">{SUPPORT_EMAIL} · WhatsApp {SUPPORT_WHATSAPP_LABEL}</p>
           <div className="flex gap-2">
-            <a href="mailto:senecop95@gmail.com" className="btn-ghost flex-1"><Icon name="mail" size={16} /> Email</a>
-            <a href="https://wa.me/221766196090" target="_blank" rel="noreferrer" className="btn-ghost flex-1 !text-emerald-700"><Icon name="message" size={16} /> WhatsApp</a>
+            <a href={'mailto:' + SUPPORT_EMAIL} className="btn-ghost flex-1"><Icon name="mail" size={16} /> Email</a>
+            <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn-ghost flex-1 !text-emerald-700"><Icon name="message" size={16} /> WhatsApp</a>
           </div>
         </div>
         <button type="button" onClick={logout} className="btn-ghost w-full lg:hidden !text-red-700 !border-red-200"><Icon name="logout" size={16} /> Se déconnecter</button>

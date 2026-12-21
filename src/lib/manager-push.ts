@@ -111,3 +111,29 @@ export async function testManagerNotification(title: string, body: string) {
   const reg = await navigator.serviceWorker.getRegistration(SW_SCOPE);
   await reg?.showNotification(title, { body, icon: '/icons/hotel-192.png', badge: '/icons/hotel-192.png', tag: 'outam-test', data: { url: '/hotel' } });
 }
+
+/**
+ * Android (Chrome) : l'application est-elle déjà installée sur ce téléphone ?
+ * Repose sur related_applications du manifeste ; renvoie false quand le navigateur ne sait pas répondre.
+ */
+export async function isAppInstalled(): Promise<boolean> {
+  try {
+    const f = (navigator as any).getInstalledRelatedApps;
+    if (!f) return false;
+    const apps = await f.call(navigator);
+    return Array.isArray(apps) && apps.length > 0;
+  } catch { return false; }
+}
+
+/** Navigateur intégré d'une autre application (WhatsApp, Facebook, Instagram…) : on ne peut pas y installer. */
+export function isInAppBrowser() {
+  if (typeof navigator === 'undefined') return false;
+  return /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|; wv\)/i.test(navigator.userAgent);
+}
+
+/** Sur iPhone, seul Safari propose « Sur l'écran d'accueil » de façon fiable. */
+export function isIOSSafari() {
+  if (!isIOS()) return false;
+  const ua = navigator.userAgent;
+  return /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|YaBrowser/i.test(ua) && !isInAppBrowser();
+}

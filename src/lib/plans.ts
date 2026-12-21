@@ -7,11 +7,37 @@
 export const SUBSCRIPTION_PRICE = 5000;
 export const SUBSCRIPTION_PRICE_LABEL = '5 000 F';
 export const QR_KITS_OFFERED = 5;
-export const SUBSCRIBE_WHATSAPP = '221766196090';
+import { SUPPORT_WHATSAPP } from '@/lib/contact';
+export const SUBSCRIBE_WHATSAPP = SUPPORT_WHATSAPP;
 
 /** Abonnement « sans pub » en cours. */
 export function isSubscribed(restaurant: any): boolean {
   return !!(restaurant?.plan === 'premium' && restaurant?.premium_expires_at && new Date(restaurant.premium_expires_at) > new Date());
+}
+
+// Première année (Babacar, 2026-12-18) : ni pub sur le menu, ni offre d'abonnement dans le tableau de bord.
+// Début de la pub : restaurants.ads_start_at (fixé à l'inscription, modifiable par le super admin).
+// Sans cette colonne (SQL pas encore lancé) : date de création du compte + 12 mois.
+export const DEFAULT_ADS_FREE_MONTHS = 12;
+
+export function adsStartDate(restaurant: any): Date | null {
+  if (restaurant?.ads_start_at) return new Date(restaurant.ads_start_at);
+  if (!restaurant?.created_at) return null;
+  const d = new Date(restaurant.created_at);
+  d.setMonth(d.getMonth() + DEFAULT_ADS_FREE_MONTHS);
+  return d;
+}
+
+/** La pub s'affiche sur le menu : période offerte terminée et pas d'abonnement en cours. */
+export function adsActive(restaurant: any): boolean {
+  if (!restaurant || isSubscribed(restaurant)) return false;
+  const start = adsStartDate(restaurant);
+  return !!start && start <= new Date();
+}
+
+/** L'offre d'abonnement est visible dans le tableau de bord (dès que la pub a commencé, ou si déjà abonné). */
+export function subscriptionVisible(restaurant: any): boolean {
+  return isSubscribed(restaurant) || adsActive(restaurant);
 }
 
 export function subscribeLink(restaurant?: any): string {

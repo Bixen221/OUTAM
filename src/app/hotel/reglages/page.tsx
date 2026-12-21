@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
 import { startCheckout } from '@/lib/pay';
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_LABEL, SUPPORT_WHATSAPP_URL } from '@/lib/contact';
 
 const PLAN_LABEL: Record<string, string> = { essentiel: 'Essentiel', standard: 'Standard', grand: 'Grand hôtel' };
 
@@ -188,6 +189,15 @@ export default function HotelSettings() {
         </div>
         {resetSent && <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">{L('Un lien a été envoyé à l’adresse email du compte. Ouvrez-le pour choisir un nouveau mot de passe.', 'A link was sent to the account’s email address. Open it to choose a new password.')}</p>}
       </form>
+
+      <div className="panel p-5 mt-4">
+        <h2 className="font-semibold flex items-center gap-2"><Icon name="help" size={16} /> {L("Besoin d'aide ?", 'Need help?')}</h2>
+        <p className="text-sm text-ink-500 mt-1 mb-3">WhatsApp {SUPPORT_WHATSAPP_LABEL} · {SUPPORT_EMAIL}</p>
+        <div className="flex gap-2">
+          <a href={'mailto:' + SUPPORT_EMAIL} className="btn-ghost flex-1 sm:flex-none"><Icon name="mail" size={16} /> Email</a>
+          <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn-ghost flex-1 sm:flex-none !text-emerald-700"><Icon name="message" size={16} /> WhatsApp</a>
+        </div>
+      </div>
     </div>
   );
 }
