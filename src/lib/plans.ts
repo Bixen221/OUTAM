@@ -3,6 +3,7 @@
 // Abonnement : 5 000 FCFA / an pour retirer la publicité du menu (et, au choix, la mention OUTAM).
 // En base : restaurants.plan = 'premium' + premium_expires_at (payé via Bictorys ou activé en admin).
 // trial_ends_at n'est plus utilisé côté restaurant. OUTAM Hôtel garde ses propres abonnements.
+// Supports QR en plus (chevalets, acryliques...) : commandés dans le tableau de bord (src/lib/supports.ts).
 export const SUBSCRIPTION_PRICE = 5000;
 export const SUBSCRIPTION_PRICE_LABEL = '5 000 F';
 export const QR_KITS_OFFERED = 5;

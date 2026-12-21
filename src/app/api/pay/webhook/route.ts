@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
-// Prévient OUTAM (ADMIN_NOTIFY_EMAIL) de chaque abonnement payé, par exemple pour envoyer les kits QR.
+// Prévient OUTAM (ADMIN_NOTIFY_EMAIL) de chaque abonnement payé, par exemple pour remettre les autocollants QR.
 async function notifyAdmin(db: any, pay: any, periodEnd?: string) {
   const to = process.env.ADMIN_NOTIFY_EMAIL;
   if (!to) return;

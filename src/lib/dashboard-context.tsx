@@ -159,7 +159,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 /**
  * Affiche du QR code : un seul modèle OUTAM (noir et doré), identique pour tous les restaurants.
  * Seul le nom du restaurant change, en petit au-dessus de « MENU ». Le restaurant ne choisit ni couleur ni mise en page :
- * le rendu reste celui des kits imprimés fournis par OUTAM.
+ * le rendu reste celui des supports imprimés fournis par OUTAM.
  */
 const QR_INK = '#0A0A0A';
 const QR_GOLD = '#E0CD57';

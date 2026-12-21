@@ -24,6 +24,7 @@ function Shell({ children }: { children: ReactNode }) {
     { href: '/dashboard/menu', label: 'Mon menu', short: 'Menu', icon: 'utensils' },
     { href: '/dashboard/specials', label: 'Plats du jour', short: 'Du jour', icon: 'flame', badge: dailySpecials.length || undefined },
     { href: '/dashboard/analytics', label: 'Statistiques', short: 'Stats', icon: 'chart' },
+    { href: '/dashboard/supports', label: 'Supports QR', icon: 'qr', mobile: false },
     { href: '/dashboard/settings', label: 'Profil', icon: 'user' },
   ];
 
