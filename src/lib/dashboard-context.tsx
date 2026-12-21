@@ -163,6 +163,10 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
  */
 const QR_INK = '#0A0A0A';
 const QR_GOLD = '#E0CD57';
+/** Le dessin est posé sur 600 unités de large, puis exporté 4 fois plus grand (2400 px) pour l'impression. */
+const QR_SCALE = 4;
+/** Marge blanche autour du code, en modules : minimum demandé par la norme QR. */
+const QR_QUIET = 4;
 
 function loadImage(src: string, cors = false): Promise<HTMLImageElement | null> {
   return new Promise(resolve => {
@@ -199,7 +203,7 @@ function fitName(ctx: CanvasRenderingContext2D, name: string, maxW: number): { l
 async function generateQR(resto: any): Promise<string> {
   const QRCode = (await import('qrcode')).default;
   const menuUrl = window.location.origin + '/menu/' + resto.slug;
-  const qrData = await QRCode.toDataURL(menuUrl, { width: 640, margin: 0, errorCorrectionLevel: 'H', color: { dark: QR_INK, light: '#FFFFFF' } });
+  const { modules } = QRCode.create(menuUrl, { errorCorrectionLevel: 'Q' });
 
   // Hauteur ajustée à la longueur du nom (1 ou 2 lignes)
   const W = 600;
@@ -209,8 +213,9 @@ async function generateQR(resto: any): Promise<string> {
   const qY = 180 + lines.length * (size + 6) + 24;
   const H = qY + qS + 110;
   const canvas = document.createElement('canvas');
-  canvas.width = W; canvas.height = H;
+  canvas.width = W * QR_SCALE; canvas.height = H * QR_SCALE;
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  ctx.scale(QR_SCALE, QR_SCALE);
   ctx.textAlign = 'center';
 
   // Fond noir, filet doré
@@ -249,17 +254,20 @@ async function generateQR(resto: any): Promise<string> {
   // Carte blanche du QR
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath(); ctx.roundRect(qX, qY, qS, qS, 18); ctx.fill();
-  const qrImg = await loadImage(qrData);
-  if (qrImg) ctx.drawImage(qrImg, qX + 24, qY + 24, qS - 48, qS - 48);
 
-  // Logo OUTAM au centre du QR (niveau de correction H)
-  const outam = await loadImage('/logo.png');
-  if (outam) {
-    const oS = 78;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath(); ctx.arc(cx, qY + qS / 2, oS / 2 + 8, 0, Math.PI * 2); ctx.fill();
-    ctx.drawImage(outam, cx - oS / 2, qY + qS / 2 - oS / 2, oS, oS);
+  // Code dessiné module par module, sur des pixels entiers pour des bords nets, sans logo par-dessus
+  const n = modules.size;
+  const px = Math.floor((qS * QR_SCALE) / (n + QR_QUIET * 2));
+  const offset = Math.floor((qS * QR_SCALE - px * n) / 2);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, qX * QR_SCALE + offset, qY * QR_SCALE + offset);
+  ctx.fillStyle = QR_INK;
+  for (let row = 0; row < n; row++) {
+    for (let col = 0; col < n; col++) {
+      if (modules.get(row, col)) ctx.fillRect(col * px, row * px, px, px);
+    }
   }
+  ctx.restore();
 
   // Pied : marque OUTAM
   ctx.fillStyle = '#FFFFFF'; ctx.font = '14px Arial, sans-serif';

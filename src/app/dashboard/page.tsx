@@ -52,7 +52,7 @@ export default function DashboardHome() {
     const w = window.open('', '_blank');
     if (!w) { showToast('Autorisez les fenêtres pour imprimer, ou téléchargez le QR', 'error'); return; }
     w.document.write('<!doctype html><html><head><title>QR code ' + (restaurant?.name || '').replace(/[<>&]/g, '') + '</title>'
-      + '<style>@page{margin:12mm}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{max-width:100%;max-height:100vh}</style>'
+      + '<style>@page{margin:12mm}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{max-width:min(100%,600px);max-height:100vh}</style>'
       + '</head><body><img src="' + qrUrl + '" onload="setTimeout(function(){window.print()},150)"></body></html>');
     w.document.close();
   }
