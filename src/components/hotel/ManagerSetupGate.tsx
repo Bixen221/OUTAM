@@ -5,7 +5,7 @@ import FlagSwitch from '@/components/FlagSwitch';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
 import {
-  canPromptInstall, enableManagerPush, isAppInstalled, isInAppBrowser, isIOS, isIOSSafari, isMobile,
+  canPromptInstall, enableManagerPush, enableManagerPushOrPending, isAppInstalled, isInAppBrowser, isIOS, isIOSSafari, isMobile,
   isStandalone, managerPushState, onInstallChange, promptInstall, PushState, testManagerNotification,
 } from '@/lib/manager-push';
 
@@ -28,6 +28,7 @@ export default function ManagerSetupGate() {
   const [env, setEnv] = useState<Env | null>(null);
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState(false);
+  const [stuck, setStuck] = useState(false);
   const [justInstalled, setJustInstalled] = useState(false);
   const [skipped, setSkipped] = useState(false);
 
@@ -50,8 +51,9 @@ export default function ManagerSetupGate() {
     // Retour depuis les réglages du téléphone ou depuis l'écran d'installation : on revérifie.
     const onVis = () => { if (document.visibilityState === 'visible') refresh(); };
     document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('focus', onVis);
     const off = onInstallChange(refresh);
-    return () => { document.removeEventListener('visibilitychange', onVis); off(); };
+    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onVis); off(); };
   }, [refresh]);
 
   // Garde l'abonnement à jour (langue, appareil renouvelé) sans rien demander.
@@ -69,8 +71,9 @@ export default function ManagerSetupGate() {
 
   const needInstall = env.mobile && !env.standalone;
   const step = needInstall ? 1 : 2;
-  // Ordinateur, ou téléphone dont le système ne gère pas les notifications : on ne peut pas exiger l'impossible.
-  const canSkip = !env.mobile ? (env.push === 'denied' || env.push === 'unsupported') : (!needInstall && env.push === 'unsupported');
+  // Ordinateur (bloqué, non géré ou sans réponse du système), ou téléphone qui ne gère pas les notifications :
+  // on ne peut pas exiger l'impossible.
+  const canSkip = !env.mobile ? (stuck || env.push === 'denied' || env.push === 'unsupported') : (!needInstall && env.push === 'unsupported');
 
   async function install() {
     const ok = await promptInstall();
@@ -79,8 +82,12 @@ export default function ManagerSetupGate() {
   }
   async function enable() {
     setBusy(true);
-    const s = await enableManagerPush(lang, true);
+    const s = await enableManagerPushOrPending(lang, finish);
     setBusy(false); setAsked(true);
+    if (s === 'pending') setStuck(true);
+    else finish(s);
+  }
+  function finish(s: PushState) {
     if (s === 'on') {
       showToast(L('Notifications activées. Vous êtes prêt.', 'Notifications on. You are all set.'));
       testManagerNotification(L('OUTAM Hôtels est prêt', 'OUTAM Hotels is ready'), L('Les nouvelles demandes s’afficheront ainsi.', 'New requests will show up like this.')).catch(() => {});
@@ -237,7 +244,18 @@ export default function ManagerSetupGate() {
           {L('Chaque nouvelle demande s’affichera avec un son, même application fermée.', 'Each new request will pop up with a sound, even when the app is closed.')}
         </p>
         <button onClick={enable} disabled={busy} className="btn-gold w-full mt-4"><Icon name="bell" size={16} /> {busy ? '…' : L('Activer les notifications', 'Turn on notifications')}</button>
-        {asked && <p className="text-sm text-gold-300 mt-3">{L('Quand le téléphone le demande, touchez « Autoriser ».', 'When your device asks, tap “Allow”.')}</p>}
+        {asked && (env.mobile || !stuck) && <p className="text-sm text-gold-300 mt-3">{L('Quand votre appareil le demande, choisissez « Autoriser ».', 'When your device asks, choose “Allow”.')}</p>}
+        {stuck && !env.mobile && (
+          <div role="status" className="text-sm mt-4 rounded-xl bg-white/5 p-3">
+            <p className="font-semibold text-gold-300">{L("Votre ordinateur n'a pas encore répondu.", 'Your computer has not answered yet.')}</p>
+            <ul className="list-disc pl-5 mt-2 space-y-1 text-white/85">
+              <li>{L('Une demande d’autorisation est peut-être affichée en haut de l’écran : choisissez « Autoriser ».', 'A permission request may be showing at the top of the screen: choose “Allow”.')}</li>
+              <li>{L('Sur Mac : Réglages Système, puis Notifications, puis OUTAM Hôtels (et votre navigateur) : activez « Autoriser les notifications ».', 'On Mac: System Settings, then Notifications, then OUTAM Hôtels (and your browser): turn on “Allow notifications”.')}</li>
+              <li>{L('Sur Windows : Paramètres, puis Système, puis Notifications.', 'On Windows: Settings, then System, then Notifications.')}</li>
+            </ul>
+            <p className="mt-2 text-white/85">{L('Revenez ensuite ici et cliquez à nouveau sur le bouton.', 'Then come back here and click the button again.')}</p>
+          </div>
+        )}
       </>
     );
   }

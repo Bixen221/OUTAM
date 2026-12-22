@@ -4,7 +4,7 @@ import Icon from '@/components/Icon';
 import { showToast } from '@/lib/toast';
 import { useHotel } from '@/lib/hotel-context';
 import {
-  canPromptInstall, enableManagerPush, isIOS, isMobile, isStandalone,
+  canPromptInstall, enableManagerPush, enableManagerPushOrPending, isIOS, isMobile, isStandalone,
   managerPushState, onInstallChange, promptInstall, PushState, testManagerNotification,
 } from '@/lib/manager-push';
 
@@ -44,8 +44,13 @@ export default function ManagerAlerts({ variant }: { variant: 'banner' | 'settin
 
   async function enable() {
     setBusy(true);
-    const s = await enableManagerPush(lang, true);
-    setBusy(false); setState(s);
+    const s = await enableManagerPushOrPending(lang, finish);
+    setBusy(false);
+    if (s === 'pending') showToast(L("Votre appareil n'a pas répondu. Autorisez OUTAM Hôtels dans ses réglages de notifications, puis réessayez.", 'Your device did not answer. Allow OUTAM Hôtels in its notification settings, then try again.'), 'error');
+    else finish(s);
+  }
+  function finish(s: PushState) {
+    setState(s);
     if (s === 'on') showToast(L('Notifications activées sur cet appareil', 'Notifications turned on for this device'));
     else if (s === 'denied') showToast(L('Notifications refusées par le navigateur', 'Notifications blocked by the browser'), 'error');
   }
