@@ -71,6 +71,23 @@ export async function managerPushState(): Promise<PushState> {
   } catch { return 'off'; }
 }
 
+// Le système (surtout macOS) peut laisser la demande d'autorisation sans réponse : l'attente n'a alors pas de fin.
+const ANSWER_DELAY = 12000;
+
+/**
+ * Active les notifications sans jamais bloquer l'écran : renvoie 'pending' si l'appareil n'a pas répondu à temps.
+ * La demande reste en cours ; onLate est appelé si la réponse finit par arriver.
+ */
+export async function enableManagerPushOrPending(lang: string, onLate: (s: PushState) => void): Promise<PushState | 'pending'> {
+  const answer = enableManagerPush(lang, true);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<'pending'>(resolve => { timer = setTimeout(() => resolve('pending'), ANSWER_DELAY); });
+  const first = await Promise.race([answer, timeout]);
+  clearTimeout(timer);
+  if (first === 'pending') answer.then(onLate);
+  return first;
+}
+
 /** Active les notifications sur cet appareil (ask = false : seulement si déjà autorisé, pour garder l'abonnement à jour). */
 export async function enableManagerPush(lang: string, ask = true): Promise<PushState> {
   if (isIOS() && !isStandalone()) return 'ios_install';
